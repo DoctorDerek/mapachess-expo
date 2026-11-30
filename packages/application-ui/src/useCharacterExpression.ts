@@ -33,7 +33,7 @@ export default function useCharacterExpression<Asset>(
     reset()
     next.current = 0
     return reset
-  }, [identity, enabled, reset])
+  }, [identity, character, enabled, reset])
   const request = () => {
     if (!enabled || playing.current) return
     const sequence = profileCharacterExpression(

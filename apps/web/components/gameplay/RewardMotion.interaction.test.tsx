@@ -192,7 +192,6 @@ describe("reward progress and transient feedback lifecycle", () => {
     expect(view.container.children).toHaveLength(1)
     const control = screen.getByRole("button", {
       name: "Mapachito",
-      exact: true,
     })
     fireEvent.animationEnd(control)
     expect(view.container.children).toHaveLength(1)

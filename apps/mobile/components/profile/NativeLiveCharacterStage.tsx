@@ -22,9 +22,7 @@ export async function prepareNativeCharacter(source: string) {
   const moduleId = assets.images[source]
   const uri = moduleId !== undefined && Image.resolveAssetSource(moduleId)?.uri
   if (!uri) throw new Error("Character frame is unavailable.")
-  await new Promise<void>((resolve, reject) =>
-    Image.getSize(uri, () => resolve(), reject),
-  )
+  await Image.getSize(uri)
   return source
 }
 function Target({
