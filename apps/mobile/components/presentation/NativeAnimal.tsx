@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useContext, useEffect, useMemo, useState } from "react"
 import { useResolveClassNames } from "uniwind"
 import { createActor, type ActorRefFrom } from "xstate"
 import animalAttentionMachine from "@mapachess/match-presentation/animal-attention-machine"
@@ -6,10 +6,12 @@ import battleSpritePlayback, {
   spriteStepPlayback,
 } from "@mapachess/match-presentation/battle-sprite-playback"
 import resolveOpponentPresentation, {
-  resolveOpponentAttention,
+  resolveOpponentAttentionSequence,
 } from "@mapachess/match-presentation/opponent-presentation"
 import type { StockfishOpponentId } from "@mapachess/match/stockfish-opponent"
+import nativeCharacterOwner from "@/components/presentation/NativeCharacterOwner"
 import { hasNativeArtwork } from "@/lib/presentation/useNativeArtworkReadiness"
+import useNativePresentationActivity from "@/lib/presentation/useNativePresentationActivity"
 import useActorSnapshot from "@/lib/useActorSnapshot"
 import NativeSpriteFrame from "./NativeSpriteFrame"
 import NativeSpritePlayback from "./NativeSpritePlayback"
@@ -18,6 +20,7 @@ type AnimalMotion = Readonly<{
   active: boolean
   reducedMotion: boolean
   attention?: boolean
+  request?: number
 }>
 
 function StillAnimal({ animal }: Readonly<{ animal: StockfishOpponentId }>) {
@@ -45,7 +48,7 @@ function AnimalPlayback({
   motion: AnimalMotion
   size: number
 }>) {
-  const { active, reducedMotion, attention = false } = motion
+  const { active, reducedMotion, attention = false, request = 0 } = motion
   const snapshot = useActorSnapshot(actor)
   const calmOrdinal = Math.max(0, snapshot.context.calmOrdinal)
   const attentionOrdinal = snapshot.matches("attention")
@@ -65,40 +68,49 @@ function AnimalPlayback({
       reducedMotion,
     )
   }, [animal, calmOrdinal, reducedMotion])
-  const attentionStep = useMemo(
+  const attentionSteps = useMemo(
     () =>
       attentionOrdinal === null
-        ? null
-        : resolveOpponentAttention(animal, attentionOrdinal, hasNativeArtwork),
+        ? []
+        : resolveOpponentAttentionSequence(
+            animal,
+            attentionOrdinal,
+            hasNativeArtwork,
+          ),
     [animal, attentionOrdinal],
   )
   const playback = useMemo(
     () =>
-      attentionStep === null
+      attentionSteps.length === 0
         ? calm
         : {
-            sources: [attentionStep.animation.sourceId],
-            steps: [spriteStepPlayback(attentionStep)],
+            sources: attentionSteps.map(({ animation }) => animation.sourceId),
+            steps: attentionSteps.map((step) => spriteStepPlayback(step)),
             repeatSequence: false,
           },
-    [attentionStep, calm],
+    [attentionSteps, calm],
   )
   useEffect(() => {
-    actor.send({ type: "ANIMAL_ATTENTION.INPUT_CHANGED", active, attention })
-  }, [actor, active, attention])
+    actor.send({
+      type: "ANIMAL_ATTENTION.INPUT_CHANGED",
+      active,
+      attention,
+      request,
+    })
+  }, [actor, active, attention, request])
   useEffect(() => {
-    if (attentionOrdinal !== null && attentionStep === null)
+    if (attentionOrdinal !== null && attentionSteps.length === 0)
       actor.send({
         type: "ANIMAL_ATTENTION.COMPLETED",
         ordinal: attentionOrdinal,
       })
-  }, [actor, attentionOrdinal, attentionStep])
+  }, [actor, attentionOrdinal, attentionSteps])
 
   return (
     <NativeSpritePlayback
       active={active}
       identity={
-        attentionStep === null
+        attentionSteps.length === 0
           ? `calm:${String(calmOrdinal)}`
           : `attention:${String(attentionOrdinal)}`
       }
@@ -106,7 +118,7 @@ function AnimalPlayback({
       placement={{ kind: "preview", size }}
       reducedMotion={reducedMotion}
       onComplete={
-        attentionOrdinal === null || attentionStep === null
+        attentionOrdinal === null || attentionSteps.length === 0
           ? undefined
           : () =>
               actor.send({
@@ -145,9 +157,14 @@ export default function NativeAnimal({
   animal,
   motion,
 }: Readonly<{ animal: StockfishOpponentId; motion?: AnimalMotion }>) {
-  return motion === undefined ? (
+  const owner = useContext(nativeCharacterOwner)
+  const activity = useNativePresentationActivity()
+  const policy =
+    motion ??
+    (owner === undefined ? undefined : { ...activity, request: owner })
+  return policy === undefined ? (
     <StillAnimal animal={animal} />
   ) : (
-    <AnimatedAnimal key={animal} animal={animal} motion={motion} />
+    <AnimatedAnimal key={animal} animal={animal} motion={policy} />
   )
 }

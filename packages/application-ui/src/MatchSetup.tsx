@@ -100,6 +100,7 @@ export default function MatchSetup(props: MatchSetupProps) {
       {animal === undefined ? null : (
         <Animal
           opponent={animal}
+          characterLabel={value}
           active={visible && editing === null && !blocked}
           prepare={editor === "opponent" && visible}
         />

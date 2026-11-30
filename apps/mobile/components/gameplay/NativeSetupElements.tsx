@@ -36,6 +36,7 @@ import {
 } from "@/components/input/NativeInputProvider"
 import NativeAnimal from "@/components/presentation/NativeAnimal"
 import NativeButton from "@/components/presentation/NativeButton"
+import NativeCharacterControl from "@/components/presentation/NativeCharacterControl"
 import NativeMedal from "@/components/presentation/NativeMedal"
 import { NativeScrollActions } from "@/components/presentation/NativePanel"
 import NativeText from "@/components/presentation/NativeText"
@@ -103,13 +104,33 @@ function Choice({
 }: SetupChoiceProps) {
   const ref = useRef<View>(null)
   const [attended, setAttended] = useState(false)
+  const [request, setRequest] = useState(0)
+  const activate = () => {
+    setRequest((value) => value + 1)
+    onSelected?.()
+  }
   const focused = useNativeInputControl(
     ref,
-    () => onSelected?.(),
+    activate,
     !disabled && onSelected !== undefined,
   )
   if (onSelected === undefined)
-    return <View className={className}>{children({ attended: false })}</View>
+    return (
+      <Pressable
+        accessible={false}
+        focusable={false}
+        onHoverIn={() => setAttended(true)}
+        onHoverOut={() => setAttended(false)}
+        onPress={() => setRequest((n) => n + 1)}
+        className={cx(
+          className,
+          attended && "border-mapachito-orange",
+          "active:bg-mapachito-orange/10",
+        )}
+      >
+        {children({ attended, request })}
+      </Pressable>
+    )
   return (
     <Pressable
       ref={ref}
@@ -117,7 +138,7 @@ function Choice({
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
-      onPress={onSelected}
+      onPress={activate}
       onFocus={() => setAttended(true)}
       onBlur={() => setAttended(false)}
       onHoverIn={() => setAttended(true)}
@@ -140,24 +161,27 @@ function Choice({
           ) : null}
         </View>
       )}
-      {children({ attended: !disabled && (attended || focused) })}
+      {children({ attended: !disabled && (attended || focused), request })}
     </Pressable>
   )
 }
 function Animal({
   opponent,
+  characterLabel,
   active,
   attention,
+  request,
   locked,
 }: ComponentProps<SetupElements["Animal"]>) {
   const motion = useNativePresentationActivity()
+  const [ownRequest, setOwnRequest] = useState(0)
   const maskId = useId()
   const presentation = resolveOpponentPresentation(opponent.id)
   const animation =
     presentation.kind === "sprite" ? presentation.steps[0].animation : null
   const source =
     animation === null ? undefined : assets.images[animation.sourceId]
-  return (
+  const portrait = (
     <View
       className="size-16 shrink-0"
       accessibilityElementsHidden
@@ -191,11 +215,28 @@ function Animal({
           motion={
             locked
               ? undefined
-              : { ...motion, active: motion.active && active, attention }
+              : {
+                  ...motion,
+                  active: motion.active && active,
+                  attention,
+                  request: characterLabel ? ownRequest : request,
+                }
           }
         />
       )}
     </View>
+  )
+  return characterLabel ? (
+    <NativeCharacterControl
+      label={characterLabel}
+      request={() => setOwnRequest((value) => value + 1)}
+      enabled={active}
+      reducedMotion={motion.reducedMotion}
+    >
+      {portrait}
+    </NativeCharacterControl>
+  ) : (
+    portrait
   )
 }
 function Editor({

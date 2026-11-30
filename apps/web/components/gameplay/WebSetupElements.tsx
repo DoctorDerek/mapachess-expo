@@ -29,6 +29,7 @@ import MapachessDialog from "@/components/presentation/MapachessDialog"
 import MedalSymbol from "@/components/presentation/MedalSymbol"
 import ScrollActions from "@/components/presentation/ScrollActions"
 import { useMapachessCopy } from "@/components/profile/MapachessLocaleProvider"
+import useCharacterInput from "@/lib/presentation/useCharacterInput"
 import usePreparedMatchImages from "@/lib/presentation/usePreparedMatchImages"
 
 const ExactInput = createContext<RefObject<HTMLInputElement | null> | null>(
@@ -119,6 +120,11 @@ function Choice({
   concealed,
 }: SetupChoiceProps) {
   const [attended, setAttended] = useState(false)
+  const [request, setRequest] = useState(0)
+  const input = useCharacterInput(() => {
+    if (!disabled) setRequest((value) => value + 1)
+  })
+  const pointerOwner = useRef<EventTarget | null>(null)
   const Tag = onSelected === undefined ? "div" : "label"
   return (
     <Tag
@@ -126,13 +132,33 @@ function Choice({
         "has-focus-visible:outline-mapachito-violet has-focus-visible:outline-3 has-focus-visible:outline-offset-2",
         className,
         onSelected !== undefined && "cursor-pointer",
+        (onSelected === undefined || disabled) &&
+          "hover:ring-2 hover:ring-inset active:ring-2 active:ring-inset",
         selected && "border-mapachito-violet bg-mapachito-violet/10",
         disabled && "cursor-not-allowed",
       )}
+      {...input}
+      onPointerDown={(event) => {
+        pointerOwner.current = event.target
+        input.onPointerDown(event)
+      }}
+      onClick={(event) => {
+        if (
+          event.target instanceof HTMLInputElement &&
+          event.detail > 0 &&
+          pointerOwner.current !== event.target
+        )
+          return
+        input.onClick(event)
+      }}
       onPointerEnter={(event) => {
+        input.onPointerEnter(event)
         if (!disabled && event.pointerType !== "touch") setAttended(true)
       }}
-      onPointerLeave={() => setAttended(false)}
+      onPointerLeave={() => {
+        input.onPointerLeave()
+        setAttended(false)
+      }}
     >
       {onSelected === undefined ? null : (
         <input
@@ -154,7 +180,7 @@ function Choice({
           onBlur={() => setAttended(false)}
         />
       )}
-      {children({ attended: !disabled && attended })}
+      {children({ attended: !disabled && attended, request })}
     </Tag>
   )
 }
@@ -322,8 +348,10 @@ function Editor({
 }
 function Animal({
   opponent,
+  characterLabel,
   active,
   attention = false,
+  request = 0,
   locked = false,
   silhouette,
   framed = true,
@@ -333,21 +361,35 @@ function Animal({
     prepare ? opponent.id : null,
     useContext(PreparedPlayer),
   )
-  return silhouette ? (
+  const [ownRequest, setOwnRequest] = useState(0)
+  const input = useCharacterInput(() => setOwnRequest((value) => value + 1))
+  const portrait = (
+    <ChallengeAnimalPortrait
+      active={active}
+      attention={attention}
+      request={characterLabel ? ownRequest : request}
+      grayscale={locked}
+      opponent={opponent}
+    />
+  )
+  return silhouette && locked ? (
     <StoryOpponentPortrait
       opponent={opponent}
       locked={locked}
       framed={framed}
     />
+  ) : characterLabel ? (
+    <button
+      {...input}
+      type="button"
+      aria-label={characterLabel}
+      disabled={!active}
+      className="focus-visible:outline-mapachito-orange block shrink-0 cursor-pointer rounded focus-visible:outline-2 active:brightness-110 motion-reduce:hover:brightness-110"
+    >
+      {portrait}
+    </button>
   ) : (
-    <span className="pointer-events-none block shrink-0">
-      <ChallengeAnimalPortrait
-        active={active}
-        attention={attention}
-        grayscale={locked}
-        opponent={opponent}
-      />
-    </span>
+    <span className="pointer-events-none block shrink-0">{portrait}</span>
   )
 }
 

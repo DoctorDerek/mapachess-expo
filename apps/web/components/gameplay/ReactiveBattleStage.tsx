@@ -20,6 +20,7 @@ import { useMapachessCopy } from "../profile/MapachessLocaleProvider"
 import BattleFighter from "./BattleFighter"
 
 export type ReactiveBattleStageProps = Readonly<{
+  opponentAnimal?: AnimalPresentationId
   playerAnimal?: AnimalPresentationId
   opponentName: string
   opponentPresentation: ResolvedSpritePresentation<string, string>
@@ -72,6 +73,7 @@ const stageAnnouncement = (
 export default function ReactiveBattleStage({
   onParticipantAnimationCompleted,
   opponentName,
+  opponentAnimal,
   opponentPresentation,
   presentationSnapshot,
   pauseTransientOnBackground = false,
@@ -136,6 +138,8 @@ export default function ReactiveBattleStage({
           onAnimationCompleted={onParticipantAnimationCompleted}
           opposingPresentation={opponentPresentation}
           participant="player"
+          animalId={playerAnimal}
+          allowAttention={!isReacting && beat === "idle"}
           pauseTransientOnBackground={pauseTransientOnBackground}
           phaseIndex={phaseIndex}
           presentation={playerPresentation}
@@ -152,6 +156,8 @@ export default function ReactiveBattleStage({
           onAnimationCompleted={onParticipantAnimationCompleted}
           opposingPresentation={playerPresentation}
           participant="opponent"
+          {...(opponentAnimal && { animalId: opponentAnimal })}
+          allowAttention={!isReacting && beat === "idle"}
           pauseTransientOnBackground={pauseTransientOnBackground}
           phaseIndex={phaseIndex}
           presentation={opponentPresentation}

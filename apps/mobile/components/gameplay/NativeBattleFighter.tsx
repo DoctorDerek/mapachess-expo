@@ -6,6 +6,8 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated"
 import { ScopedVariables, withUniwind } from "uniwind"
+import useAnimalPerformance from "@mapachess/application-ui/use-animal-performance"
+import type { AnimalPresentationId } from "@mapachess/match-presentation/animal-opponent"
 import battleSpritePlayback from "@mapachess/match-presentation/battle-sprite-playback"
 import type { MatchPresentationBeat } from "@mapachess/match-presentation/match-presentation-machine"
 import type { MatchPresentationParticipant } from "@mapachess/match-presentation/match-reaction"
@@ -14,8 +16,9 @@ import {
   battleSpriteContactAdvance,
   type BattleSpriteScale,
 } from "@mapachess/match-presentation/sprite-presentation-geometry"
-import NativeSpritePlayback from "../presentation/NativeSpritePlayback"
-import NativeText from "../presentation/NativeText"
+import NativeCharacterControl from "@/components/presentation/NativeCharacterControl"
+import NativeSpritePlayback from "@/components/presentation/NativeSpritePlayback"
+import NativeText from "@/components/presentation/NativeText"
 
 const AnimatedTrack = withUniwind(Animated.View)
 
@@ -52,6 +55,8 @@ export default function NativeBattleFighter({
   phaseIndex,
   sequence,
   report,
+  animalId,
+  allowAttention = false,
   active,
   reducedMotion,
   onComplete,
@@ -67,6 +72,8 @@ export default function NativeBattleFighter({
   phaseIndex: number
   sequence: number
   report: boolean
+  animalId?: AnimalPresentationId
+  allowAttention?: boolean
   active: boolean
   reducedMotion: boolean
   onComplete: (
@@ -78,9 +85,28 @@ export default function NativeBattleFighter({
   const isPlayer = participant === "player"
   const direction = isPlayer ? 1 : -1
   const facing = isPlayer ? "right" : "left"
-  const playback = useMemo(
+  const attention = useAnimalPerformance(
+    animalId,
+    allowAttention &&
+      active &&
+      !reducedMotion &&
+      presentation.kind === "sprite",
+  )
+  const basePlayback = useMemo(
     () => battleSpritePlayback(presentation, beat, facing, reducedMotion),
     [presentation, beat, facing, reducedMotion],
+  )
+  const playback = useMemo(
+    () =>
+      attention.steps.length
+        ? {
+            ...basePlayback,
+            steps: attention.steps,
+            sources: attention.steps.map(({ step }) => step.animation.sourceId),
+            repeatSequence: false,
+          }
+        : basePlayback,
+    [basePlayback, attention.steps],
   )
   const contact = battleSpriteContactAdvance(presentation, opposing, beat) ?? 0
   const mobile = trackInsets(
@@ -122,6 +148,18 @@ export default function NativeBattleFighter({
         "--native-track-wide-contact": desktop.contact,
       }}
     >
+      {animalId && (
+        <NativeCharacterControl
+          label={displayName}
+          request={attention.request}
+          enabled={active && allowAttention}
+          reducedMotion={reducedMotion}
+          className={cx(
+            "absolute top-0 bottom-0 w-1/2 active:bg-white/20",
+            isPlayer ? "left-0" : "right-0",
+          )}
+        />
+      )}
       <View
         className={cx(
           "absolute [bottom:var(--native-stage-below)] h-0 min-w-0 xl:[bottom:var(--native-stage-wide-below)]",
@@ -142,7 +180,7 @@ export default function NativeBattleFighter({
               <View className={cx("absolute size-0", home)}>
                 <NativeSpritePlayback
                   active={active}
-                  identity={`${String(sequence)}:${String(phaseIndex)}:${beat}`}
+                  identity={`${String(sequence)}:${String(phaseIndex)}:${beat}:${attention.ordinal ?? "game"}`}
                   playback={playback}
                   placement={{
                     kind: "battle",
@@ -156,9 +194,11 @@ export default function NativeBattleFighter({
                   reducedMotion={reducedMotion}
                   travel={{ position: travel, target: travelTarget }}
                   onComplete={
-                    report
-                      ? () => onComplete(participant, phaseIndex, sequence)
-                      : undefined
+                    attention.ordinal !== null && allowAttention
+                      ? attention.complete
+                      : report
+                        ? () => onComplete(participant, phaseIndex, sequence)
+                        : undefined
                   }
                   fallback={
                     <View

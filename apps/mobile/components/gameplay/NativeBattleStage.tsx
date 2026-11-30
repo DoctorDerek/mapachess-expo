@@ -178,6 +178,10 @@ export default function NativeBattleStage({
               <NativeBattleFighter
                 {...fighterProps}
                 participant="player"
+                animalId={playerAnimal}
+                allowAttention={
+                  !snapshot?.matches("reacting") && beat === "idle"
+                }
                 displayName={copy.animals.names[playerAnimal]}
                 presentation={player}
                 opposing={opponent}
@@ -188,6 +192,10 @@ export default function NativeBattleStage({
               <NativeBattleFighter
                 {...fighterProps}
                 participant="opponent"
+                animalId={opponentAnimal}
+                allowAttention={
+                  !snapshot?.matches("reacting") && beat === "idle"
+                }
                 displayName={copy.animals.names[opponentAnimal]}
                 presentation={opponent}
                 opposing={player}

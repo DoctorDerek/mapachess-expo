@@ -25,8 +25,12 @@ import {
   useResolveClassNames,
   withUniwind,
 } from "uniwind"
+import useCharacterExpression from "@mapachess/application-ui/use-character-expression"
 import { MAPACHITO_SPRITE_MANIFEST } from "@mapachess/match-presentation/presentation-assets"
+import { DEFAULT_PLAYER_APPEARANCE } from "@mapachess/profile/player-appearance"
+import NativeCharacterControl from "@/components/presentation/NativeCharacterControl"
 import NativeSpriteImage from "@/components/presentation/NativeSpriteImage"
+import { prepareNativeCharacter } from "@/components/profile/NativeLiveCharacterStage"
 import animations from "@/lib/presentation/nativeAnimationManifest"
 import useNativeArtworkReadiness from "@/lib/presentation/useNativeArtworkReadiness"
 
@@ -44,6 +48,12 @@ function milliseconds(value: unknown): number {
 export function NativeArrivalRaccoon({
   onComplete,
 }: Readonly<{ onComplete: () => void }>) {
+  const attention = useCharacterExpression(
+    DEFAULT_PLAYER_APPEARANCE,
+    "animal",
+    true,
+    prepareNativeCharacter,
+  )
   const progress = useSharedValue(0)
   const frame = useSharedValue(0)
   const readiness = useNativeArtworkReadiness([run.sourceId])
@@ -118,31 +128,38 @@ export function NativeArrivalRaccoon({
       }}
     >
       <View
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-(--arrival-sprite-height) overflow-hidden"
-        pointerEvents="none"
-        accessible={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
+        className="absolute inset-x-0 bottom-0 h-(--arrival-sprite-height) overflow-hidden"
+        pointerEvents="box-none"
       >
         <StyledTraveler
           className="absolute top-0 h-full w-(--arrival-sprite-width)"
           style={travel}
         >
-          <Svg
-            width="100%"
-            height="100%"
-            viewBox={`0 0 ${run.geometry.frameWidth} ${run.geometry.frameHeight}`}
+          <NativeCharacterControl
+            label="Mapachito"
+            request={attention.request}
+            className="size-full active:bg-white/20"
           >
-            <NativeSpriteImage
-              sourceId={run.sourceId}
-              frameWidth={run.geometry.frameWidth}
-              frameHeight={run.geometry.frameHeight}
-              frameCount={run.frameCount}
-              frame={frame}
-              onAssetLoaded={(sourceId) => settle(sourceId, "ready")}
-              onAssetFailed={(sourceId) => settle(sourceId, "failed")}
-            />
-          </Svg>
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox={`0 0 ${run.geometry.frameWidth} ${run.geometry.frameHeight}`}
+            >
+              <NativeSpriteImage
+                sourceId={attention.pose?.assets[0] ?? run.sourceId}
+                frameWidth={
+                  attention.pose?.step.frameWidth ?? run.geometry.frameWidth
+                }
+                frameHeight={
+                  attention.pose?.step.frameHeight ?? run.geometry.frameHeight
+                }
+                frameCount={attention.pose?.step.sheetFrames ?? run.frameCount}
+                frame={attention.pose?.frame ?? frame}
+                onAssetLoaded={(sourceId) => settle(sourceId, "ready")}
+                onAssetFailed={(sourceId) => settle(sourceId, "failed")}
+              />
+            </Svg>
+          </NativeCharacterControl>
         </StyledTraveler>
       </View>
     </ScopedVariables>

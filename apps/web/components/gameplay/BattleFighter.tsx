@@ -5,6 +5,8 @@ import { animate } from "motion"
 import { useReducedMotion } from "motion/react"
 import type { CSSProperties } from "react"
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
+import useAnimalPerformance from "@mapachess/application-ui/use-animal-performance"
+import type { AnimalPresentationId } from "@mapachess/match-presentation/animal-opponent"
 import battleSpritePlayback, {
   BATTLE_FALLBACK_TRAVEL_MILLISECONDS,
   type BattleTravelTarget,
@@ -15,6 +17,7 @@ import type {
   ResolvedSpritePresentation,
   SpriteFacing,
 } from "@mapachess/match-presentation/presentation-asset-manifest"
+import useCharacterInput from "@/lib/presentation/useCharacterInput"
 import animateBattleSprite from "../../lib/presentation/animateBattleSprite"
 import createBattleRecipePreparation from "../../lib/presentation/battleRecipePreparation"
 import {
@@ -43,6 +46,8 @@ export type BattleFighterProps = Readonly<{
   presentation: ResolvedSpritePresentation<string, string>
   reactionSequence: number
   shouldReportCompletion: boolean
+  animalId?: AnimalPresentationId
+  allowAttention?: boolean
 }>
 
 export default function BattleFighter({
@@ -57,12 +62,31 @@ export default function BattleFighter({
   presentation,
   reactionSequence,
   shouldReportCompletion,
+  animalId,
+  allowAttention = false,
 }: BattleFighterProps) {
   const copy = useMapachessCopy().presentation
   const shouldReduceMotion = useReducedMotion() === true
-  const playback = useMemo(
+  const attention = useAnimalPerformance(
+    animalId,
+    allowAttention && !shouldReduceMotion && presentation.kind === "sprite",
+  )
+  const input = useCharacterInput(attention.request)
+  const basePlayback = useMemo(
     () => battleSpritePlayback(presentation, beat, facing, shouldReduceMotion),
     [presentation, beat, facing, shouldReduceMotion],
+  )
+  const playback = useMemo(
+    () =>
+      attention.steps.length
+        ? {
+            ...basePlayback,
+            steps: attention.steps,
+            sources: attention.steps.map(({ step }) => step.animation.sourceId),
+            repeatSequence: false,
+          }
+        : basePlayback,
+    [basePlayback, attention.steps],
   )
   const spriteRef = useRef<HTMLSpanElement>(null)
   const travelerRef = useRef<HTMLDivElement>(null)
@@ -80,6 +104,10 @@ export default function BattleFighter({
   const [imageUnavailable, setImageUnavailable] = useState(false)
   const reportCompletion = useEffectEvent(
     (completedPhase: number, completedSequence: number) => {
+      if (attention.ordinal !== null && allowAttention) {
+        attention.complete()
+        return
+      }
       if (shouldReportCompletion) {
         onAnimationCompleted(participant, completedPhase, completedSequence)
       }
@@ -248,12 +276,24 @@ export default function BattleFighter({
       <div
         aria-label={copy.fighter(displayName, presentation.reactionSlot)}
         className={cx(
-          "relative flex min-h-16 w-full items-end justify-center pt-(--battle-above) pb-(--battle-below) [--opponent-width:var(--opponent-mobile-width)] [--sprite-scale:var(--sprite-mobile-scale)] xl:min-h-24 xl:[--opponent-width:var(--opponent-desktop-width)] xl:[--sprite-scale:var(--sprite-desktop-scale)]",
+          "relative flex min-h-16 w-full cursor-pointer touch-pan-y items-end justify-center pt-(--battle-above) pb-(--battle-below) [--opponent-width:var(--opponent-mobile-width)] [--sprite-scale:var(--sprite-mobile-scale)] focus-visible:outline-2 motion-reduce:hover:outline-2 motion-reduce:active:bg-white/20 xl:min-h-24 xl:[--opponent-width:var(--opponent-desktop-width)] xl:[--sprite-scale:var(--sprite-desktop-scale)]",
           participant === "player"
             ? "[--battle-anchor:0%] [--battle-direction:1]"
             : "[--battle-anchor:100%] [--battle-direction:-1]",
         )}
-        role="img"
+        role={animalId ? "button" : "img"}
+        tabIndex={animalId ? 0 : undefined}
+        {...(animalId ? input : {})}
+        onKeyDown={(event) => {
+          if (
+            animalId &&
+            (event.key === "Enter" || event.key === " ") &&
+            !event.repeat
+          ) {
+            event.preventDefault()
+            attention.request()
+          }
+        }}
         style={battleSpriteAnchorStyle(
           presentation,
           opposingPresentation,
