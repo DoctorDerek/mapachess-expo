@@ -159,11 +159,11 @@ for (const width of [390, 1440]) {
       }),
     ).toBeChecked()
     await page
-      .getByRole("img", { name: "Profile card PNG preview", exact: true })
+      .getByRole("group", { name: "Profile card PNG preview", exact: true })
       .screenshot({ path: testInfo.outputPath("contextual-card.png") })
     expect(
       await page
-        .getByRole("img", { name: "Profile card PNG preview", exact: true })
+        .getByRole("group", { name: "Profile card PNG preview", exact: true })
         .locator("canvas")
         .evaluate(
           async (canvas, { source, layout, height }) => {
@@ -511,6 +511,41 @@ test("produces actual PNG and animated GIF files without changing the profile", 
   })
   await page.getByRole("button", { name: "PNG · Still" }).click()
   await expect(page.getByRole("button", { name: "Save PNG" })).toBeEnabled()
+  const livePreview = page.getByRole("group", {
+    name: "Profile card PNG preview",
+    exact: true,
+  })
+  const hero = livePreview.getByRole("button", {
+    name: "Heroes99",
+    exact: true,
+  })
+  const picture = livePreview.locator("canvas")
+  const sample = () => picture.evaluate((canvas) => canvas.toDataURL())
+  const restingDownload = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Save PNG", exact: true }).click()
+  const restingPath = testInfo.outputPath("resting-profile.png")
+  await (await restingDownload).saveAs(restingPath)
+  const encoded = (await readFile(restingPath)).toString("base64")
+  const representative = await page.evaluate(async (encoded) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${encoded}`
+    await image.decode()
+    const canvas = document.createElement("canvas")
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const context = canvas.getContext("2d")
+    if (!context) throw new Error("Expected a 2D canvas")
+    context.drawImage(image, 0, 0)
+    return canvas.toDataURL()
+  }, encoded)
+  const atRest = async () => (await sample()) === representative
+  await expect.poll(atRest).toBe(true)
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await hero.hover()
+  await expect.poll(atRest).toBe(false)
+  await expect.poll(atRest).toBe(true)
+  await hero.click()
+  await expect.poll(atRest).toBe(false)
   const pngDownload = page.waitForEvent("download")
   await page.getByRole("button", { name: "Save PNG" }).click()
   const pngPath = testInfo.outputPath("profile.png")
@@ -523,7 +558,7 @@ test("produces actual PNG and animated GIF files without changing the profile", 
   expect(png.readUInt32BE(16)).toBe(960)
   expect(png.readUInt32BE(20)).toBe(540)
   const card = page
-    .getByRole("img", { name: "Profile card PNG preview", exact: true })
+    .getByRole("group", { name: "Profile card PNG preview", exact: true })
     .locator("canvas")
   expect(
     await card.evaluate((canvas) => {
@@ -791,7 +826,7 @@ test("keeps Reduced Motion actions stationary and switches preview animation liv
   })
   const fingerprint = async (): Promise<string> =>
     page
-      .getByRole("img", { name: /Profile card (GIF|PNG) preview/ })
+      .getByRole("group", { name: /Profile card (GIF|PNG) preview/ })
       .locator("canvas")
       .evaluate(async (element) => {
         if (!(element instanceof HTMLCanvasElement))
