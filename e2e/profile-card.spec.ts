@@ -273,7 +273,7 @@ for (const mode of [
       timeout: 30000,
     })
     const playerArt = page
-      .getByRole("img", { name: /^Mapachito:/ })
+      .getByRole("button", { name: /^Mapachito:/ })
       .getByTestId("animal-artwork")
       .last()
     const playerStrips = mode.endsWith("Story")
