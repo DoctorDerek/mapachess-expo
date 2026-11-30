@@ -4,6 +4,7 @@ import useCharacterExpression, {
   type CharacterPose,
 } from "@mapachess/application-ui/use-character-expression"
 import {
+  PROFILE_CHARACTER_MIN_TARGET_SIZE,
   profileCharacterTargets,
   type CharacterBox,
   type ProfileCharacter,
@@ -97,12 +98,27 @@ function Stage({
     }
   }, [owner, hero.request])
   const scale = Math.min(size.width / layout.width, size.height / layout.height)
-  const position = (box: CharacterBox) => ({
-    x: (size.width - layout.width * scale) / 2 + box.x * scale,
-    y: (size.height - layout.height * scale) / 2 + box.y * scale,
-    width: box.width * scale,
-    height: box.height * scale,
-  })
+  const position = (box: CharacterBox) => {
+    const width = Math.min(
+      size.width,
+      Math.max(PROFILE_CHARACTER_MIN_TARGET_SIZE, box.width * scale),
+    )
+    const height = Math.min(
+      size.height,
+      Math.max(PROFILE_CHARACTER_MIN_TARGET_SIZE, box.height * scale),
+    )
+    const centerX =
+      (size.width - layout.width * scale) / 2 + (box.x + box.width / 2) * scale
+    const centerY =
+      (size.height - layout.height * scale) / 2 +
+      (box.y + box.height / 2) * scale
+    return {
+      x: Math.max(0, Math.min(size.width - width, centerX - width / 2)),
+      y: Math.max(0, Math.min(size.height - height, centerY - height / 2)),
+      width,
+      height,
+    }
+  }
   return (
     <View
       className="relative size-full"

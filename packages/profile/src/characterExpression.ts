@@ -15,6 +15,8 @@ import { HERO_IDLE_GEOMETRY, heroWeaponDefinition } from "./heroCatalog.js"
 import { heroLayerPaths, type PlayerAppearance } from "./playerAppearance.js"
 import type { CardInput } from "./profileCardModel.js"
 
+export const PROFILE_CHARACTER_MIN_TARGET_SIZE = 48
+
 export type ProfileCharacter = "hero" | "animal" | "portrait"
 export type CharacterBox = Readonly<{
   x: number

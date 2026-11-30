@@ -1,7 +1,13 @@
 "use client"
 
 import cx from "classix"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react"
 import type {
   ProfileCardElements,
   ProfileCardGroupProps,
@@ -10,6 +16,7 @@ import type {
 import SharedProfileCard from "@mapachess/application-ui/profile-card"
 import useCharacterExpression from "@mapachess/application-ui/use-character-expression"
 import {
+  PROFILE_CHARACTER_MIN_TARGET_SIZE,
   profileCharacterTargets,
   type CharacterBox,
 } from "@mapachess/profile/character-expression"
@@ -38,23 +45,31 @@ import { useMapachessCopy, useMapachessLocale } from "./MapachessLocaleProvider"
 
 function CharacterTarget({
   bounds,
+  stage,
   label,
   request,
 }: {
   bounds: CharacterBox
+  stage: Pick<CharacterBox, "width" | "height">
   label: string
   request: () => void
 }) {
   const handlers = useCharacterInput(request)
   return (
-    <foreignObject {...bounds}>
-      <button
-        type="button"
-        aria-label={label}
-        {...handlers}
-        className="pointer-events-auto block size-full cursor-pointer touch-pan-y focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:hover:outline-2 motion-reduce:hover:-outline-offset-2 motion-reduce:active:bg-white/25"
-      />
-    </foreignObject>
+    <button
+      type="button"
+      aria-label={label}
+      {...handlers}
+      className="pointer-events-auto absolute top-(--character-y) left-(--character-x) h-(--character-height) min-h-(--character-min-size) w-(--character-width) min-w-(--character-min-size) -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-pan-y focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:hover:outline-2 motion-reduce:hover:-outline-offset-2 motion-reduce:active:bg-white/25"
+      style={
+        {
+          "--character-x": `${(100 * (bounds.x + bounds.width / 2)) / stage.width}%`,
+          "--character-y": `${(100 * (bounds.y + bounds.height / 2)) / stage.height}%`,
+          "--character-width": `${(100 * bounds.width) / stage.width}%`,
+          "--character-height": `${(100 * bounds.height) / stage.height}%`,
+        } as CSSProperties
+      }
+    />
   )
 }
 export function ProfileArtwork({
@@ -204,9 +219,10 @@ export function ProfileArtwork({
   return (
     <>
       <span
-        className={
-          fitStage ? "absolute inset-0 block" : "relative block w-full"
-        }
+        className={cx(
+          "pointer-events-none block",
+          fitStage ? "absolute inset-0" : "relative w-full",
+        )}
       >
         <canvas
           ref={canvas}
@@ -222,23 +238,32 @@ export function ProfileArtwork({
           )}
         />
         {ownerRequest === undefined && !failure && (
-          <svg
-            viewBox={`0 0 ${layout.width} ${layout.height}`}
-            className="pointer-events-none absolute inset-0 size-full"
-          >
-            <CharacterTarget
-              label="Heroes99"
-              bounds={layout.hero}
-              request={hero.request}
-            />
-            {layout.animal && (
+          <span className="[container-type:size] pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+            <span
+              className="relative block aspect-(--artwork-aspect) w-[min(100cqw,calc(100cqh*var(--artwork-aspect)))]"
+              style={
+                {
+                  "--artwork-aspect": layout.width / layout.height,
+                  "--character-min-size": `${PROFILE_CHARACTER_MIN_TARGET_SIZE}px`,
+                } as CSSProperties
+              }
+            >
               <CharacterTarget
-                label={copy.animals.opponent(input.appearance.animal)}
-                bounds={layout.animal}
-                request={animal.request}
+                label="Heroes99"
+                bounds={layout.hero}
+                stage={layout}
+                request={hero.request}
               />
-            )}
-          </svg>
+              {layout.animal && (
+                <CharacterTarget
+                  label={copy.animals.opponent(input.appearance.animal)}
+                  bounds={layout.animal}
+                  stage={layout}
+                  request={animal.request}
+                />
+              )}
+            </span>
+          </span>
         )}
       </span>
       {failure ? (

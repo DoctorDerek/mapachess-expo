@@ -347,6 +347,10 @@ it("maps both independent controls onto the native card, accepts a press and rel
   const animal = screen.getByRole("button", {
     name: copy.animals.opponent(appearance.animal),
   })
+  await fireEvent(root, "layout", {
+    nativeEvent: { layout: { x: 0, y: 0, width: 200, height: 130 } },
+  })
+  expect(animal).toHaveStyle({ width: 48, height: 48 })
   await fireEvent.press(hero)
   await waitFor(() => expect(screen.getByText("Hero active")).toBeOnTheScreen())
   expect(resolve).toHaveBeenCalledTimes(heroLayerPaths(appearance).length)
