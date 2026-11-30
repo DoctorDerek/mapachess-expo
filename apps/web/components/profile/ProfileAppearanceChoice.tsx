@@ -1,11 +1,12 @@
 import cx from "classix"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import type { PlayerAppearance } from "@mapachess/profile/player-appearance"
 import type { MapachessPlayerData } from "@mapachess/profile/player-data"
 import type { DressingChoice } from "@/lib/presentation/dressingRoomChoices"
 import {
   cardFacts,
   INITIAL_CARD_CONTENT,
+  type CardInput,
 } from "@/lib/presentation/profileCardArtwork"
 import useCharacterInput from "@/lib/presentation/useCharacterInput"
 import { useMapachessLocale } from "./MapachessLocaleProvider"
@@ -29,6 +30,16 @@ export default function ProfileAppearanceChoice({
     if (!disabled) setRequest((value) => value + 1)
   })
   const locale = useMapachessLocale()
+  const artwork = useMemo<CardInput>(
+    () => ({
+      locale,
+      appearance: choice.appearance,
+      facts: cardFacts(data),
+      content: { ...INITIAL_CARD_CONTENT, animal: false },
+      format: "PNG",
+    }),
+    [choice.appearance, data, locale],
+  )
   return (
     <button
       type="button"
@@ -49,13 +60,7 @@ export default function ProfileAppearanceChoice({
         <ProfileArtwork
           allowRetry={false}
           ownerRequest={request}
-          input={{
-            locale,
-            appearance: choice.appearance,
-            facts: cardFacts(data),
-            content: { ...INITIAL_CARD_CONTENT, animal: false },
-            format: "PNG",
-          }}
+          input={artwork}
           fitStage
         />
       </span>
