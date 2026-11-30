@@ -8,6 +8,7 @@ import {
   PROFILE_CARD_TYPOGRAPHY as typography,
 } from "@mapachess/match-presentation/profile-card-format"
 import type { CardInput } from "@mapachess/profile/profile-card-model"
+import type { NativeCharacterPoses } from "@/components/profile/NativeLiveCharacterStage"
 import assets from "@/lib/presentation/nativeAssetManifest"
 import { useNativeLocale } from "./NativeLocaleProvider"
 import NativePlayerArtwork from "./NativePlayerArtwork"
@@ -15,11 +16,12 @@ import NativePlayerArtwork from "./NativePlayerArtwork"
 const NativeCardArtwork = forwardRef<
   Svg,
   Readonly<{
+    poses?: NativeCharacterPoses
     input: CardInput
     frame: number
     onAssetLoaded?: (sourceId: string) => void
   }>
->(function NativeCardArtwork({ input, frame, onAssetLoaded }, ref) {
+>(function NativeCardArtwork({ input, frame, onAssetLoaded, poses }, ref) {
   const { copy } = useNativeLocale()
   const color = useCSSVariable([
     "--color-profile-card-yellow",
@@ -96,6 +98,8 @@ const NativeCardArtwork = forwardRef<
       >
         <NativePlayerArtwork
           appearance={input.appearance}
+          embedded
+          poses={poses}
           animal={content.animal}
           frame={frame}
           onAssetLoaded={onAssetLoaded}

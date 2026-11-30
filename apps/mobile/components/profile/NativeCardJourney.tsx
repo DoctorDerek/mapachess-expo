@@ -120,6 +120,7 @@ function ReadyCardJourney({
   const choice = (entry: DressingChoice) => (
     <NativeButton
       key={entry.label}
+      characterInput
       disabled={busy}
       variant="secondary"
       className="min-w-28 flex-1 basis-28"
@@ -264,6 +265,7 @@ function ReadyCardJourney({
               return (
                 <NativeButton
                   key={value}
+                  characterInput
                   className="min-w-28 flex-1 basis-28"
                   variant="secondary"
                   disabled={busy}
@@ -314,6 +316,7 @@ function ReadyCardJourney({
                 {STOCKFISH_OPPONENTS.map(({ id }) => (
                   <NativeButton
                     key={id}
+                    characterInput
                     className="min-w-28 flex-1 basis-28"
                     variant="secondary"
                     disabled={busy || !allowed.includes(id)}
