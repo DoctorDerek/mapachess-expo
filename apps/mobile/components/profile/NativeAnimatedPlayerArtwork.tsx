@@ -36,11 +36,13 @@ type PreparedAppearance = Readonly<{
 
 function PreparedArtwork({
   request,
+  activity,
   visible,
   frame,
   onStatus,
 }: Readonly<{
   request: PreparedAppearance
+  activity: ReturnType<typeof useNativePresentationActivity>
   visible: boolean
   frame: SharedValue<number>
   onStatus: (request: PreparedAppearance, status: "ready" | "failed") => void
@@ -65,12 +67,14 @@ function PreparedArtwork({
   }
   return (
     <View
-      pointerEvents="none"
+      pointerEvents={visible ? "box-none" : "none"}
       accessible={false}
       className={cx("absolute inset-0", !visible && "opacity-0")}
     >
       <NativePlayerArtwork
         appearance={request.appearance}
+        interactive={visible}
+        activity={activity}
         frame={frame}
         onAssetLoaded={(sourceId) => settle(sourceId, "ready")}
         onAssetFailed={(sourceId) => settle(sourceId, "failed")}
@@ -83,7 +87,8 @@ export default function NativeAnimatedPlayerArtwork({
   appearance,
 }: Readonly<{ appearance: PlayerAppearance }>) {
   const { copy } = useNativeLocale()
-  const { active, reducedMotion } = useNativePresentationActivity()
+  const activity = useNativePresentationActivity()
+  const { active, reducedMotion } = activity
   const frame = useSharedValue(0)
   const playback = useRef<string | null>(null)
   const [retained, setRetained] = useState<PreparedAppearance | null>(null)
@@ -158,6 +163,7 @@ export default function NativeAnimatedPlayerArtwork({
         <PreparedArtwork
           key={candidate.key}
           request={candidate}
+          activity={activity}
           visible={retained?.key === candidate.key}
           frame={frame}
           onStatus={(settled, status) => {

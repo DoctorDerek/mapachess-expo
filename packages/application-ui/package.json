@@ -5,6 +5,14 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "exports": {
+    "./use-animal-performance": {
+      "types": "./src/useAnimalPerformance.ts",
+      "default": "./dist/useAnimalPerformance.js"
+    },
+    "./use-character-expression": {
+      "types": "./src/useCharacterExpression.ts",
+      "default": "./dist/useCharacterExpression.js"
+    },
     "./match-menu-actions": {
       "types": "./src/MatchMenuActions.tsx",
       "default": "./dist/MatchMenuActions.js"

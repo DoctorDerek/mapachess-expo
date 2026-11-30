@@ -1,7 +1,8 @@
 import cx from "classix"
-import { Children, useRef, type ReactNode } from "react"
+import { Children, useEffect, useRef, useState, type ReactNode } from "react"
 import { Pressable, type PressableProps, type View } from "react-native"
 import type { PlayerInputAction } from "@mapachess/match/player-input"
+import NativeCharacterOwner from "@/components/presentation/NativeCharacterOwner"
 import NativeInputPrompt from "../input/NativeInputPrompt"
 import { useNativeInputControl } from "../input/NativeInputProvider"
 import NativeText from "./NativeText"
@@ -11,6 +12,7 @@ export type NativeButtonProps = Omit<PressableProps, "onPress"> &
     onPress?: () => void
     action?: PlayerInputAction
     children: ReactNode
+    characterInput?: boolean
     focusRequested?: boolean
     variant?: "primary" | "secondary" | "hint" | "destructive"
     textClassName?: string
@@ -18,6 +20,7 @@ export type NativeButtonProps = Omit<PressableProps, "onPress"> &
 
 export default function NativeButton({
   children,
+  characterInput = false,
   className,
   focusRequested,
   textClassName,
@@ -26,13 +29,24 @@ export default function NativeButton({
   ...props
 }: NativeButtonProps) {
   const ref = useRef<View>(null)
+  const [request, setRequest] = useState(0)
+  const signal = () => {
+    if (characterInput && !props.disabled) setRequest((value) => value + 1)
+  }
+  const activate = () => {
+    signal()
+    props.onPress?.()
+  }
   const focused = useNativeInputControl(
     ref,
-    () => props.onPress?.(),
+    activate,
     !props.disabled,
     undefined,
     focusRequested,
   )
+  useEffect(() => {
+    if (focused && characterInput) setRequest((value) => value + 1)
+  }, [focused, characterInput])
   const nodes = Children.toArray(children)
   const text = nodes.every(
     (node) => typeof node === "string" || typeof node === "number",
@@ -43,6 +57,15 @@ export default function NativeButton({
     <Pressable
       {...props}
       ref={ref}
+      onPress={activate}
+      onHoverIn={(event) => {
+        signal()
+        props.onHoverIn?.(event)
+      }}
+      onFocus={(event) => {
+        signal()
+        props.onFocus?.(event)
+      }}
       accessibilityRole={props.accessibilityRole ?? "button"}
       accessibilityState={{
         disabled: Boolean(props.disabled),
@@ -59,34 +82,38 @@ export default function NativeButton({
         focused && "outline-mapachito-orange outline-3 outline-offset-2",
       )}
     >
-      {text !== null ? (
-        <NativeText
-          className={cx(
-            "font-native text-center",
-            variant === "hint" && "text-mapachito-charcoal",
-            textClassName,
-          )}
-        >
-          {text}
-        </NativeText>
-      ) : (
-        nodes.map((node, index) =>
-          typeof node === "string" || typeof node === "number" ? (
-            <NativeText
-              key={index}
-              className={cx(
-                "font-native text-center",
-                variant === "hint" && "text-mapachito-charcoal",
-                textClassName,
-              )}
-            >
-              {node}
-            </NativeText>
-          ) : (
-            node
-          ),
-        )
-      )}
+      <NativeCharacterOwner.Provider
+        value={characterInput ? request : undefined}
+      >
+        {text !== null ? (
+          <NativeText
+            className={cx(
+              "font-native text-center",
+              variant === "hint" && "text-mapachito-charcoal",
+              textClassName,
+            )}
+          >
+            {text}
+          </NativeText>
+        ) : (
+          nodes.map((node, index) =>
+            typeof node === "string" || typeof node === "number" ? (
+              <NativeText
+                key={index}
+                className={cx(
+                  "font-native text-center",
+                  variant === "hint" && "text-mapachito-charcoal",
+                  textClassName,
+                )}
+              >
+                {node}
+              </NativeText>
+            ) : (
+              node
+            ),
+          )
+        )}
+      </NativeCharacterOwner.Provider>
       {action !== undefined || focused ? (
         <NativeInputPrompt
           action={action ?? "confirm"}

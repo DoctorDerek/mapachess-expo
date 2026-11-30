@@ -17,6 +17,7 @@ import {
   type CardInput,
 } from "@mapachess/profile/profile-card-model"
 import type { CardRatingContext } from "@mapachess/profile/rating-context"
+import NativeLiveCharacterStage from "@/components/profile/NativeLiveCharacterStage"
 import assets from "@/lib/presentation/nativeAssetManifest"
 import nativeCardAssetIds, {
   nativeCardFrameCount,
@@ -230,20 +231,34 @@ export default function NativeCardShare({
         </>
       }
     >
-      <View
-        ref={capture}
-        collapsable={false}
-        className="aspect-video w-full overflow-hidden"
-      >
-        <NativeCardArtwork
-          key={attempt}
+      <View className="aspect-video w-full">
+        <NativeLiveCharacterStage
+          activity={activity}
           input={input}
-          frame={
-            request?.frame ??
-            (format === "GIF" && !activity.reducedMotion ? previewFrame : 0)
-          }
-          onAssetLoaded={assetLoaded}
-        />
+          fullCard
+          enabled={state.status !== "busy" && !request}
+        >
+          {(poses) => (
+            <View
+              ref={capture}
+              collapsable={false}
+              className="aspect-video w-full overflow-hidden"
+            >
+              <NativeCardArtwork
+                key={attempt}
+                poses={poses}
+                input={input}
+                frame={
+                  request?.frame ??
+                  (format === "GIF" && !activity.reducedMotion
+                    ? previewFrame
+                    : 0)
+                }
+                onAssetLoaded={assetLoaded}
+              />
+            </View>
+          )}
+        </NativeLiveCharacterStage>
       </View>
       {!available || assetFailed ? (
         <>

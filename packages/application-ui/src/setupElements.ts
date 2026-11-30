@@ -38,7 +38,9 @@ export type SetupActionProps = Readonly<{
   submit?: boolean
 }>
 export type SetupChoiceProps = Readonly<{
-  children: (state: Readonly<{ attended: boolean }>) => ReactNode
+  children: (
+    state: Readonly<{ attended: boolean; request: number }>,
+  ) => ReactNode
   className: string
   name: string
   value: string
@@ -88,8 +90,10 @@ export type SetupElements = Readonly<{
   Animal: ComponentType<
     Readonly<{
       opponent: StockfishOpponentDefinition
+      characterLabel?: string
       active: boolean
       attention?: boolean
+      request?: number
       locked?: boolean
       framed?: boolean
       silhouette?: boolean

@@ -1,6 +1,12 @@
+import type { CharacterPose } from "@mapachess/application-ui/use-character-expression"
 import loadCatalog from "@mapachess/localization/catalog"
 import type { SpriteAnimationDefinition } from "@mapachess/match-presentation/presentation-asset-manifest"
 import { profileCardCharacterLayout } from "@mapachess/match-presentation/profile-card-format"
+import {
+  characterStepPlacement,
+  type CharacterBox,
+  type ProfileCharacter,
+} from "@mapachess/profile/character-expression"
 import {
   HERO_IDLE_GEOMETRY,
   heroWeaponDefinition,
@@ -51,7 +57,7 @@ export type CardArtwork = Readonly<{
   }> | null
 }>
 const images = new Map<string, Promise<HTMLImageElement>>()
-function loadImage(path: string): Promise<HTMLImageElement> {
+export function loadImage(path: string): Promise<HTMLImageElement> {
   const cached = images.get(path)
   if (cached !== undefined) return cached
   const ready = resolveArtSource(path)
@@ -112,12 +118,38 @@ export async function loadCardArtwork(
   }
 }
 
+type LivePoses = Partial<
+  Record<ProfileCharacter, CharacterPose<HTMLImageElement> | null>
+>
+function drawExpression(
+  context: CanvasRenderingContext2D,
+  pose: CharacterPose<HTMLImageElement>,
+  target: CharacterBox,
+  idleWidth: number,
+) {
+  const { step, assets, frame } = pose
+  const b = step.source
+  const dest = characterStepPlacement(step, target, idleWidth)
+  for (const image of assets)
+    context.drawImage(
+      image,
+      frame * step.frameWidth + b.x,
+      b.y,
+      b.width,
+      b.height,
+      dest.x,
+      dest.y,
+      dest.width,
+      dest.height,
+    )
+}
 export function drawCardCharacters(
   context: CanvasRenderingContext2D,
   artwork: CardArtwork,
   frame: number,
   width: number,
   height: number,
+  poses?: LivePoses,
 ): void {
   context.imageSmoothingEnabled = false
   const bounds = artwork.heroBounds
@@ -147,33 +179,39 @@ export function drawCardCharacters(
   )
   context.fill()
   context.globalAlpha = 1
-  for (const image of artwork.hero)
-    context.drawImage(
-      image,
-      (frame % HERO_IDLE_GEOMETRY.frameCount) * HERO_IDLE_GEOMETRY.width +
-        bounds.x,
-      bounds.y,
-      bounds.width,
-      bounds.height,
-      layout.hero.x,
-      layout.hero.y,
-      layout.hero.width,
-      layout.hero.height,
-    )
+  if (poses?.hero)
+    drawExpression(context, poses.hero, layout.hero, bounds.width)
+  else
+    for (const image of artwork.hero)
+      context.drawImage(
+        image,
+        (frame % HERO_IDLE_GEOMETRY.frameCount) * HERO_IDLE_GEOMETRY.width +
+          bounds.x,
+        bounds.y,
+        bounds.width,
+        bounds.height,
+        layout.hero.x,
+        layout.hero.y,
+        layout.hero.width,
+        layout.hero.height,
+      )
   if (artwork.animal !== null && layout.animal !== null) {
     const { image, animation } = artwork.animal
     const g = animation.geometry
-    context.drawImage(
-      image,
-      (frame % animation.frameCount) * g.frameWidth + g.visibleX,
-      g.visibleY,
-      g.visibleWidth,
-      g.visibleHeight,
-      layout.animal.x,
-      layout.animal.y,
-      layout.animal.width,
-      layout.animal.height,
-    )
+    if (poses?.animal)
+      drawExpression(context, poses.animal, layout.animal, g.visibleWidth)
+    else
+      context.drawImage(
+        image,
+        (frame % animation.frameCount) * g.frameWidth + g.visibleX,
+        g.visibleY,
+        g.visibleWidth,
+        g.visibleHeight,
+        layout.animal.x,
+        layout.animal.y,
+        layout.animal.width,
+        layout.animal.height,
+      )
   }
 }
 
@@ -183,6 +221,7 @@ export function drawProfileCard(
   input: CardInput,
   frame: number,
   fontFamily = PROFILE_CARD_FALLBACK_FONT,
+  poses?: LivePoses,
 ): void {
   const width = PROFILE_CARD_WIDTH
   const height = PROFILE_CARD_HEIGHT
@@ -222,7 +261,14 @@ export function drawProfileCard(
   )
   context.save()
   context.translate(factsWidth, 0)
-  drawCardCharacters(context, artwork, frame, width - factsWidth, pictureHeight)
+  drawCardCharacters(
+    context,
+    artwork,
+    frame,
+    width - factsWidth,
+    pictureHeight,
+    poses,
+  )
   context.restore()
   if (hasFacts) {
     context.fillStyle = palette.yellow

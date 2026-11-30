@@ -83,8 +83,13 @@ for (const width of [320, 390, 430, 1279, 1280]) {
           })
           expect(lines).toBe(1)
         }
+        const characters = [
+          "Heroes99",
+          copy.animals.opponent(before.appearance.animal),
+        ]
         const homeActions = [
           copy.interface.webGame.settings,
+          ...characters,
           copy.setup.customizeProfile,
           copy.setup.shareProfile,
         ]
@@ -95,6 +100,11 @@ for (const width of [320, 390, 430, 1279, 1280]) {
           await expect(
             home.getByRole("button", { name, exact: true }),
           ).toBeEnabled()
+        for (const name of characters) {
+          const target = home.getByRole("button", { name, exact: true })
+          await target.click({ trial: true })
+          expect((await target.boundingBox())?.width).toBeGreaterThanOrEqual(48)
+        }
         const story = home.getByRole("button", {
           name: copy.setup.presentations.standard.story.title,
           exact: true,
@@ -205,9 +215,11 @@ test("all four mode buttons retain their setup and return paths", async ({
   })
   await page.getByRole("heading", { name: "Mapachess", exact: true }).focus()
   for (const name of [
-    "Settings",
-    "Customize profile card",
-    "Share profile card",
+    copy.interface.webGame.settings,
+    "Heroes99",
+    copy.animals.opponent(before.appearance.animal),
+    copy.setup.customizeProfile,
+    copy.setup.shareProfile,
   ]) {
     await page.keyboard.press("Tab")
     await expect(page.getByRole("button", { name, exact: true })).toBeFocused()

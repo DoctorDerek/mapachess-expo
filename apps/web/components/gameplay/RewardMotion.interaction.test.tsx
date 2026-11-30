@@ -190,9 +190,14 @@ describe("reward progress and transient feedback lifecycle", () => {
     if (sprite === null) throw new Error("The raccoon sprite must exist.")
     fireEvent.animationEnd(sprite)
     expect(view.container.children).toHaveLength(1)
-    if (sprite.parentElement === null)
-      throw new Error("The crossing container must exist.")
-    fireEvent.animationEnd(sprite.parentElement)
+    const control = screen.getByRole("button", {
+      name: "Mapachito",
+    })
+    fireEvent.animationEnd(control)
+    expect(view.container.children).toHaveLength(1)
+    const crossing = control.closest("[data-ready]")
+    if (crossing === null) throw new Error("The crossing container must exist.")
+    fireEvent.animationEnd(crossing)
     expect(view.container.children).toHaveLength(0)
     expect(animations.running[0]?.cancel).toHaveBeenCalledOnce()
     view.unmount()

@@ -116,7 +116,9 @@ test("backgrounding cancels the independent crossing even after Rive completes",
   page,
 }) => {
   await page.goto("/")
-  const runner = page.locator('[aria-hidden="true"] [data-ready="true"]')
+  const runner = page
+    .locator('header [data-ready="true"]')
+    .getByRole("button", { name: "Mapachito", exact: true })
   await expect(runner).toHaveCount(1, { timeout: 20000 })
   await expect(page.getByTestId("first-arrival-animation")).toHaveCount(0)
   await expect(runner).toHaveCount(1)
@@ -287,7 +289,9 @@ test("plays the real self-hosted animation and completes the full raccoon crossi
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/")
-  const runner = page.locator('[aria-hidden="true"] [data-ready="true"]')
+  const runner = page
+    .locator('header [data-ready="true"]')
+    .getByRole("button", { name: "Mapachito", exact: true })
   await expect(runner).toHaveCount(1, { timeout: 20000 })
   const sprite = runner.locator("span")
   const frame = await sprite.evaluate(
@@ -340,7 +344,9 @@ test("Start cancels delayed media and never displays a late overlay over the gam
     page.getByRole("button", { name: "Standard Chess Story", exact: true }),
   ).toBeVisible()
   await expect(page.getByTestId("first-arrival-animation")).toHaveCount(0)
-  await expect(page.locator('[aria-hidden="true"] [data-ready]')).toHaveCount(0)
+  await expect(
+    page.getByRole("button", { name: "Mapachito", exact: true }),
+  ).toHaveCount(0)
 })
 
 test("optional media failure retains a usable static Start", async ({

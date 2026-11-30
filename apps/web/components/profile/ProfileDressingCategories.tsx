@@ -1,19 +1,31 @@
 import cx from "classix"
-import type { Ref } from "react"
+import { useReducedMotion } from "motion/react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+} from "react"
+import useCharacterExpression from "@mapachess/application-ui/use-character-expression"
 import stockfishOpponent from "@mapachess/match/stockfish-opponent"
+import { HERO_ACTION_SHEET } from "@mapachess/profile/character-expression"
 import { HERO_IDLE_GEOMETRY } from "@mapachess/profile/hero-catalog"
 import {
   heroLayerPaths,
   type PlayerAppearance,
 } from "@mapachess/profile/player-appearance"
+import ChallengeAnimalPortrait from "@/components/gameplay/ChallengeAnimalPortrait"
 import { preparedArtSource } from "@/lib/presentation/characterArtPack"
-import useCharacterArtPack from "@/lib/presentation/useCharacterArtPack"
 import {
   DRESSING_CATEGORIES,
   type DressingCategory,
-} from "../../lib/presentation/dressingRoomChoices"
-import { presentationAssetSource } from "../../lib/presentation/webPresentationAssets"
-import ChallengeAnimalPortrait from "../gameplay/ChallengeAnimalPortrait"
+} from "@/lib/presentation/dressingRoomChoices"
+import { loadImage } from "@/lib/presentation/profileCardArtwork"
+import useCharacterArtPack from "@/lib/presentation/useCharacterArtPack"
+import useCharacterInput from "@/lib/presentation/useCharacterInput"
+import { presentationAssetSource } from "@/lib/presentation/webPresentationAssets"
 import { useMapachessCopy } from "./MapachessLocaleProvider"
 import ProfileAction from "./ProfileAction"
 
@@ -21,20 +33,37 @@ function CategoryArtwork({
   category,
   draft,
   active,
+  request,
 }: Readonly<{
+  request: number
   category: DressingCategory
   draft: PlayerAppearance
   active: boolean
 }>) {
+  const head = category === "Hair" || category === "Face"
+  const reduced = useReducedMotion() === true
+  const expression = useCharacterExpression(
+    draft,
+    head ? "portrait" : "hero",
+    active && !reduced && category !== "Weapons" && category !== "Animal",
+    loadImage,
+  )
+  const previous = useRef(request)
+  useEffect(() => {
+    if (previous.current !== request) {
+      previous.current = request
+      expression.request()
+    }
+  }, [request, expression.request])
   if (category === "Animal")
     return (
       <ChallengeAnimalPortrait
         key={draft.animal}
         opponent={stockfishOpponent(draft.animal)}
         active={active}
+        request={request}
       />
     )
-  const head = category === "Hair" || category === "Face"
   const layers = heroLayerPaths(
     category === "Weapons" && draft.weapon === "none"
       ? { ...draft, weapon: "weapon1" }
@@ -57,6 +86,7 @@ function CategoryArtwork({
         )
     }
   })
+  const pose = expression.pose
   return (
     <svg
       viewBox={
@@ -66,18 +96,60 @@ function CategoryArtwork({
       }
       className="size-full overflow-hidden [image-rendering:pixelated]"
     >
-      {layers.map((path) => (
-        <image
-          key={path}
-          href={preparedArtSource(presentationAssetSource(path))}
-          width={HERO_IDLE_GEOMETRY.width * HERO_IDLE_GEOMETRY.frameCount}
-          height={HERO_IDLE_GEOMETRY.height}
-        />
-      ))}
+      {layers.map((path) => {
+        const index = heroLayerPaths(draft).indexOf(path)
+        const image = pose?.assets[index]
+        return (
+          <image
+            key={path}
+            href={
+              image?.src ?? preparedArtSource(presentationAssetSource(path))
+            }
+            x={
+              pose && image
+                ? -pose.frame * pose.step.frameWidth +
+                  (head ? 0 : -HERO_ACTION_SHEET.idleX)
+                : 0
+            }
+            y={pose && image && !head ? -HERO_ACTION_SHEET.idleY : 0}
+            width={
+              image && pose
+                ? pose.step.frameWidth * pose.step.sheetFrames
+                : HERO_IDLE_GEOMETRY.width * HERO_IDLE_GEOMETRY.frameCount
+            }
+            height={
+              image && pose ? pose.step.frameHeight : HERO_IDLE_GEOMETRY.height
+            }
+          />
+        )
+      })}
     </svg>
   )
 }
 
+function CategoryAction({
+  children,
+  onClick,
+  ...props
+}: Omit<ComponentProps<typeof ProfileAction>, "children"> & {
+  children: (request: number) => ReactNode
+}) {
+  const [request, setRequest] = useState(0)
+  const input = useCharacterInput(() => {
+    if (!props.disabled) setRequest((n) => n + 1)
+  })
+  return (
+    <ProfileAction
+      {...props}
+      {...input}
+      onClick={(event) => {
+        if (input.onClick(event)) onClick?.(event)
+      }}
+    >
+      {children(request)}
+    </ProfileAction>
+  )
+}
 export default function ProfileDressingCategories({
   category,
   draft,
@@ -102,7 +174,7 @@ export default function ProfileDressingCategories({
       className="flex flex-wrap gap-3 p-1 pb-2"
     >
       {DRESSING_CATEGORIES.map((name) => (
-        <ProfileAction
+        <CategoryAction
           key={name}
           size="compact"
           disabled={busy}
@@ -117,19 +189,28 @@ export default function ProfileDressingCategories({
               : "bg-mapachito-violet shadow-mapachito-raspberry",
           )}
         >
-          <span
-            aria-hidden="true"
-            className={cx(
-              "pointer-events-none relative block shrink-0 overflow-clip xl:hidden",
-              name !== "Animal" && "size-12",
-            )}
-          >
-            <CategoryArtwork category={name} draft={draft} active={active} />
-          </span>
-          <span className="max-w-full min-w-0 wrap-anywhere">
-            {copy.profile.dressing.categories[name]}
-          </span>
-        </ProfileAction>
+          {(request) => (
+            <>
+              <span
+                aria-hidden="true"
+                className={cx(
+                  "pointer-events-none relative block shrink-0 overflow-clip xl:hidden",
+                  name !== "Animal" && "size-12",
+                )}
+              >
+                <CategoryArtwork
+                  category={name}
+                  draft={draft}
+                  active={active}
+                  request={request}
+                />
+              </span>
+              <span className="max-w-full min-w-0 wrap-anywhere">
+                {copy.profile.dressing.categories[name]}
+              </span>
+            </>
+          )}
+        </CategoryAction>
       ))}
     </div>
   )

@@ -102,12 +102,13 @@ export default function SetupAnimalChoices({
                     : "bg-mapachito-blue",
               )}
             >
-              {({ attended }) => (
+              {({ attended, request }) => (
                 <>
                   <Animal
                     opponent={opponent}
-                    active={active && !disabled && (selected || attended)}
+                    active={active && !disabled}
                     attention={attended}
+                    request={request}
                     locked={locked}
                   />
                   <Text className="text-mapachito-white text-xl leading-snug font-bold">
@@ -182,12 +183,13 @@ export function SetupOpponentChoices({
                 concealed
                 className="border-mapachito-charcoal/30 relative flex h-full min-w-0 flex-col items-center gap-1 rounded-lg border-2 px-1.5 py-2 text-center"
               >
-                {({ attended }) => (
+                {({ attended, request }) => (
                   <>
                     <Animal
                       opponent={opponent}
                       active={active && !disabled && unlocked}
                       attention={attended}
+                      request={request}
                       locked={!unlocked}
                       silhouette={!unlocked}
                       framed={false}
@@ -337,7 +339,7 @@ export function SetupStoryChoices({
                 }
                 className="border-mapachito-charcoal/30 flex min-h-24 flex-row flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-lg border-2 p-3"
               >
-                {({ attended }) => (
+                {({ attended, request }) => (
                   <>
                     <Group className="flex min-w-0 flex-row flex-wrap items-center gap-3">
                       <Animal
@@ -348,6 +350,7 @@ export function SetupStoryChoices({
                           status !== "locked"
                         }
                         attention={attended}
+                        request={request}
                         locked={status === "locked"}
                         silhouette={status === "locked"}
                       />

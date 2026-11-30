@@ -5,6 +5,10 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "exports": {
+    "./character-expression": {
+      "types": "./src/characterExpression.ts",
+      "default": "./dist/characterExpression.js"
+    },
     "./profile-recovery": {
       "types": "./src/profileRecovery.ts",
       "default": "./dist/profileRecovery.js"

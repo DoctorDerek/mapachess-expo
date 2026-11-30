@@ -336,6 +336,7 @@ export default function WebMatch({
         </div>
         <div className="col-start-1 row-start-4 w-full min-w-0 xl:col-start-2 xl:row-start-2 xl:mt-1">
           <BattleStageSurface
+            opponentAnimal={opponent.id}
             playerAnimal={playerAnimal}
             celebrationSlot={celebrationStageSlot}
             onParticipantAnimationCompleted={

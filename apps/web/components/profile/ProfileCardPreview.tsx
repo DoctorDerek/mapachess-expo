@@ -164,7 +164,7 @@ export default function ProfileCardPreview({
     >
       {heading}
       <div
-        role="img"
+        role="group"
         aria-label={copy.profile.cardPreview(format)}
         className="shadow-mapachess-raised shadow-profile-card-blue overflow-hidden"
       >

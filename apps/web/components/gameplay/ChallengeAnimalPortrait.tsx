@@ -24,11 +24,13 @@ export default function ChallengeAnimalPortrait({
   opponent,
   active,
   attention = false,
+  request = 0,
   grayscale = false,
 }: Readonly<{
   opponent: Readonly<{ id: AnimalPresentationId }>
   active: boolean
   attention?: boolean
+  request?: number
   grayscale?: boolean
 }>) {
   const animalCopy = useMapachessCopy().animals
@@ -47,8 +49,9 @@ export default function ChallengeAnimalPortrait({
       type: "ANIMAL_ATTENTION.INPUT_CHANGED",
       active: isPlaying,
       attention,
+      request,
     })
-  }, [isPlaying, attention, attentionActor])
+  }, [isPlaying, attention, request, attentionActor])
   const presentation = useMemo(
     () =>
       resolveWebOpponentPresentation(

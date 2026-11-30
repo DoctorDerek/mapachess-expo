@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native"
-import { AccessibilityInfo } from "react-native"
+import { AccessibilityInfo, Image, Text } from "react-native"
 import * as motion from "react-native-reanimated"
 import Home from "@mapachess/application-ui/home"
 import loadCatalog from "@mapachess/localization/catalog"
@@ -27,6 +27,7 @@ import { playerRatingId } from "@mapachess/profile/rating-context"
 import nativeHomeElements from "@/components/gameplay/NativeHomeElements"
 import NativeAnimatedPlayerArtwork from "@/components/profile/NativeAnimatedPlayerArtwork"
 import NativeCardArtwork from "@/components/profile/NativeCardArtwork"
+import NativeLiveCharacterStage from "@/components/profile/NativeLiveCharacterStage"
 
 const mockMissing = new Set<string>()
 let mockActive = true
@@ -302,4 +303,68 @@ it("preserves numeric source-frame selection within the native export SVG", asyn
   expect(image.props.x).toBe(-90)
   await fireEvent(image, "load")
   expect(loaded).toHaveBeenCalledWith(source)
+})
+
+it("maps both independent controls onto the native card, accepts a press and releases the pose under Reduced Motion", async () => {
+  const appearance = DEFAULT_PLAYER_APPEARANCE
+  const input = { appearance, content: INITIAL_CARD_CONTENT }
+  const resolve = jest.spyOn(Image, "resolveAssetSource").mockReturnValue({
+    uri: "file:///prepared-layer.webp",
+    width: 1600,
+    height: 40,
+    scale: 1,
+  })
+  const decode = jest
+    .spyOn(Image, "getSize")
+    .mockImplementation(async () => ({ width: 1600, height: 40 }))
+  const stage = (reducedMotion: boolean) => (
+    <NativeLiveCharacterStage
+      input={input}
+      activity={{ active: true, reducedMotion }}
+      fullCard
+    >
+      {(poses) => (
+        <Text>
+          {poses.hero
+            ? "Hero active"
+            : poses.animal
+              ? "Animal active"
+              : "At rest"}
+        </Text>
+      )}
+    </NativeLiveCharacterStage>
+  )
+  const view = await render(stage(false))
+  expect(screen.queryAllByRole("button")).toHaveLength(0)
+  const layout = {
+    nativeEvent: { layout: { x: 0, y: 0, width: 480, height: 320 } },
+  }
+  const root = screen.root
+  if (!root) throw new Error("Expected the native character stage")
+  await fireEvent(root, "layout", layout)
+  await fireEvent(root, "layout", layout)
+  const hero = screen.getByRole("button", { name: "Heroes99" })
+  const animal = screen.getByRole("button", {
+    name: copy.animals.opponent(appearance.animal),
+  })
+  await fireEvent(root, "layout", {
+    nativeEvent: { layout: { x: 0, y: 0, width: 200, height: 130 } },
+  })
+  expect(animal).toHaveStyle({ width: 48, height: 48 })
+  await fireEvent.press(hero)
+  await waitFor(() => expect(screen.getByText("Hero active")).toBeOnTheScreen())
+  expect(resolve).toHaveBeenCalledTimes(heroLayerPaths(appearance).length)
+  await view.rerender(stage(true))
+  expect(screen.getByText("At rest")).toBeOnTheScreen()
+  const previous = decode.mock.calls.length
+  await fireEvent(animal, "hoverIn")
+  await fireEvent.press(animal)
+  expect(decode).toHaveBeenCalledTimes(previous)
+  await fireEvent(animal, "hoverOut")
+  await view.rerender(stage(false))
+  await fireEvent.press(animal)
+  await waitFor(() =>
+    expect(screen.getByText("Animal active")).toBeOnTheScreen(),
+  )
+  await view.unmount()
 })

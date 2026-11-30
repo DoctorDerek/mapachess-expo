@@ -58,6 +58,31 @@ describe("shared animal attention", () => {
     fresh.stop()
   })
 
+  it("finishes after pointer exit, ignores overlapping input and accepts a later tap", () => {
+    const actor = createActor(animalAttentionMachine).start()
+    const input = (attention: boolean, request: number) =>
+      actor.send({
+        type: "ANIMAL_ATTENTION.INPUT_CHANGED",
+        active: true,
+        attention,
+        request,
+      })
+    input(true, 1)
+    input(false, 1)
+    expect(actor.getSnapshot().matches("attention")).toBe(true)
+    input(true, 2)
+    actor.send({ type: "ANIMAL_ATTENTION.ACTIVATE" })
+    expect(actor.getSnapshot().context.ordinal).toBe(0)
+    actor.send({ type: "ANIMAL_ATTENTION.COMPLETED", ordinal: 0 })
+    expect(actor.getSnapshot().matches("resting")).toBe(true)
+    input(true, 2)
+    expect(actor.getSnapshot().matches("resting")).toBe(true)
+    input(true, 3)
+    expect(actor.getSnapshot().context.ordinal).toBe(1)
+    actor.send({ type: "ANIMAL_ATTENTION.COMPLETED", ordinal: 0 })
+    expect(actor.getSnapshot().matches("attention")).toBe(true)
+    actor.stop()
+  })
   it("does not start or consume attention while the surface is inactive", () => {
     const actor = createActor(animalAttentionMachine).start()
     actor.send({
