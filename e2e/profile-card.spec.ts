@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises"
 import { expect, type Page } from "@playwright/test"
+import sharp from "sharp"
+import { CALM_ANIMAL_FRAME_DURATION_MILLISECONDS } from "@mapachess/match-presentation/presentation-asset-manifest"
 import {
   AVAILABLE_CHICKEN_SPRITE_SOURCES,
   AVAILABLE_MAPACHITO_SPRITE_SOURCES,
@@ -7,7 +9,7 @@ import {
 import {
   PROFILE_CARD_HEIGHT,
   PROFILE_CARD_LAYOUT,
-} from "../apps/web/lib/presentation/profileCardFormat.js"
+} from "@mapachess/match-presentation/profile-card-format"
 import loadCatalog from "../packages/localization/src/catalog.js"
 import createInitialMapachessPlayerData from "../packages/profile/src/playerData.js"
 import captureCharacterBackground, {
@@ -500,6 +502,13 @@ test("produces actual PNG and animated GIF files without changing the profile", 
   expect(gif.readUInt16LE(8)).toBe(540)
   expect(gif.length).toBeLessThan(5_000_000)
   expect(gif.includes(Buffer.from("NETSCAPE2.0"))).toBe(true)
+  const expectedIdleDelays = Array<number>(24).fill(
+    CALM_ANIMAL_FRAME_DURATION_MILLISECONDS,
+  )
+  expect(await sharp(gif).metadata()).toMatchObject({
+    pages: expectedIdleDelays.length,
+    delay: expectedIdleDelays,
+  })
   await page.getByRole("button", { name: "PNG · Still" }).click()
   await expect(page.getByRole("button", { name: "Save PNG" })).toBeEnabled()
   const pngDownload = page.waitForEvent("download")
