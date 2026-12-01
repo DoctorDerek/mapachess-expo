@@ -46,8 +46,7 @@ describe("equipped hero clearance", () => {
     ["weapon2", 22, 69],
     ["weapon3", 23, 65],
     ["weapon4", 5, 90],
-    ["weapon5_c1", 21, 69],
-    ["weapon5_c4", 21, 69],
+    ["weapon5", 21, 69],
   ] as const)(
     "keeps the full %s swing inside the picture at one scale",
     (weapon, left, right) => {

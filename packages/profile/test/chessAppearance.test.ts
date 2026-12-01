@@ -119,7 +119,12 @@ describe("independent saved chess artwork", () => {
     expect(decoded.ok).toBe(true)
     if (!decoded.ok) throw new Error("Schema 11 must migrate")
     expect(decoded.source.canonical).toBe(canonical)
-    expect(decoded.data.appearance).toEqual(appearance)
+    expect(decoded.data.appearance).toEqual({
+      ...appearance,
+      weapon: "weapon5",
+      weaponPalette: 4,
+      weaponChoicePending: true,
+    })
     expect(decoded.data.settings.chessAppearance).toEqual(
       DEFAULT_CHESS_APPEARANCE,
     )

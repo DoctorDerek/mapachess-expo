@@ -96,15 +96,12 @@ export const HERO_CATALOG = {
 } as const
 export type HeroHairId = (typeof HERO_CATALOG.hair)[number]["id"]
 export type HeroClothId = (typeof HERO_CATALOG.cloth)[number]["id"]
-export type HeroWeaponId =
-  (typeof HERO_CATALOG.weapons)[number]["variants"][number]
+export type HeroWeaponId = (typeof HERO_CATALOG.weapons)[number]["id"]
 
 export function heroWeaponDefinition(
   id: HeroWeaponId,
 ): (typeof HERO_CATALOG.weapons)[number] {
-  const definition = HERO_CATALOG.weapons.find(({ variants }) =>
-    variants.some((variant) => variant === id),
-  )
+  const definition = HERO_CATALOG.weapons.find((weapon) => weapon.id === id)
   if (definition === undefined)
     throw new Error("Appearance requires a supported weapon.")
   return definition

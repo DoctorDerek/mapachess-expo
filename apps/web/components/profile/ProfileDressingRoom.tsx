@@ -2,6 +2,7 @@
 
 import cx from "classix"
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { legacyWeaponChoices } from "@mapachess/profile/dressing-room-choices"
 import type { PlayerAppearance } from "@mapachess/profile/player-appearance"
 import type { MapachessPlayerData } from "@mapachess/profile/player-data"
 import type { CardRatingContext } from "@mapachess/profile/rating-context"
@@ -63,6 +64,7 @@ export default function ProfileDressingRoom({
   const dressing = copy.profile.dressing
   const [category, setCategory] = useState<DressingCategory>("Clothes")
   const choices = dressingRoomChoices(category, draft, dressing)
+  const weaponChoices = legacyWeaponChoices(draft, dressing)
   const categoryName = dressing.categories[category]
   const selectedCategory = useRef<HTMLButtonElement>(null)
   const categoryHeading = useRef<HTMLHeadingElement>(null)
@@ -112,6 +114,23 @@ export default function ProfileDressingRoom({
           )}
         >
           <div className={cx("xl:block", editingCategory && "hidden")}>
+            {weaponChoices.length > 0 && (
+              <fieldset className="mb-3 flex flex-wrap gap-2" disabled={busy}>
+                <legend className="mb-2 font-bold">
+                  {dressing.legacyWeaponChoice}
+                </legend>
+                {weaponChoices.map(({ appearance, label }) => (
+                  <ProfileAction
+                    key={label}
+                    size="compact"
+                    className="bg-mapachito-blue px-3"
+                    onClick={() => onChange(appearance)}
+                  >
+                    {label}
+                  </ProfileAction>
+                ))}
+              </fieldset>
+            )}
             <h2 className="my-3 font-bold xl:hidden">
               {messages.customizeAppearance}
             </h2>

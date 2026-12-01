@@ -113,6 +113,12 @@ const profile = {
   },
   coachCollections: { mapachito: "Mapachito", greyfox: "Caras de animales" },
   dressing: {
+    equipWeapon: (weapon: string) =>
+      `Equipar ${weapon.toLocaleLowerCase("es-MX")}`,
+    keepWeapon: (weapon: string) =>
+      `Conservar ${weapon.toLocaleLowerCase("es-MX")}`,
+    legacyWeaponChoice:
+      "Las versiones anteriores intercambiaban los nombres de la varita y la daga. ¿Qué arma querías?",
     categories: {
       Clothes: "Ropa",
       Weapons: "Armas",

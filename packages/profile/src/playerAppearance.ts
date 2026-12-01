@@ -27,6 +27,8 @@ export type PlayerAppearance = Readonly<{
   clothColor: number
   animal: StockfishOpponentId
   weapon: HeroWeaponId
+  weaponPalette?: number
+  weaponChoicePending?: true
 }>
 
 export const DEFAULT_PLAYER_APPEARANCE: PlayerAppearance = Object.freeze({
@@ -51,7 +53,47 @@ export const samePlayerAppearance = (
   left.cloth === right.cloth &&
   left.clothColor === right.clothColor &&
   left.animal === right.animal &&
-  left.weapon === right.weapon
+  left.weapon === right.weapon &&
+  left.weaponPalette === right.weaponPalette &&
+  left.weaponChoicePending === right.weaponChoicePending
+
+export function choosePlayerWeapon(
+  appearance: PlayerAppearance,
+  weapon: HeroWeaponId,
+  palette = 1,
+): PlayerAppearance {
+  const {
+    weaponPalette: _palette,
+    weaponChoicePending: _pending,
+    ...rest
+  } = appearance
+  return {
+    ...rest,
+    weapon,
+    ...(heroWeaponDefinition(weapon).variants.length > 1
+      ? { weaponPalette: palette }
+      : {}),
+  }
+}
+
+export function otherLegacyWeapon(weapon: HeroWeaponId) {
+  return weapon === "weapon3"
+    ? "weapon5"
+    : weapon === "weapon5"
+      ? "weapon3"
+      : null
+}
+
+export function migrateLabeledWeapon(
+  appearance: PlayerAppearance,
+  ambiguousLabels: boolean,
+): PlayerAppearance {
+  const alternative = otherLegacyWeapon(appearance.weapon)
+  if (alternative === null) return appearance
+  return ambiguousLabels || (appearance.weaponPalette ?? 1) > 1
+    ? { ...appearance, weaponChoicePending: true }
+    : choosePlayerWeapon(appearance, alternative)
+}
 
 export const eligiblePlayerAnimals = (
   progress: StoryProgress,
@@ -73,6 +115,16 @@ const catalogNumber = (
   path: string,
 ): number => values.find((value) => value === received) ?? failData(path)
 
+const BODY_FIELDS = [
+  "skin",
+  "face",
+  "hair",
+  "hairColor",
+  "cloth",
+  "clothColor",
+  "animal",
+] as const
+
 export function decodePlayerAppearance(
   value: unknown,
   progress: StoryProgress,
@@ -80,17 +132,27 @@ export function decodePlayerAppearance(
   legacyChicken: "preserve" | "reject" = "reject",
 ): PlayerAppearance {
   const received = requireObject(value, path)
+  const weapon =
+    HERO_CATALOG.weapons.find(({ id }) => id === received.weapon) ??
+    failData(`${path}.weapon`)
+  const palette =
+    weapon.variants.length > 1
+      ? catalogNumber(
+          received.weaponPalette,
+          weapon.variants.map((_, index) => index + 1),
+          `${path}.weaponPalette`,
+        )
+      : undefined
+  const pending =
+    received.weaponChoicePending === true &&
+    otherLegacyWeapon(weapon.id) !== null
   requireExactKeys(
     received,
     [
-      "skin",
-      "face",
-      "hair",
-      "hairColor",
-      "cloth",
-      "clothColor",
-      "animal",
+      ...BODY_FIELDS,
       "weapon",
+      ...(palette === undefined ? [] : ["weaponPalette"]),
+      ...(pending ? ["weaponChoicePending"] : []),
     ],
     path,
   )
@@ -122,11 +184,9 @@ export function decodePlayerAppearance(
         : eligiblePlayerAnimals(progress),
       `${path}.animal`,
     ),
-    weapon: requireEnumValue(
-      received.weapon,
-      HERO_CATALOG.weapons.flatMap(({ variants }) => [...variants]),
-      `${path}.weapon`,
-    ),
+    weapon: weapon.id,
+    ...(palette === undefined ? {} : { weaponPalette: palette }),
+    ...(pending ? { weaponChoicePending: true as const } : {}),
   })
 }
 
@@ -136,11 +196,7 @@ export function decodeLegacyPlayerAppearance(
   path: string,
 ): PlayerAppearance {
   const received = requireObject(value, path)
-  requireExactKeys(
-    received,
-    ["skin", "face", "hair", "hairColor", "cloth", "clothColor", "animal"],
-    path,
-  )
+  requireExactKeys(received, BODY_FIELDS, path)
   return decodePlayerAppearance(
     { ...received, weapon: "none" },
     progress,
@@ -149,20 +205,63 @@ export function decodeLegacyPlayerAppearance(
   )
 }
 
-export function legacyPlayerAppearance(
-  appearance: PlayerAppearance,
-): Omit<PlayerAppearance, "weapon"> {
-  const { weapon: _weapon, ...legacy } = appearance
+export function legacyPlayerAppearance(appearance: PlayerAppearance) {
+  const {
+    weapon: _weapon,
+    weaponPalette: _palette,
+    weaponChoicePending: _pending,
+    ...legacy
+  } = appearance
   return legacy
+}
+
+function equippedWeaponVariant(appearance: PlayerAppearance) {
+  const { variants } = heroWeaponDefinition(appearance.weapon)
+  const variant = variants[(appearance.weaponPalette ?? 1) - 1]
+  if (variant === undefined)
+    throw new Error("The equipped weapon requires a supported palette.")
+  return variant
+}
+
+export function legacyEquipmentAppearance(appearance: PlayerAppearance) {
+  return {
+    ...legacyPlayerAppearance(appearance),
+    weapon: equippedWeaponVariant(appearance),
+  }
+}
+
+export function decodeLegacyEquipmentAppearance(
+  value: unknown,
+  progress: StoryProgress,
+  path: string,
+) {
+  const source = requireObject(value, path)
+  const weapon =
+    HERO_CATALOG.weapons.find(({ variants }) =>
+      variants.some((variant) => variant === source.weapon),
+    ) ?? failData(`${path}.weapon`)
+  const palette =
+    weapon.variants.findIndex((variant) => variant === source.weapon) + 1
+  requireExactKeys(source, [...BODY_FIELDS, "weapon"], path)
+  return decodePlayerAppearance(
+    {
+      ...source,
+      weapon: weapon.id,
+      ...(weapon.variants.length > 1 ? { weaponPalette: palette } : {}),
+    },
+    progress,
+    path,
+    "preserve",
+  )
 }
 
 export function heroLayerPaths(
   appearance: PlayerAppearance,
 ): readonly string[] {
   const { skin, face, hair, hairColor, cloth, clothColor, weapon } = appearance
-  const weaponStyle = heroWeaponDefinition(weapon)
+  const variant = equippedWeaponVariant(appearance)
   const weaponPath = (side: "bot" | "top"): string =>
-    `profile/hero/weapon/${weaponStyle.id}/${weaponStyle.id}_${side}/${weapon}_${side}.png`
+    `profile/hero/weapon/${weapon}/${weapon}_${side}/${variant}_${side}.png`
   return [
     ...(weapon === "none" ? [] : [weaponPath("bot")]),
     `profile/hero/skin/skin_c${skin}.png`,

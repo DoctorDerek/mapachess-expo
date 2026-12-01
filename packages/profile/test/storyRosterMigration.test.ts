@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { STOCKFISH_OPPONENTS } from "@mapachess/match/stockfish-opponent"
-import createInitialMapachessPlayerData from "../src/playerData.js"
+import createInitialMapachessPlayerData, {
+  MAPACHESS_PLAYER_DATA_SCHEMA_VERSION,
+} from "../src/playerData.js"
 import {
   createMapachessPortableBackup,
   decodeMapachessPortableBackup,
@@ -59,7 +61,7 @@ describe("Story roster upgrades", () => {
     if (!stored.ok) throw new Error(JSON.stringify(stored.issue))
     expect(stored.data).toEqual({
       ...payload,
-      schemaVersion: 20,
+      schemaVersion: MAPACHESS_PLAYER_DATA_SCHEMA_VERSION,
       storyProgress: {
         ...payload.storyProgress,
         retainedAccess: { standard: "falcon-stockfish" },
@@ -98,7 +100,10 @@ describe("Story roster upgrades", () => {
       ),
     ).toMatchObject({
       ok: true,
-      backup: { saveSchemaVersion: 20, payload: stored.data },
+      backup: {
+        saveSchemaVersion: MAPACHESS_PLAYER_DATA_SCHEMA_VERSION,
+        payload: stored.data,
+      },
     })
     expect(
       await decodeMapachessPortableBackup(
@@ -248,7 +253,10 @@ describe("Story roster upgrades", () => {
     )
     expect(roundTrip).toMatchObject({
       ok: true,
-      backup: { saveSchemaVersion: 20, payload: migrated },
+      backup: {
+        saveSchemaVersion: MAPACHESS_PLAYER_DATA_SCHEMA_VERSION,
+        payload: migrated,
+      },
     })
     expect(
       await decodeMapachessPortableBackup(
@@ -315,7 +323,7 @@ describe("Story roster upgrades", () => {
     expect(migrated).toMatchObject({
       ok: true,
       data: {
-        schemaVersion: 20,
+        schemaVersion: MAPACHESS_PLAYER_DATA_SCHEMA_VERSION,
         totalXp: 100,
         appearance: payload.appearance,
         settings: payload.settings,

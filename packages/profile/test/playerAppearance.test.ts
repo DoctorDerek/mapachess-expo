@@ -4,6 +4,7 @@ import { STOCKFISH_OPPONENTS } from "@mapachess/match/stockfish-opponent"
 import SerializedPlayerDataStore from "../src/durableStore.js"
 import { HERO_CATALOG } from "../src/heroCatalog.js"
 import {
+  choosePlayerWeapon,
   decodePlayerAppearance,
   DEFAULT_PLAYER_APPEARANCE,
   eligiblePlayerAnimals,
@@ -283,8 +284,12 @@ describe("the saved personal appearance", () => {
     const data = createInitialMapachessPlayerData()
     const unarmed = heroLayerPaths({ ...data.appearance, weapon: "none" })
     for (const style of HERO_CATALOG.weapons) {
-      for (const weapon of style.variants) {
-        const appearance = { ...data.appearance, weapon }
+      for (const [index, weapon] of style.variants.entries()) {
+        const appearance = choosePlayerWeapon(
+          data.appearance,
+          style.id,
+          index + 1,
+        )
         expect(
           decodePlayerAppearance(
             appearance,
@@ -315,7 +320,7 @@ describe("the saved personal appearance", () => {
     ).toThrow()
   })
 
-  it.each(["none", "weapon5_c4"] as const)(
+  it.each(["none", "weapon5"] as const)(
     "restores saved %s equipment from an authenticated portable backup",
     async (weapon) => {
       const current = createInitialMapachessPlayerData()
@@ -326,6 +331,7 @@ describe("the saved personal appearance", () => {
         cloth: "cloth17",
         clothColor: 8,
         weapon,
+        ...(weapon === "weapon5" ? { weaponPalette: 4 } : {}),
       })
       const backup = await createMapachessPortableBackup({
         playerData: changed,
