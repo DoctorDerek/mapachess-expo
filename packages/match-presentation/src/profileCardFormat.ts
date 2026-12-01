@@ -41,24 +41,31 @@ export function profileCardCharacterLayout({
 }: Readonly<{
   width: number
   height: number
-  heroBounds: ArtworkBounds
+  heroBounds: ArtworkBounds &
+    Readonly<{ reachLeft: number; reachRight: number }>
   animalBounds: ArtworkBounds | null
 }>): Readonly<{
   hero: ArtworkPlacement
   animal: ArtworkPlacement | null
   ground: Readonly<{ x: number; y: number; radiusX: number; radiusY: number }>
 }> {
+  const motionWidth =
+    heroBounds.reachLeft + heroBounds.width + heroBounds.reachRight
   const heroScale = Math.max(
     1,
     Math.floor(
       Math.min(
         (height * 0.76) / heroBounds.height,
         (width * (animalBounds === null ? 0.9 : 0.7)) / heroBounds.width,
+        width / motionWidth,
       ),
     ),
   )
   const heroWidth = heroBounds.width * heroScale
   const heroHeight = heroBounds.height * heroScale
+  const preferredX = Math.round(
+    width * (animalBounds === null ? 0.5 : 0.4) - heroWidth / 2,
+  )
   const floor = Math.round(height * 0.88)
   const animalScale =
     animalBounds === null
@@ -74,8 +81,9 @@ export function profileCardCharacterLayout({
         )
   return {
     hero: {
-      x: Math.round(
-        width * (animalBounds === null ? 0.5 : 0.4) - heroWidth / 2,
+      x: Math.min(
+        width - heroWidth - heroBounds.reachRight * heroScale,
+        Math.max(heroBounds.reachLeft * heroScale, preferredX),
       ),
       y: floor - heroHeight,
       width: heroWidth,

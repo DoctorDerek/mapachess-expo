@@ -57,6 +57,10 @@
       "types": "./src/playerAppearance.ts",
       "default": "./dist/playerAppearance.js"
     },
+    "./hero-artwork-bounds": {
+      "types": "./src/heroArtworkBounds.ts",
+      "default": "./dist/heroArtworkBounds.js"
+    },
     "./hero-catalog": {
       "types": "./src/heroCatalog.ts",
       "default": "./dist/heroCatalog.js"

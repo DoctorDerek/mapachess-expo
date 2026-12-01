@@ -22,6 +22,7 @@ import {
 } from "../src/profileMutations.js"
 import { decodeStoredPlayerData } from "../src/storedPlayerData.js"
 import {
+  HISTORICAL_UNARMED_APPEARANCE,
   InMemoryDurableStoreAdapter,
   sha256,
   withoutMoveReactionPlacement,
@@ -33,6 +34,7 @@ describe("saved move-feedback placement", () => {
     const initial = createInitialMapachessPlayerData()
     const decoded = decodeMapachessPlayerDataWithSource({
       ...withoutMoveReactionPlacement(initial),
+      appearance: HISTORICAL_UNARMED_APPEARANCE,
       schemaVersion: 16,
     })
     if (!decoded.ok) throw new Error("Expected schema16 migration")

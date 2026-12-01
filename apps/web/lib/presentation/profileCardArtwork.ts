@@ -7,10 +7,8 @@ import {
   type CharacterBox,
   type ProfileCharacter,
 } from "@mapachess/profile/character-expression"
-import {
-  HERO_IDLE_GEOMETRY,
-  heroWeaponDefinition,
-} from "@mapachess/profile/hero-catalog"
+import heroArtworkBounds from "@mapachess/profile/hero-artwork-bounds"
+import { HERO_IDLE_GEOMETRY } from "@mapachess/profile/hero-catalog"
 import { heroLayerPaths } from "@mapachess/profile/player-appearance"
 import type { CardInput } from "@mapachess/profile/profile-card-model"
 import { resolveArtSource } from "./characterArtPack"
@@ -50,7 +48,7 @@ export type CardArtwork = Readonly<{
   }>
   hero: readonly HTMLImageElement[]
   medal: HTMLImageElement | null
-  heroBounds: Readonly<{ x: number; y: number; width: number; height: number }>
+  heroBounds: ReturnType<typeof heroArtworkBounds>
   animal: Readonly<{
     image: HTMLImageElement
     animation: SpriteAnimationDefinition<string>
@@ -77,7 +75,7 @@ export function loadImage(path: string): Promise<HTMLImageElement> {
 }
 export async function loadCardArtwork(
   { appearance, content, facts }: CardInput,
-  includeRatingMedal = true,
+  fullCard = true,
 ): Promise<CardArtwork> {
   if (!LICENSED_PRESENTATION_ASSETS_ENABLED)
     throw new Error("Licensed profile artwork is unavailable in this build.")
@@ -105,7 +103,7 @@ export async function loadCardArtwork(
     content.animal
       ? loadImage(animation.sourceId).then((image) => ({ image, animation }))
       : null,
-    includeRatingMedal && (content.standard || content.chess960)
+    fullCard && (content.standard || content.chess960)
       ? loadImage(medalArtworkSource(facts.ratingContext.assistance))
       : null,
   ])
@@ -113,7 +111,7 @@ export async function loadCardArtwork(
     palette,
     hero,
     medal,
-    heroBounds: heroWeaponDefinition(appearance.weapon).bounds,
+    heroBounds: heroArtworkBounds(appearance, fullCard ? "share" : "portrait"),
     animal,
   }
 }

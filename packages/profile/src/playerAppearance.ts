@@ -37,7 +37,7 @@ export const DEFAULT_PLAYER_APPEARANCE: PlayerAppearance = Object.freeze({
   cloth: "cloth13",
   clothColor: 3,
   animal: "raccoon-stockfish",
-  weapon: "none",
+  weapon: "weapon1",
 })
 
 export const samePlayerAppearance = (

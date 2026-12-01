@@ -917,13 +917,13 @@ describe("native production application journeys", () => {
     )
     await fireEvent.press(
       screen.getByRole("button", {
-        name: copy.profile.dressing.weapons.weapon1,
+        name: copy.profile.dressing.weapons.none,
       }),
     )
     expect(
       selectCurrentPlayerData(runtime.profile.actor.getSnapshot())?.appearance
         .weapon,
-    ).toBe("none")
+    ).toBe("weapon1")
     await fireEvent.press(
       screen.getByRole("button", { name: copy.setup.cancel }),
     )
@@ -933,7 +933,7 @@ describe("native production application journeys", () => {
     expect(
       selectCurrentPlayerData(runtime.profile.actor.getSnapshot())?.appearance
         .weapon,
-    ).toBe("none")
+    ).toBe("weapon1")
   })
 
   it("commits an accepted appearance and its selected card-rating context together", async () => {

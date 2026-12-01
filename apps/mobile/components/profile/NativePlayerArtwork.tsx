@@ -12,10 +12,8 @@ import {
   characterStepPlacement,
   type CharacterBox,
 } from "@mapachess/profile/character-expression"
-import {
-  HERO_IDLE_GEOMETRY,
-  heroWeaponDefinition,
-} from "@mapachess/profile/hero-catalog"
+import heroArtworkBounds from "@mapachess/profile/hero-artwork-bounds"
+import { HERO_IDLE_GEOMETRY } from "@mapachess/profile/hero-catalog"
 import {
   heroLayerPaths,
   type PlayerAppearance,
@@ -81,7 +79,7 @@ export default function NativePlayerArtwork({
   width?: number
   height?: number
 }>) {
-  const bounds = heroWeaponDefinition(appearance.weapon).bounds
+  const bounds = heroArtworkBounds(appearance, embedded ? "share" : "portrait")
   const presentation = resolveOpponentPresentation(appearance.animal)
   const blue = useCSSVariable("--color-profile-card-blue")
   const animalAnimation =

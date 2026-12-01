@@ -191,7 +191,7 @@ describe("shared Home state and commands", () => {
     const current = selectCurrentPlayerData(home.profile.getSnapshot())
     if (current === null)
       throw new Error("A ready Home requires accepted data.")
-    const appearance = { ...current.appearance, weapon: "weapon1" } as const
+    const appearance = { ...current.appearance, weapon: "weapon2" } as const
     home.profile.send({ type: "PROFILE.APPEARANCE_SAVE_REQUESTED", appearance })
     const pending = selectHome(
       home.profile.getSnapshot(),

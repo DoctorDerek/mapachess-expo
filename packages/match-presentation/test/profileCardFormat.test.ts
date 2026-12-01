@@ -9,7 +9,7 @@ describe("shared personal artwork placement", () => {
     const viewport = {
       width: 360,
       height: 450,
-      heroBounds: { width: 25, height: 31 },
+      heroBounds: { width: 25, height: 31, reachLeft: 0, reachRight: 0 },
     }
     expect(
       profileCardCharacterLayout({ ...viewport, animalBounds: null }),
@@ -34,7 +34,7 @@ describe("shared personal artwork placement", () => {
       profileCardCharacterLayout({
         width: 360,
         height: 450,
-        heroBounds: { width: 45, height: 31 },
+        heroBounds: { width: 45, height: 31, reachLeft: 0, reachRight: 0 },
         animalBounds: { width: 20, height: 20 },
       }),
     ).toMatchObject({
@@ -44,7 +44,7 @@ describe("shared personal artwork placement", () => {
       profileCardCharacterLayout({
         width: 576,
         height: 470,
-        heroBounds: { width: 25, height: 31 },
+        heroBounds: { width: 25, height: 31, reachLeft: 0, reachRight: 0 },
         animalBounds: { width: 20, height: 20 },
       }),
     ).toMatchObject({
@@ -71,7 +71,7 @@ describe("shared personal artwork placement", () => {
             const layout = profileCardCharacterLayout({
               width,
               height,
-              heroBounds,
+              heroBounds: { ...heroBounds, reachLeft: 0, reachRight: 0 },
               animalBounds,
             })
             expect(Number.isInteger(layout.hero.width / heroBounds.width)).toBe(
