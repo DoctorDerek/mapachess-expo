@@ -6,20 +6,21 @@ import {
 } from "../src/characterExpression.js"
 import heroArtworkBounds from "../src/heroArtworkBounds.js"
 import { DEFAULT_PLAYER_APPEARANCE } from "../src/playerAppearance.js"
+import { HISTORICAL_UNARMED_APPEARANCE } from "./profileTestSupport.js"
 
 describe("equipped hero clearance", () => {
   const content = { animal: true, level: true, standard: true, chess960: true }
 
-  it("retains the default standing pose and includes trailing clothes and hair when equipped", () => {
+  it("retains the unarmed standing pose and includes trailing clothes and hair when equipped", () => {
     expect(
       profileCharacterTargets(
-        { appearance: DEFAULT_PLAYER_APPEARANCE, content },
+        { appearance: HISTORICAL_UNARMED_APPEARANCE, content },
         false,
       ).hero,
     ).toEqual({ x: 19, y: 86, width: 250, height: 310 })
     expect(
       heroArtworkBounds({
-        ...DEFAULT_PLAYER_APPEARANCE,
+        ...HISTORICAL_UNARMED_APPEARANCE,
         cloth: "cloth15",
         hair: "m11",
       }),

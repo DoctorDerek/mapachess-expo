@@ -15,7 +15,7 @@ import applyStoryMatchResult, {
   STORY_MEDALS,
 } from "../src/storyProgress.js"
 import decodeStoryProgress from "../src/storyProgressCodec.js"
-import { sha256 } from "./profileTestSupport.js"
+import { HISTORICAL_UNARMED_APPEARANCE, sha256 } from "./profileTestSupport.js"
 import completedStoryMatch from "./storyProgressTestSupport.js"
 
 const original = STOCKFISH_OPPONENTS.filter(
@@ -31,6 +31,7 @@ describe("Story roster upgrades", () => {
   it("verifies the original v19 checksum before retaining Falcon access and adding unplayed Bear", async () => {
     const payload = {
       ...createInitialMapachessPlayerData(),
+      appearance: HISTORICAL_UNARMED_APPEARANCE,
       schemaVersion: 19,
       introductionCompleted: true,
       storyProgress: {
@@ -199,6 +200,7 @@ describe("Story roster upgrades", () => {
   it("imports a v18 backup and stored envelope with the original release's SHA-256, then exports and reimports its new access", async () => {
     const payload = {
       ...createInitialMapachessPlayerData(),
+      appearance: HISTORICAL_UNARMED_APPEARANCE,
       schemaVersion: 18,
       introductionCompleted: true,
       storyProgress: { standard: victories(5), chess960: victories(16) },
@@ -285,7 +287,7 @@ describe("Story roster upgrades", () => {
       introductionCompleted: true,
       totalXp: 100,
       storyProgress: { standard: victories(23), chess960: [] },
-      appearance: { ...initial.appearance, animal },
+      appearance: { ...HISTORICAL_UNARMED_APPEARANCE, animal },
       settings: { ...initial.settings, challengeSetup },
       unlockedAchievementIds: [
         "reach-level-5",

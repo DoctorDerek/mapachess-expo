@@ -9,6 +9,17 @@ import type { MatchMedal } from "../src/matchMedal.js"
 import type { MapachessPlayerData } from "../src/playerData.js"
 import { PLAYER_RATING_CONTEXTS } from "../src/ratingContext.js"
 
+export const HISTORICAL_UNARMED_APPEARANCE = {
+  skin: 1,
+  face: 2,
+  hair: "m4",
+  hairColor: 2,
+  cloth: "cloth13",
+  clothColor: 3,
+  animal: "raccoon-stockfish",
+  weapon: "none",
+} as const satisfies MapachessPlayerData["appearance"]
+
 function withoutAssistance<T extends { assistance?: MatchMedal }>(
   value: T,
 ): Omit<T, "assistance"> {
