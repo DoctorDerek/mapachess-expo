@@ -439,8 +439,8 @@ test("landscape preserves board width and page scrolling, then places the battle
         element.getBoundingClientRect()
       return { left, right, top, bottom, width, height }
     })
+  await expect.poll(async () => (await bounds(board)).width).toBe(844)
   const wideBoard = await bounds(board)
-  expect(wideBoard.width).toBe(844)
   expect(wideBoard.height).toBe(wideBoard.width)
   expect((await bounds(stage)).top).toBeCloseTo(wideBoard.bottom, 0)
   expect((await bounds(commands)).top).toBeGreaterThanOrEqual(
@@ -466,7 +466,10 @@ test("landscape preserves board width and page scrolling, then places the battle
       async () => (await bounds(commands)).left >= (await bounds(board)).right,
     )
     .toBe(true)
-  const desktopBoard = await bounds(board)
+  const desktopBoardWidth = 832
+  await expect
+    .poll(async () => (await bounds(board)).width)
+    .toBe(desktopBoardWidth)
   expect((await bounds(stage)).left).toBeCloseTo(
     (await bounds(commands)).left,
     0,
@@ -474,10 +477,11 @@ test("landscape preserves board width and page scrolling, then places the battle
   expect((await bounds(stage)).bottom).toBeLessThanOrEqual(
     (await bounds(commands)).top,
   )
-  expect(desktopBoard.width).toBe(832)
   for (const height of [720, 900]) {
     await page.setViewportSize({ width: 1440, height })
-    expect((await bounds(board)).width).toBe(desktopBoard.width)
+    await expect
+      .poll(async () => (await bounds(board)).width)
+      .toBe(desktopBoardWidth)
   }
   await expect(commands).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
