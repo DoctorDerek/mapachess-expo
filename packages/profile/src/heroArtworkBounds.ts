@@ -58,13 +58,13 @@ const actionEdges = {
   readonly [left: number, right: number]
 >
 
-export default function heroArtworkBounds({
-  hair,
-  cloth,
-  weapon,
-}: Pick<PlayerAppearance, "hair" | "cloth" | "weapon">) {
+export default function heroArtworkBounds(
+  { hair, cloth, weapon }: Pick<PlayerAppearance, "hair" | "cloth" | "weapon">,
+  surface: "portrait" | "share" = "portrait",
+) {
   const definition = heroWeaponDefinition(weapon)
   const idle = definition.bounds
+  if (surface === "share") return { ...idle, reachLeft: 0, reachRight: 0 }
   const idleRight = idle.x + idle.width
   const [hairLeft, hairRight] = actionEdges[hair]
   const [clothLeft, clothRight] = actionEdges[cloth]
