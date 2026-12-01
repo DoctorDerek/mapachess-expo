@@ -116,9 +116,9 @@ const profile = {
       none: "None",
       weapon1: "Sword",
       weapon2: "Spear",
-      weapon3: "Wand",
+      weapon3: "Dagger",
       weapon4: "Axe",
-      weapon5: "Dagger",
+      weapon5: "Wand",
     },
     weaponColor: (weapon: string, color: number): string =>
       `${weapon} color ${color}`,
