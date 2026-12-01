@@ -936,46 +936,6 @@ describe("native production application journeys", () => {
     ).toBe("weapon1")
   })
 
-  it("hydrates an old native save and keeps its pictured dagger after confirmation", async () => {
-    const storage = new InMemoryAsyncStorage()
-    const initial = createInitialPlayerData()
-    storage.values.set(
-      MAPACHESS_ASYNC_STORAGE_NAMESPACE + "/current",
-      JSON.stringify({
-        format: "mapachess-stored-player-data",
-        formatVersion: 1,
-        saveSchemaVersion: 20,
-        payload: {
-          ...initial,
-          schemaVersion: 20,
-          appearance: { ...initial.appearance, weapon: "weapon3" },
-        },
-        integrity: {
-          algorithm: "SHA-256",
-          payloadHash:
-            "30694c78d6567c0aad8fc796c3b290937eef1f3dc73f1bafb413c88cf7baee71",
-        },
-      }),
-    )
-    const runtime = await readyApplication({ storage })
-    const read = () =>
-      selectCurrentPlayerData(runtime.profile.actor.getSnapshot())?.appearance
-    expect(read()?.weaponChoicePending).toBe(true)
-    await render(<HomeScreen />)
-    await fireEvent.press(
-      await screen.findByRole("button", { name: copy.setup.customizeProfile }),
-    )
-    await fireEvent.press(screen.getByRole("button", { name: "Keep Dagger" }))
-    await fireEvent.press(
-      screen.getByRole("button", {
-        name: copy.interface.profileCardJourney.saveAppearance,
-      }),
-    )
-    await waitFor(() =>
-      expect(read()).toEqual({ ...initial.appearance, weapon: "weapon3" }),
-    )
-  })
-
   it("commits an accepted appearance and its selected card-rating context together", async () => {
     const storage = new InMemoryAsyncStorage()
     const runtime = await readyApplication({ storage })
@@ -1030,7 +990,7 @@ describe("native production application journeys", () => {
     )
     await waitFor(() =>
       expect(read()).toMatchObject({
-        appearance: { weapon: "weapon5", weaponPalette: 4 },
+        appearance: { weapon: "weapon5_c4" },
         settings: {
           cardRatingContext: { category: "blitz", assistance: "silver" },
         },

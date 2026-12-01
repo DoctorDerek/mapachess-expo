@@ -46,19 +46,22 @@ describe("dressing-room choices", () => {
       expect(dagger.colors).toEqual([])
       const wand = dressingRoomChoices(
         "Weapons",
-        { ...draft, weapon: "weapon5", weaponPalette: 3 },
+        { ...draft, weapon: "weapon5_c3" },
         dressing,
       )
       expect(wand.styles.find(({ selected }) => selected)).toMatchObject({
         label: wandLabel,
-        appearance: { weapon: "weapon5", weaponPalette: 3 },
+        appearance: { weapon: "weapon5_c3" },
       })
+      expect(wand.colors.map(({ appearance }) => appearance.weapon)).toEqual([
+        "weapon5_c1",
+        "weapon5_c2",
+        "weapon5_c3",
+        "weapon5_c4",
+      ])
       expect(
-        wand.colors.map(({ appearance }) => appearance.weaponPalette),
-      ).toEqual([1, 2, 3, 4])
-      expect(
-        wand.colors.find(({ selected }) => selected)?.appearance.weaponPalette,
-      ).toBe(3)
+        wand.colors.find(({ selected }) => selected)?.appearance.weapon,
+      ).toBe("weapon5_c3")
     },
   )
 

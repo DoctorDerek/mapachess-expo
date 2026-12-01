@@ -1,10 +1,6 @@
 import type { MapachessCatalog } from "@mapachess/localization/catalog"
 import { HERO_CATALOG, heroWeaponDefinition } from "./heroCatalog.js"
-import {
-  choosePlayerWeapon,
-  otherLegacyWeapon,
-  type PlayerAppearance,
-} from "./playerAppearance.js"
+import type { PlayerAppearance } from "./playerAppearance.js"
 
 export const DRESSING_CATEGORIES = [
   "Clothes",
@@ -20,33 +16,6 @@ export type DressingChoice = Readonly<{
   selected: boolean
   appearance: PlayerAppearance
 }>
-
-export function legacyWeaponChoices(
-  draft: PlayerAppearance,
-  copy: MapachessCatalog["profile"]["dressing"],
-) {
-  const alternative = otherLegacyWeapon(draft.weapon)
-  if (!draft.weaponChoicePending || alternative === null) return []
-  return [
-    choosePlayerWeapon(draft, alternative),
-    choosePlayerWeapon(draft, draft.weapon, draft.weaponPalette),
-  ].map((appearance) => {
-    const label =
-      appearance.weaponPalette && appearance.weaponPalette > 1
-        ? copy.weaponColor(
-            copy.weapons[appearance.weapon],
-            appearance.weaponPalette,
-          )
-        : copy.weapons[appearance.weapon]
-    return {
-      appearance,
-      label:
-        appearance.weapon === draft.weapon
-          ? copy.keepWeapon(label)
-          : copy.equipWeapon(label),
-    }
-  })
-}
 
 export default function dressingRoomChoices(
   category: DressingCategory,
@@ -109,19 +78,20 @@ export default function dressingRoomChoices(
         styles: HERO_CATALOG.weapons.map((item) => ({
           label: copy.weapons[item.id],
           selected: item.id === weapon.id,
-          appearance: choosePlayerWeapon(
-            draft,
-            item.id,
-            item.id === draft.weapon ? draft.weaponPalette : 1,
-          ),
+          appearance: {
+            ...draft,
+            weapon:
+              item.variants.find((variant) => variant === draft.weapon) ??
+              item.variants[0],
+          },
         })),
         colors:
           weapon.variants.length === 1
             ? []
-            : weapon.variants.map((_, index) => ({
+            : weapon.variants.map((variant, index) => ({
                 label: copy.weaponColor(copy.weapons[weapon.id], index + 1),
-                selected: index + 1 === draft.weaponPalette,
-                appearance: choosePlayerWeapon(draft, weapon.id, index + 1),
+                selected: variant === draft.weapon,
+                appearance: { ...draft, weapon: variant },
               })),
       }
     }

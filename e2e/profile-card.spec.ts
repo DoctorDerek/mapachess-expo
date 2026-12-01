@@ -18,7 +18,7 @@ import captureCharacterBackground, {
   trackCharacterArtRequests,
 } from "./captureCharacterBackground.js"
 import { test } from "./fixtures.js"
-import importPlayerData, { importPlayerDataFile } from "./importPlayerData.js"
+import importPlayerData from "./importPlayerData.js"
 import chooseDressingCategory, {
   selectPlayerAnimal,
 } from "./profileDressingRoom.js"
@@ -42,78 +42,6 @@ const liveCharacterArtwork = (page: Page): Promise<string> =>
         throw new Error("Expected the live character preview")
       return canvas.toDataURL()
     })
-
-test("resolves an imported ambiguous weapon only when the player saves the Dressing Room", async ({
-  page,
-}) => {
-  const original = createInitialMapachessPlayerData()
-  const copy = loadCatalog("en")
-  await page.goto("/")
-  await importPlayerDataFile(
-    page,
-    JSON.stringify({
-      applicationVersion: "0.1.0",
-      gddRevision: "test",
-      format: "mapachess-portable-backup",
-      formatVersion: 1,
-      saveSchemaVersion: 20,
-      payload: {
-        ...original,
-        schemaVersion: 20,
-        appearance: { ...original.appearance, weapon: "weapon5_c4" },
-      },
-      integrity: {
-        algorithm: "SHA-256",
-        payloadHash:
-          "b3f29de3941ef5055a0362078114e16de847ef3c171816b8309f05d642071d65",
-      },
-    }),
-  )
-  const open = page.getByRole("button", {
-    name: "Customize profile card",
-    exact: true,
-  })
-  const question = page.getByRole("group", {
-    name: copy.profile.dressing.legacyWeaponChoice,
-  })
-  await open.click()
-  await expect(
-    question.getByRole("button", { name: "Keep Wand color 4" }),
-  ).toBeVisible()
-  await question.getByRole("button", { name: "Equip Dagger" }).click()
-  await page
-    .getByRole("button", {
-      name: copy.interface.profileDressingRoom.cancelChanges,
-    })
-    .click()
-  await open.click()
-  await question.getByRole("button", { name: "Equip Dagger" }).click()
-  await page
-    .getByRole("button", {
-      name: copy.interface.profileDressingRoom.saveAppearance,
-      exact: true,
-    })
-    .click()
-  await expect(
-    page.getByText(copy.profile.dressing.saved, { exact: true }),
-  ).toBeVisible()
-  expect((await savedProfile(page)).appearance).toEqual({
-    ...original.appearance,
-    weapon: "weapon3",
-  })
-  await page
-    .getByRole("button", {
-      name: copy.interface.profileDressingRoom.cancelChanges,
-    })
-    .click()
-  await expect(open).toBeEnabled()
-  await page.reload()
-  await open.click()
-  await expect(
-    page.getByRole("heading", { name: "Customize profile card", exact: true }),
-  ).toBeVisible()
-  await expect(question).toHaveCount(0)
-})
 
 for (const width of [390, 1440]) {
   test(`card rating context saves, cancels and exports at ${width}px`, async ({
@@ -814,10 +742,7 @@ test("previews every wand palette and preserves only explicitly saved equipment"
     page.getByRole("region", { name: "Customize profile card", exact: true }),
   ).toBeHidden()
   await page.reload()
-  expect((await savedProfile(page)).appearance).toMatchObject({
-    weapon: "weapon5",
-    weaponPalette: 4,
-  })
+  expect((await savedProfile(page)).appearance.weapon).toBe("weapon5_c4")
   await page
     .getByRole("button", { name: "Customize profile card", exact: true })
     .click()
@@ -835,10 +760,7 @@ test("previews every wand palette and preserves only explicitly saved equipment"
   await expect(
     page.getByRole("button", { name: "Customize profile card", exact: true }),
   ).toBeVisible()
-  expect((await savedProfile(page)).appearance).toMatchObject({
-    weapon: "weapon5",
-    weaponPalette: 4,
-  })
+  expect((await savedProfile(page)).appearance.weapon).toBe("weapon5_c4")
 })
 
 test("retries failed artwork through the visible recovery control", async ({

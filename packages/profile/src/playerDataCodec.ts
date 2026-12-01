@@ -56,18 +56,14 @@ import {
 } from "./globalXp.js"
 import { MATCH_MEDALS } from "./matchMedal.js"
 import {
-  decodeLegacyEquipmentAppearance,
   decodeLegacyPlayerAppearance,
   decodePlayerAppearance,
   DEFAULT_PLAYER_APPEARANCE,
-  legacyEquipmentAppearance,
   legacyPlayerAppearance,
-  migrateLabeledWeapon,
 } from "./playerAppearance.js"
 import {
   acceptedRewardMatchesEnding,
   ASSISTANCE_RATINGS_PLAYER_DATA_SCHEMA_VERSION,
-  BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION,
   CHALLENGE_SETUP_PLAYER_DATA_SCHEMA_VERSION,
   CHESS_APPEARANCE_PLAYER_DATA_SCHEMA_VERSION,
   COACH_COLLECTION_PLAYER_DATA_SCHEMA_VERSION,
@@ -150,7 +146,6 @@ export type PlayerDataSource = Readonly<{
     | typeof MOVE_REACTION_PLACEMENT_PLAYER_DATA_SCHEMA_VERSION
     | typeof ASSISTANCE_RATINGS_PLAYER_DATA_SCHEMA_VERSION
     | typeof SQUIRREL_TIGER_PLAYER_DATA_SCHEMA_VERSION
-    | typeof BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION
     | typeof MAPACHESS_PLAYER_DATA_SCHEMA_VERSION
 }>
 
@@ -531,9 +526,7 @@ export const canonicalPlayerData = (
       ? [
           sourceSchemaVersion === PLAYER_APPEARANCE_DATA_SCHEMA_VERSION
             ? legacyPlayerAppearance(data.appearance)
-            : sourceSchemaVersion <= BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION
-              ? legacyEquipmentAppearance(data.appearance)
-              : data.appearance,
+            : data.appearance,
         ]
       : []),
     ...(sourceSchemaVersion >= CHESS_APPEARANCE_PLAYER_DATA_SCHEMA_VERSION
@@ -742,7 +735,6 @@ const decodeCurrentPlayerData = (
     | typeof MOVE_REACTION_PLACEMENT_PLAYER_DATA_SCHEMA_VERSION
     | typeof ASSISTANCE_RATINGS_PLAYER_DATA_SCHEMA_VERSION
     | typeof SQUIRREL_TIGER_PLAYER_DATA_SCHEMA_VERSION
-    | typeof BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION
     | typeof MAPACHESS_PLAYER_DATA_SCHEMA_VERSION,
 ): Readonly<{ data: MapachessPlayerData; source: PlayerDataSource }> => {
   requireExactKeys(
@@ -877,20 +869,14 @@ const decodeCurrentPlayerData = (
             storyProgress,
             "$.appearance",
           )
-        : sourceSchemaVersion > BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION
+        : sourceSchemaVersion >= HERO_EQUIPMENT_PLAYER_DATA_SCHEMA_VERSION
           ? decodePlayerAppearance(
               object.appearance,
               storyProgress,
               "$.appearance",
               "preserve",
             )
-          : sourceSchemaVersion >= HERO_EQUIPMENT_PLAYER_DATA_SCHEMA_VERSION
-            ? decodeLegacyEquipmentAppearance(
-                object.appearance,
-                storyProgress,
-                "$.appearance",
-              )
-            : DEFAULT_PLAYER_APPEARANCE,
+          : DEFAULT_PLAYER_APPEARANCE,
     challengeHistory: decodeChallengeHistory(
       object.challengeHistory,
       "$.challengeHistory",
@@ -1065,24 +1051,17 @@ const decodeCurrentPlayerData = (
     }
   }
   return Object.freeze({
-    data: Object.freeze({
-      ...data,
-      ...(sourceSchemaVersion >= HERO_EQUIPMENT_PLAYER_DATA_SCHEMA_VERSION &&
-      sourceSchemaVersion <= BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION
-        ? {
-            appearance: migrateLabeledWeapon(
-              data.appearance,
-              sourceSchemaVersion === BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION,
-            ),
-          }
-        : {}),
-      ...(sourceSchemaVersion === SQUIRREL_TIGER_PLAYER_DATA_SCHEMA_VERSION
-        ? { storyProgress: retainPreBearStoryAccess(storyProgress) }
-        : {}),
-      ...(!assistanceRatings
-        ? { lastAcceptedResultReward: retirePreviousRatingContribution(data) }
-        : {}),
-    }),
+    data: assistanceRatings
+      ? sourceSchemaVersion === SQUIRREL_TIGER_PLAYER_DATA_SCHEMA_VERSION
+        ? Object.freeze({
+            ...data,
+            storyProgress: retainPreBearStoryAccess(storyProgress),
+          })
+        : data
+      : Object.freeze({
+          ...data,
+          lastAcceptedResultReward: retirePreviousRatingContribution(data),
+        }),
     source: Object.freeze({
       canonical:
         sourceSchemaVersion >= GLOBAL_XP_PLAYER_DATA_SCHEMA_VERSION
@@ -1160,7 +1139,6 @@ export const decodeMapachessPlayerDataWithSource = (
               object.schemaVersion ===
                 HERO_EQUIPMENT_PLAYER_DATA_SCHEMA_VERSION ||
               object.schemaVersion === MAPACHESS_PLAYER_DATA_SCHEMA_VERSION ||
-              object.schemaVersion === BEAR_ROSTER_PLAYER_DATA_SCHEMA_VERSION ||
               object.schemaVersion ===
                 SQUIRREL_TIGER_PLAYER_DATA_SCHEMA_VERSION ||
               object.schemaVersion ===

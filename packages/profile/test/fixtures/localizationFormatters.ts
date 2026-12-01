@@ -67,8 +67,6 @@ const formatterExamples = {
   "profile.downloadRequested": [["PNG"]],
   "profile.dressing.choices": [["Clothes"]],
   "profile.dressing.selection": [["Clothes"]],
-  "profile.dressing.equipWeapon": [["Wand"], ["Daga"]],
-  "profile.dressing.keepWeapon": [["Wand color 4"], ["Varita color 4"]],
   "profile.dressing.weaponColor": [["Sword", 1]],
   "profile.dressing.clothingColor": [[1]],
   "profile.dressing.outfit": [["1"]],

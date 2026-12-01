@@ -136,9 +136,6 @@ const emergencyCatalog: MapachessCatalog = {
       greyfox: UNAVAILABLE_TEXT,
     },
     dressing: {
-      equipWeapon: unavailableText,
-      keepWeapon: unavailableText,
-      legacyWeaponChoice: UNAVAILABLE_TEXT,
       categories: {
         Clothes: UNAVAILABLE_TEXT,
         Weapons: UNAVAILABLE_TEXT,

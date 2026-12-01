@@ -28,8 +28,7 @@ const english = loadCatalog("en").profile.dressing
 it("only offers validated, round-trippable appearance choices for each category", () => {
   const initial = {
     ...appearance,
-    weapon: "weapon5",
-    weaponPalette: 4,
+    weapon: "weapon5_c4",
   } as const satisfies PlayerAppearance
   for (const category of DRESSING_CATEGORIES) {
     const selected = category === "Weapons" ? initial : appearance

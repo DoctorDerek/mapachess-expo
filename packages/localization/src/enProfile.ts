@@ -99,10 +99,6 @@ const profile = {
   },
   coachCollections: { mapachito: "Mapachito", greyfox: "Animal faces" },
   dressing: {
-    equipWeapon: (weapon: string) => `Equip ${weapon}`,
-    keepWeapon: (weapon: string) => `Keep ${weapon}`,
-    legacyWeaponChoice:
-      "Older versions swapped the Wand and Dagger names. Which weapon did you mean?",
     categories: {
       Clothes: "Clothes",
       Weapons: "Weapons",

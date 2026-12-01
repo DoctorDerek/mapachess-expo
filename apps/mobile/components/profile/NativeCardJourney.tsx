@@ -10,7 +10,6 @@ import { STOCKFISH_OPPONENTS } from "@mapachess/match/stockfish-opponent"
 import { TIME_CATEGORIES } from "@mapachess/match/time-control"
 import dressingRoomChoices, {
   DRESSING_CATEGORIES,
-  legacyWeaponChoices,
   type DressingCategory,
   type DressingChoice,
 } from "@mapachess/profile/dressing-room-choices"
@@ -59,7 +58,6 @@ function ReadyCardJourney({
   const busy = snapshot.matches("saving") || !profile.matches("ready")
   const dirty = isProfileCardEditorDirty(snapshot.context)
   const choices = dressingRoomChoices(category, draft, copy.profile.dressing)
-  const weaponChoices = legacyWeaponChoices(draft, copy.profile.dressing)
   const change = (appearance: PlayerAppearance): void =>
     editor.send({ type: "CARD.APPEARANCE_CHANGED", appearance })
   const cancel = (): void => {
@@ -185,23 +183,6 @@ function ReadyCardJourney({
         </>
       }
     >
-      {weaponChoices.length > 0 && !choosing && (
-        <View className="gap-2">
-          <NativeText>{copy.profile.dressing.legacyWeaponChoice}</NativeText>
-          <View className="flex-row flex-wrap gap-2">
-            {weaponChoices.map(({ appearance, label }) => (
-              <NativeButton
-                key={label}
-                variant="secondary"
-                disabled={busy}
-                onPress={() => change(appearance)}
-              >
-                {label}
-              </NativeButton>
-            ))}
-          </View>
-        </View>
-      )}
       <View className="gap-4 xl:flex-row">
         <View
           className={cx("min-w-0 flex-1 gap-3 xl:flex", choosing && "hidden")}
