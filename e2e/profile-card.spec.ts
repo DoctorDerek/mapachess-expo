@@ -649,7 +649,7 @@ test("recovers a failed appearance save without losing the draft", async ({
   await chooseDressingCategory(page, "Skin")
   await page.getByRole("button", { name: "Skin 4", exact: true }).click()
   await chooseDressingCategory(page, "Weapons")
-  await page.getByRole("button", { name: "Sword", exact: true }).click()
+  await page.getByRole("button", { name: "None", exact: true }).click()
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put
     IDBObjectStore.prototype.put = function () {
@@ -661,10 +661,22 @@ test("recovers a failed appearance save without losing the draft", async ({
   await page.getByRole("button", { name: "Retry save", exact: true }).click()
   await expect(page.getByText("Changes saved", { exact: true })).toBeVisible()
   await expect(
-    page.getByRole("button", { name: "Sword", exact: true }),
+    page.getByRole("button", { name: "None", exact: true }),
   ).toHaveAttribute("aria-pressed", "true")
   expect((await savedProfile(page)).appearance.skin).toBe(4)
-  expect((await savedProfile(page)).appearance.weapon).toBe("weapon1")
+  expect((await savedProfile(page)).appearance.weapon).toBe("none")
+  await page
+    .getByRole("button", { name: "Cancel changes", exact: true })
+    .click()
+  await expect(
+    page.getByRole("region", { name: "Customize profile card", exact: true }),
+  ).toBeHidden()
+  await page.reload()
+  await page.getByRole("button", { name: "Customize profile card" }).click()
+  await chooseDressingCategory(page, "Weapons")
+  await expect(
+    page.getByRole("button", { name: "None", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true")
 })
 
 test("previews every weapon without changing saved equipment", async ({
@@ -677,9 +689,13 @@ test("previews every weapon without changing saved equipment", async ({
     .click()
   const before = await savedProfile(page)
   await chooseDressingCategory(page, "Weapons")
+  expect(before.appearance.weapon).toBe("weapon1")
+  await expect(
+    page.getByRole("button", { name: "Sword", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true")
   const fingerprint = () => liveCharacterArtwork(page)
   let previous = await fingerprint()
-  for (const name of ["Sword", "Spear", "Wand", "Axe", "Dagger", "None"]) {
+  for (const name of ["None", "Spear", "Wand", "Axe", "Dagger", "Sword"]) {
     await page.getByRole("button", { name, exact: true }).click()
     await expect(
       page.getByRole("button", { name, exact: true }),

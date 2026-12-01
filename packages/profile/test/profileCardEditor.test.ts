@@ -67,7 +67,7 @@ it("keeps the draft through navigation and storage failure and accepts only the 
   onTestFinished(() => {
     actor.stop()
   })
-  const draft = { ...appearance, weapon: "weapon1" } as const
+  const draft = { ...appearance, weapon: "weapon2" } as const
   const snapshot = () => actor.getSnapshot()
   actor.send({ type: "CARD.SAVE_REQUESTED" })
   expect(save).not.toHaveBeenCalled()

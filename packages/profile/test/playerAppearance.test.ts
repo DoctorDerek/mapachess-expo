@@ -141,11 +141,12 @@ describe("the saved personal appearance", () => {
     expect(() => changePlayerAppearance(initial, legacy.appearance)).toThrow()
   })
 
-  it("has six synchronized layer paths for every supported style/color", () => {
+  it("has six synchronized unarmed layers for every supported style/color", () => {
+    const unarmed = { ...DEFAULT_PLAYER_APPEARANCE, weapon: "none" } as const
     for (const hair of HERO_CATALOG.hair)
       for (const hairColor of hair.colors) {
         const paths = heroLayerPaths({
-          ...DEFAULT_PLAYER_APPEARANCE,
+          ...unarmed,
           hair: hair.id,
           hairColor,
         })
@@ -156,7 +157,7 @@ describe("the saved personal appearance", () => {
     for (const cloth of HERO_CATALOG.cloth)
       for (const clothColor of cloth.colors) {
         const paths = heroLayerPaths({
-          ...DEFAULT_PLAYER_APPEARANCE,
+          ...unarmed,
           cloth: cloth.id,
           clothColor,
         })
@@ -165,7 +166,7 @@ describe("the saved personal appearance", () => {
       }
   })
 
-  it("migrates schema9 without changing its checksum input or progression", () => {
+  it("gives a schema9 profile its first Sword without changing its checksum input or progression", () => {
     const current = {
       ...createInitialMapachessPlayerData(),
       introductionCompleted: true,
@@ -185,6 +186,7 @@ describe("the saved personal appearance", () => {
     expect(decoded.ok).toBe(true)
     if (!decoded.ok) throw new Error("Expected supported legacy profile")
     expect(decoded.data).toEqual(current)
+    expect(decoded.data.appearance.weapon).toBe("weapon1")
     expect(decoded.source.schemaVersion).toBe(9)
     expect(decoded.source.canonical).not.toContain("skin")
   })
@@ -279,7 +281,7 @@ describe("the saved personal appearance", () => {
 
   it("validates all weapon palettes with back-to-front layers and None", () => {
     const data = createInitialMapachessPlayerData()
-    const unarmed = heroLayerPaths(data.appearance)
+    const unarmed = heroLayerPaths({ ...data.appearance, weapon: "none" })
     for (const style of HERO_CATALOG.weapons) {
       for (const weapon of style.variants) {
         const appearance = { ...data.appearance, weapon }
@@ -291,7 +293,7 @@ describe("the saved personal appearance", () => {
           ),
         ).toEqual(appearance)
         expect(samePlayerAppearance(data.appearance, appearance)).toBe(
-          weapon === "none",
+          weapon === data.appearance.weapon,
         )
         const paths = heroLayerPaths(appearance)
         if (weapon === "none") expect(paths).toEqual(unarmed)
@@ -313,27 +315,30 @@ describe("the saved personal appearance", () => {
     ).toThrow()
   })
 
-  it("round-trips appearance in authenticated portable backup", async () => {
-    const current = createInitialMapachessPlayerData()
-    const changed = changePlayerAppearance(current, {
-      ...current.appearance,
-      skin: 6,
-      face: 7,
-      cloth: "cloth17",
-      clothColor: 8,
-      weapon: "weapon5_c4",
-    })
-    const backup = await createMapachessPortableBackup({
-      playerData: changed,
-      sha256,
-      applicationVersion: "test",
-      gddRevision: "5.0",
-    })
-    const decoded = await decodeMapachessPortableBackup(backup, sha256)
-    expect(decoded.ok).toBe(true)
-    if (!decoded.ok) throw new Error("Expected valid portable backup")
-    expect(decoded.backup.payload.appearance).toEqual(changed.appearance)
-  })
+  it.each(["none", "weapon5_c4"] as const)(
+    "restores saved %s equipment from an authenticated portable backup",
+    async (weapon) => {
+      const current = createInitialMapachessPlayerData()
+      const changed = changePlayerAppearance(current, {
+        ...current.appearance,
+        skin: 6,
+        face: 7,
+        cloth: "cloth17",
+        clothColor: 8,
+        weapon,
+      })
+      const backup = await createMapachessPortableBackup({
+        playerData: changed,
+        sha256,
+        applicationVersion: "test",
+        gddRevision: "5.0",
+      })
+      const decoded = await decodeMapachessPortableBackup(backup, sha256)
+      expect(decoded.ok).toBe(true)
+      if (!decoded.ok) throw new Error("Expected valid portable backup")
+      expect(decoded.backup.payload.appearance).toEqual(changed.appearance)
+    },
+  )
 
   it("accepts appearance only after its existing durable transaction finishes", async () => {
     const store = new SerializedPlayerDataStore(
