@@ -1,17 +1,12 @@
 import type { SharedValue } from "react-native-reanimated"
 import Svg, { Ellipse, G } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
-import type { CharacterPose } from "@mapachess/application-ui/use-character-expression"
 import resolveOpponentPresentation from "@mapachess/match-presentation/opponent-presentation"
 import {
   PROFILE_ARTWORK_HEIGHT,
   PROFILE_ARTWORK_WIDTH,
 } from "@mapachess/match-presentation/profile-card-format"
-import {
-  characterStepPlacement,
-  type CharacterBox,
-} from "@mapachess/profile/character-expression"
-import profileCardCharacterLayout from "@mapachess/profile/profile-card-character-layout"
+import { characterStepPlacement } from "@mapachess/profile/character-expression"
 import {
   HERO_IDLE_GEOMETRY,
   heroWeaponDefinition,
@@ -20,42 +15,14 @@ import {
   heroLayerPaths,
   type PlayerAppearance,
 } from "@mapachess/profile/player-appearance"
+import profileCardCharacterLayout from "@mapachess/profile/profile-card-character-layout"
 import NativeSpriteImage from "@/components/presentation/NativeSpriteImage"
+import NativeCharacterFrame from "@/components/profile/NativeCharacterFrame"
 import NativeLiveCharacterStage, {
   type NativeCharacterPoses,
 } from "@/components/profile/NativeLiveCharacterStage"
 import type useNativePresentationActivity from "@/lib/presentation/useNativePresentationActivity"
 
-function Expression({
-  pose,
-  box,
-  idleWidth,
-}: {
-  pose: CharacterPose<string>
-  box: CharacterBox
-  idleWidth: number
-}) {
-  const { step, frame, assets } = pose
-  const rect = characterStepPlacement(step, box, idleWidth)
-  const source = step.source
-  return (
-    <Svg
-      {...rect}
-      viewBox={`${source.x} ${source.y} ${source.width} ${source.height}`}
-    >
-      {assets.map((sourceId) => (
-        <NativeSpriteImage
-          key={sourceId}
-          sourceId={sourceId}
-          frame={frame}
-          frameWidth={step.frameWidth}
-          frameHeight={step.frameHeight}
-          frameCount={step.sheetFrames}
-        />
-      ))}
-    </Svg>
-  )
-}
 export default function NativePlayerArtwork({
   appearance,
   poses,
@@ -110,13 +77,7 @@ export default function NativePlayerArtwork({
         fill={typeof blue === "string" ? blue : undefined}
         opacity={0.28}
       />
-      {expression.hero ? (
-        <Expression
-          pose={expression.hero}
-          box={layout.hero}
-          idleWidth={bounds.width}
-        />
-      ) : (
+      {!expression.hero && (
         <Svg
           x={layout.hero.x}
           y={layout.hero.y}
@@ -141,10 +102,13 @@ export default function NativePlayerArtwork({
       {animalAnimation !== null && layout.animal !== null ? (
         <G>
           {expression.animal ? (
-            <Expression
+            <NativeCharacterFrame
               pose={expression.animal}
-              box={layout.animal}
-              idleWidth={animalAnimation.geometry.visibleWidth}
+              placement={characterStepPlacement(
+                expression.animal.step,
+                layout.animal,
+                animalAnimation.geometry.visibleWidth,
+              )}
             />
           ) : (
             <Svg
