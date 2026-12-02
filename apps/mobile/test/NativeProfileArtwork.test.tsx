@@ -308,7 +308,7 @@ it("preserves numeric source-frame selection within the native export SVG", asyn
 it("maps both independent controls onto the native card, accepts a press and releases the pose under Reduced Motion", async () => {
   const appearance = DEFAULT_PLAYER_APPEARANCE
   const input = { appearance, content: INITIAL_CARD_CONTENT }
-  const resolve = jest.spyOn(Image, "resolveAssetSource").mockReturnValue({
+  jest.spyOn(Image, "resolveAssetSource").mockReturnValue({
     uri: "file:///prepared-layer.webp",
     width: 1600,
     height: 40,
@@ -353,7 +353,14 @@ it("maps both independent controls onto the native card, accepts a press and rel
   expect(animal).toHaveStyle({ width: 48, height: 48 })
   await fireEvent.press(hero)
   await waitFor(() => expect(screen.getByText("Hero active")).toBeOnTheScreen())
-  expect(resolve).toHaveBeenCalledTimes(heroLayerPaths(appearance).length)
+  const layers = heroLayerPaths(appearance)
+  expect(decode).toHaveBeenCalledTimes(layers.length)
+  for (const path of layers) {
+    const action = path.replace("profile/hero/", "profile/hero/attention/")
+    expect(
+      screen.getByTestId(`/generated/presentation-assets/${action}`),
+    ).toBeOnTheScreen()
+  }
   await view.rerender(stage(true))
   expect(screen.getByText("At rest")).toBeOnTheScreen()
   const previous = decode.mock.calls.length

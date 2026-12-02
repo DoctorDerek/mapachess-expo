@@ -118,13 +118,13 @@ describe("profile artwork decoding, drawing, and lifecycle", () => {
         0,
         25,
         31,
-        43,
-        55,
-        275,
-        341,
+        72,
+        148,
+        200,
+        248,
       ])
     expect(context.imageSmoothingEnabled).toBe(false)
-    expect([...context.getImageData(100, 100, 1, 1).data]).toEqual([
+    expect([...context.getImageData(100, 200, 1, 1).data]).toEqual([
       191, 35, 85, 255,
     ])
     expect([...context.getImageData(0, 0, 1, 1).data]).toEqual([0, 0, 0, 0])

@@ -1,15 +1,17 @@
 import type { CharacterPose } from "@mapachess/application-ui/use-character-expression"
 import loadCatalog from "@mapachess/localization/catalog"
 import type { SpriteAnimationDefinition } from "@mapachess/match-presentation/presentation-asset-manifest"
-import { profileCardCharacterLayout } from "@mapachess/match-presentation/profile-card-format"
 import {
   characterStepPlacement,
   type CharacterBox,
   type ProfileCharacter,
 } from "@mapachess/profile/character-expression"
-import heroArtworkBounds from "@mapachess/profile/hero-artwork-bounds"
-import { HERO_IDLE_GEOMETRY } from "@mapachess/profile/hero-catalog"
+import {
+  HERO_IDLE_GEOMETRY,
+  heroWeaponDefinition,
+} from "@mapachess/profile/hero-catalog"
 import { heroLayerPaths } from "@mapachess/profile/player-appearance"
+import profileCardCharacterLayout from "@mapachess/profile/profile-card-character-layout"
 import type { CardInput } from "@mapachess/profile/profile-card-model"
 import { resolveArtSource } from "./characterArtPack"
 import medalArtworkSource from "./medalArtwork"
@@ -48,7 +50,7 @@ export type CardArtwork = Readonly<{
   }>
   hero: readonly HTMLImageElement[]
   medal: HTMLImageElement | null
-  heroBounds: ReturnType<typeof heroArtworkBounds>
+  heroBounds: ReturnType<typeof heroWeaponDefinition>["bounds"]
   animal: Readonly<{
     image: HTMLImageElement
     animation: SpriteAnimationDefinition<string>
@@ -111,7 +113,7 @@ export async function loadCardArtwork(
     palette,
     hero,
     medal,
-    heroBounds: heroArtworkBounds(appearance, fullCard ? "share" : "portrait"),
+    heroBounds: heroWeaponDefinition(appearance.weapon).bounds,
     animal,
   }
 }
@@ -177,9 +179,7 @@ export function drawCardCharacters(
   )
   context.fill()
   context.globalAlpha = 1
-  if (poses?.hero)
-    drawExpression(context, poses.hero, layout.hero, bounds.width)
-  else
+  if (!poses?.hero)
     for (const image of artwork.hero)
       context.drawImage(
         image,

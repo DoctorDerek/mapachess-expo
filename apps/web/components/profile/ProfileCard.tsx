@@ -3,6 +3,7 @@
 import cx from "classix"
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -16,10 +17,12 @@ import type {
 import SharedProfileCard from "@mapachess/application-ui/profile-card"
 import useCharacterExpression from "@mapachess/application-ui/use-character-expression"
 import {
+  characterStepPlacement,
   PROFILE_CHARACTER_MIN_TARGET_SIZE,
   profileCharacterTargets,
   type CharacterBox,
 } from "@mapachess/profile/character-expression"
+import { heroWeaponDefinition } from "@mapachess/profile/hero-catalog"
 import type { PlayerAppearance } from "@mapachess/profile/player-appearance"
 import type { MapachessPlayerData } from "@mapachess/profile/player-data"
 import type { CardRatingContext } from "@mapachess/profile/rating-context"
@@ -42,6 +45,7 @@ import {
 import loadProfileCardFont from "@/lib/presentation/profileCardTypography"
 import useCharacterInput from "@/lib/presentation/useCharacterInput"
 import { useMapachessCopy, useMapachessLocale } from "./MapachessLocaleProvider"
+import ProfileHeroSwing from "./ProfileHeroSwing"
 
 function CharacterTarget({
   bounds,
@@ -125,6 +129,14 @@ export function ProfileArtwork({
     }
   }, [ownerRequest, hero.request])
   const layout = profileCharacterTargets(input, exportPreview)
+  const anchor = `--profile-hero-${useId().replaceAll(":", "")}`
+  const swing =
+    hero.pose &&
+    characterStepPlacement(
+      hero.pose.step,
+      layout.hero,
+      heroWeaponDefinition(input.appearance.weapon).bounds.width,
+    )
 
   const canvas = useRef<HTMLCanvasElement>(null)
   const [failure, setFailure] = useState(false)
@@ -219,8 +231,9 @@ export function ProfileArtwork({
   return (
     <>
       <span
+        style={{ "--hero-anchor": anchor } as CSSProperties}
         className={cx(
-          "pointer-events-none block",
+          "pointer-events-none block [anchor-name:var(--hero-anchor)]",
           fitStage ? "absolute inset-0" : "relative w-full",
         )}
       >
@@ -237,6 +250,15 @@ export function ProfileArtwork({
               : "h-auto w-full",
           )}
         />
+        {swing && hero.pose && (
+          <ProfileHeroSwing
+            pose={hero.pose}
+            placement={swing}
+            width={layout.width}
+            height={layout.height}
+            escapeCard={ownerRequest === undefined}
+          />
+        )}
         {ownerRequest === undefined && !failure && (
           <span className="[container-type:size] pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
             <span

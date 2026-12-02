@@ -4,13 +4,16 @@ import useCharacterExpression, {
   type CharacterPose,
 } from "@mapachess/application-ui/use-character-expression"
 import {
+  characterStepPlacement,
   PROFILE_CHARACTER_MIN_TARGET_SIZE,
   profileCharacterTargets,
   type CharacterBox,
   type ProfileCharacter,
 } from "@mapachess/profile/character-expression"
+import { heroWeaponDefinition } from "@mapachess/profile/hero-catalog"
 import NativeCharacterControl from "@/components/presentation/NativeCharacterControl"
 import nativeCharacterOwner from "@/components/presentation/NativeCharacterOwner"
+import NativeCharacterFrame from "@/components/profile/NativeCharacterFrame"
 import { useNativeLocale } from "@/components/profile/NativeLocaleProvider"
 import assets from "@/lib/presentation/nativeAssetManifest"
 import useNativePresentationActivity from "@/lib/presentation/useNativePresentationActivity"
@@ -98,6 +101,14 @@ function Stage({
     }
   }, [owner, hero.request])
   const scale = Math.min(size.width / layout.width, size.height / layout.height)
+  const activeHero = enabled ? hero.pose : null
+  const swing =
+    activeHero &&
+    characterStepPlacement(
+      activeHero.step,
+      layout.hero,
+      heroWeaponDefinition(input.appearance.weapon).bounds.width,
+    )
   const position = (box: CharacterBox) => {
     const width = Math.min(
       size.width,
@@ -133,6 +144,20 @@ function Stage({
       }}
     >
       {children(enabled ? { hero: hero.pose, animal: animal.pose } : {})}
+      {swing && activeHero && scale > 0 && (
+        <View
+          pointerEvents="none"
+          className="absolute"
+          style={{
+            left: (size.width - layout.width * scale) / 2 + swing.x * scale,
+            top: (size.height - layout.height * scale) / 2 + swing.y * scale,
+            width: swing.width * scale,
+            height: swing.height * scale,
+          }}
+        >
+          <NativeCharacterFrame pose={activeHero} />
+        </View>
+      )}
       {enabled && owner === undefined && scale > 0 && (
         <>
           <Target

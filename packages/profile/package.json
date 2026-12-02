@@ -57,9 +57,9 @@
       "types": "./src/playerAppearance.ts",
       "default": "./dist/playerAppearance.js"
     },
-    "./hero-artwork-bounds": {
-      "types": "./src/heroArtworkBounds.ts",
-      "default": "./dist/heroArtworkBounds.js"
+    "./profile-card-character-layout": {
+      "types": "./src/profileCardCharacterLayout.ts",
+      "default": "./dist/profileCardCharacterLayout.js"
     },
     "./hero-catalog": {
       "types": "./src/heroCatalog.ts",
