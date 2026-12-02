@@ -130,9 +130,9 @@ const profile = {
       none: "Ninguna",
       weapon1: "Espada",
       weapon2: "Lanza",
-      weapon3: "Varita",
+      weapon3: "Daga",
       weapon4: "Hacha",
-      weapon5: "Daga",
+      weapon5: "Varita",
     },
     weaponColor: (weapon: string, color: number): string =>
       `${weapon}, color ${color}`,

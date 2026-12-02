@@ -28,19 +28,44 @@ describe("dressing-room choices", () => {
     expect(hair.colors.at(-1)?.appearance.hairColor).toBe(10)
   })
 
-  it("offers only actual weapon variants and retains the selected variant", () => {
-    const dagger = dressingRoomChoices(
-      "Weapons",
-      { ...draft, weapon: "weapon5_c3" },
-      copy,
-    )
-    expect(dagger.colors).toHaveLength(4)
-    expect(
-      dagger.styles.find(({ selected }) => selected)?.appearance.weapon,
-    ).toBe("weapon5_c3")
-    expect(
-      dagger.colors.find(({ selected }) => selected)?.appearance.weapon,
-    ).toBe("weapon5_c3")
+  it.each([
+    ["en", "Dagger", "Wand"],
+    ["es-419", "Daga", "Varita"],
+  ] as const)(
+    "matches the %s weapon labels to the selected source art",
+    (locale, daggerLabel, wandLabel) => {
+      const dressing = loadCatalog(locale).profile.dressing
+      const dagger = dressingRoomChoices(
+        "Weapons",
+        { ...draft, weapon: "weapon3" },
+        dressing,
+      )
+      expect(dagger.styles.find(({ selected }) => selected)?.label).toBe(
+        daggerLabel,
+      )
+      expect(dagger.colors).toEqual([])
+      const wand = dressingRoomChoices(
+        "Weapons",
+        { ...draft, weapon: "weapon5_c3" },
+        dressing,
+      )
+      expect(wand.styles.find(({ selected }) => selected)).toMatchObject({
+        label: wandLabel,
+        appearance: { weapon: "weapon5_c3" },
+      })
+      expect(wand.colors.map(({ appearance }) => appearance.weapon)).toEqual([
+        "weapon5_c1",
+        "weapon5_c2",
+        "weapon5_c3",
+        "weapon5_c4",
+      ])
+      expect(
+        wand.colors.find(({ selected }) => selected)?.appearance.weapon,
+      ).toBe("weapon5_c3")
+    },
+  )
+
+  it("omits palette controls for equipment with a single appearance", () => {
     for (const weapon of [
       "none",
       "weapon1",

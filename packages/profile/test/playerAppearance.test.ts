@@ -315,7 +315,7 @@ describe("the saved personal appearance", () => {
     ).toThrow()
   })
 
-  it.each(["none", "weapon5_c4"] as const)(
+  it.each(["none", "weapon3", "weapon5_c4"] as const)(
     "restores saved %s equipment from an authenticated portable backup",
     async (weapon) => {
       const current = createInitialMapachessPlayerData()

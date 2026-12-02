@@ -709,7 +709,7 @@ test("previews every weapon without changing saved equipment", async ({
   expect(await savedProfile(page)).toEqual(before)
 })
 
-test("previews every dagger palette and preserves only explicitly saved equipment", async ({
+test("previews every wand palette and preserves only explicitly saved equipment", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
@@ -719,12 +719,12 @@ test("previews every dagger palette and preserves only explicitly saved equipmen
     .click()
   const before = await savedProfile(page)
   await chooseDressingCategory(page, "Weapons")
-  await page.getByRole("button", { name: "Dagger", exact: true }).click()
+  await page.getByRole("button", { name: "Wand", exact: true }).click()
   const fingerprint = () => liveCharacterArtwork(page)
   let previous = await fingerprint()
   for (const color of [2, 3, 4, 1, 4]) {
     const choice = page.getByRole("button", {
-      name: `Dagger color ${color}`,
+      name: `Wand color ${color}`,
       exact: true,
     })
     await choice.click()
@@ -748,7 +748,7 @@ test("previews every dagger palette and preserves only explicitly saved equipmen
     .click()
   await chooseDressingCategory(page, "Weapons")
   await expect(
-    page.getByRole("button", { name: "Dagger", exact: true }),
+    page.getByRole("button", { name: "Wand", exact: true }),
   ).toHaveAttribute("aria-pressed", "true")
   await page.getByRole("button", { name: "Axe", exact: true }).click()
   await page
