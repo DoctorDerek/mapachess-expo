@@ -1,71 +1,94 @@
-import { describe, expect, it } from "vitest"
+import { assert, describe, expect, it } from "vitest"
 import {
   characterStepPlacement,
   profileCharacterExpression,
   profileCharacterTargets,
 } from "../src/characterExpression.js"
-import heroArtworkBounds from "../src/heroArtworkBounds.js"
+import {
+  HERO_CATALOG,
+  HERO_IDLE_GEOMETRY,
+  heroWeaponDefinition,
+} from "../src/heroCatalog.js"
 import { DEFAULT_PLAYER_APPEARANCE } from "../src/playerAppearance.js"
-import { HISTORICAL_UNARMED_APPEARANCE } from "./profileTestSupport.js"
+import profileCardCharacterLayout from "../src/profileCardCharacterLayout.js"
 
-describe("equipped hero clearance", () => {
-  const content = { animal: true, level: true, standard: true, chess960: true }
-
-  it("retains the unarmed standing pose and includes trailing clothes and hair when equipped", () => {
-    expect(
-      profileCharacterTargets(
-        { appearance: HISTORICAL_UNARMED_APPEARANCE, content },
-        false,
-      ).hero,
-    ).toEqual({ x: 19, y: 86, width: 250, height: 310 })
-    expect(
-      heroArtworkBounds({
-        ...HISTORICAL_UNARMED_APPEARANCE,
-        cloth: "cloth15",
-        hair: "m11",
-      }),
-    ).toMatchObject({ reachLeft: 6, reachRight: 2 })
+describe("player-card hero framing", () => {
+  it("keeps companions on the shared floor at an integral source scale in each card size", () => {
+    for (const width of [180, 360, 576, 960])
+      for (const height of [240, 450, 470]) {
+        for (const bounds of [
+          { width: 20, height: 20 },
+          { width: 47, height: 39 },
+        ]) {
+          const { animal, ground } = profileCardCharacterLayout({
+            width,
+            height,
+            heroBounds: heroWeaponDefinition("none").bounds,
+            animalBounds: bounds,
+          })
+          assert(animal)
+          expect(animal.y + animal.height).toBe(ground.y)
+          expect(animal.x + animal.width).toBeLessThanOrEqual(width)
+          const scale = animal.width / bounds.width
+          expect(Number.isInteger(scale)).toBe(true)
+          expect(animal.height).toBe(bounds.height * scale)
+        }
+      }
   })
-
-  it("keeps the axe framing shared by the export preview and saved card", () => {
-    const appearance = {
-      ...DEFAULT_PLAYER_APPEARANCE,
-      weapon: "weapon4",
-    } as const
-    expect(
-      profileCharacterTargets(
-        { appearance, content: { ...content, animal: false } },
-        true,
-      ).hero,
-    ).toMatchObject({ x: 425, width: 495 })
-  })
-
-  it.each([
-    ["none", 32, 53],
-    ["weapon1", 22, 69],
-    ["weapon2", 22, 69],
-    ["weapon3", 23, 65],
-    ["weapon4", 5, 90],
-    ["weapon5_c1", 21, 69],
-    ["weapon5_c4", 21, 69],
-  ] as const)(
-    "keeps the full %s swing inside the picture at one scale",
-    (weapon, left, right) => {
-      const appearance = { ...DEFAULT_PLAYER_APPEARANCE, weapon }
-      const idle = heroArtworkBounds(appearance)
-      const step = profileCharacterExpression(appearance, "hero", 0)[0]!
-      for (const animal of [false, true]) {
-        const stage = profileCharacterTargets(
-          { appearance, content: { ...content, animal } },
-          false,
+  it.each([false, true])(
+    "keeps source landmarks and floor fixed across weapons, palettes and actions (full card %s)",
+    (fullCard) => {
+      for (const animal of [true, false]) {
+        const content = { animal, level: true, standard: true, chess960: true }
+        const reference = profileCharacterTargets(
+          {
+            appearance: { ...DEFAULT_PLAYER_APPEARANCE, weapon: "none" },
+            content,
+          },
+          fullCard,
         )
-        const frame = characterStepPlacement(step, stage.hero, idle.width)
-        const scale = stage.hero.width / idle.width
-        expect(Number.isInteger(scale)).toBe(true)
-        expect(frame.x + left * scale).toBeGreaterThanOrEqual(0)
-        expect(frame.x + right * scale).toBeLessThanOrEqual(stage.width)
-        expect(frame.y + 4 * scale).toBeGreaterThanOrEqual(0)
-        expect(frame.y + 35 * scale).toBeLessThanOrEqual(stage.height)
+        const body = heroWeaponDefinition("none").bounds
+        const scale = reference.hero.width / body.width
+        const originX = reference.hero.x - body.x * scale
+        for (const style of HERO_CATALOG.weapons)
+          for (const weapon of style.variants) {
+            const appearance = { ...DEFAULT_PLAYER_APPEARANCE, weapon }
+            const stage = profileCharacterTargets(
+              { appearance, content },
+              fullCard,
+            )
+            const bounds = style.bounds
+            expect(stage.hero.width / bounds.width).toBe(scale)
+            expect(stage.hero.height / bounds.height).toBe(scale)
+            expect(stage.hero.x - bounds.x * scale).toBe(originX)
+            expect(stage.hero.y - bounds.y * scale).toBe(reference.hero.y)
+            expect(originX).toBeGreaterThanOrEqual(0)
+            expect(
+              originX + HERO_IDLE_GEOMETRY.width * scale,
+            ).toBeLessThanOrEqual(stage.width)
+            for (const action of [0, 1, 2]) {
+              const step = profileCharacterExpression(
+                appearance,
+                "hero",
+                action,
+              )[0]!
+              const rect = characterStepPlacement(
+                step,
+                stage.hero,
+                bounds.width,
+              )
+              const unarmedStep = profileCharacterExpression(
+                { ...appearance, weapon: "none" },
+                "hero",
+                action,
+              )[0]!
+              expect(rect).toEqual(
+                characterStepPlacement(unarmedStep, reference.hero, body.width),
+              )
+              if (!fullCard && weapon === "weapon4")
+                expect(rect.x + 90 * scale).toBeGreaterThan(stage.width)
+            }
+          }
       }
     },
   )

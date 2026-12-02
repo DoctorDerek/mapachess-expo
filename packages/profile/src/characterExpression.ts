@@ -9,11 +9,10 @@ import {
   PROFILE_CARD_HEIGHT,
   PROFILE_CARD_LAYOUT,
   PROFILE_CARD_WIDTH,
-  profileCardCharacterLayout,
 } from "@mapachess/match-presentation/profile-card-format"
-import heroArtworkBounds from "./heroArtworkBounds.js"
 import { HERO_IDLE_GEOMETRY, heroWeaponDefinition } from "./heroCatalog.js"
 import { heroLayerPaths, type PlayerAppearance } from "./playerAppearance.js"
+import profileCardCharacterLayout from "./profileCardCharacterLayout.js"
 import type { CardInput } from "./profileCardModel.js"
 
 export const PROFILE_CHARACTER_MIN_TARGET_SIZE = 48
@@ -170,10 +169,7 @@ export function profileCharacterTargets(
   const layout = profileCardCharacterLayout({
     width: width - left,
     height: height - (fullCard ? PROFILE_CARD_LAYOUT.invitationHeight : 0),
-    heroBounds: heroArtworkBounds(
-      input.appearance,
-      fullCard ? "share" : "portrait",
-    ),
+    heroBounds: heroWeaponDefinition(input.appearance.weapon).bounds,
     animalBounds: geo
       ? { width: geo.visibleWidth, height: geo.visibleHeight }
       : null,

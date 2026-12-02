@@ -6,14 +6,16 @@ import resolveOpponentPresentation from "@mapachess/match-presentation/opponent-
 import {
   PROFILE_ARTWORK_HEIGHT,
   PROFILE_ARTWORK_WIDTH,
-  profileCardCharacterLayout,
 } from "@mapachess/match-presentation/profile-card-format"
 import {
   characterStepPlacement,
   type CharacterBox,
 } from "@mapachess/profile/character-expression"
-import heroArtworkBounds from "@mapachess/profile/hero-artwork-bounds"
-import { HERO_IDLE_GEOMETRY } from "@mapachess/profile/hero-catalog"
+import profileCardCharacterLayout from "@mapachess/profile/profile-card-character-layout"
+import {
+  HERO_IDLE_GEOMETRY,
+  heroWeaponDefinition,
+} from "@mapachess/profile/hero-catalog"
 import {
   heroLayerPaths,
   type PlayerAppearance,
@@ -79,7 +81,7 @@ export default function NativePlayerArtwork({
   width?: number
   height?: number
 }>) {
-  const bounds = heroArtworkBounds(appearance, embedded ? "share" : "portrait")
+  const bounds = heroWeaponDefinition(appearance.weapon).bounds
   const presentation = resolveOpponentPresentation(appearance.animal)
   const blue = useCSSVariable("--color-profile-card-blue")
   const animalAnimation =

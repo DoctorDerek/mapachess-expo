@@ -7,7 +7,12 @@ export const HERO_IDLE_GEOMETRY = {
   height: 32,
   frameCount: 6,
 } as const
-const HERO_BODY_IDLE_BOUNDS = { x: 9, y: 0, width: 25, height: 31 } as const
+export const HERO_BODY_IDLE_BOUNDS = {
+  x: 9,
+  y: 0,
+  width: 25,
+  height: 31,
+} as const
 export const HERO_CATALOG = {
   weapons: [
     {
