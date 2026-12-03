@@ -18,15 +18,9 @@ import { useMapachessCopy, useMapachessLocale } from "./MapachessLocaleProvider"
 import ProfileAction from "./ProfileAction"
 import { ProfileArtwork } from "./ProfileCard"
 
-const canShareProfileCard = (file: File | null): boolean => {
+const canShareProfileCard = (file: File): boolean => {
   try {
-    return (
-      file !== null &&
-      typeof navigator !== "undefined" &&
-      typeof navigator.canShare === "function" &&
-      typeof navigator.share === "function" &&
-      navigator.canShare({ files: [file] })
-    )
+    return navigator.canShare({ files: [file] })
   } catch {
     return false
   }
@@ -74,7 +68,12 @@ export default function ProfileCardPreview({
     actor.send({ type: "CARD.PREVIEW_CHANGED", input })
   }, [actor, input])
   const file = snapshot.matches("ready") ? snapshot.context.file : null
-  const shareAvailable = canShareProfileCard(file)
+  const hasFileSharing =
+    typeof navigator !== "undefined" &&
+    typeof navigator.canShare === "function" &&
+    typeof navigator.share === "function"
+  const shareAvailable =
+    hasFileSharing && file !== null && canShareProfileCard(file)
   const share = async (): Promise<void> => {
     if (file === null || !shareAvailable || sharing) return
     setSharing(true)
@@ -149,11 +148,15 @@ export default function ProfileCardPreview({
                 {copy.profile.saveFormat(format)}
               </ProfileAction>
             )}
-            {shareAvailable ? (
+            {hasFileSharing ? (
               <ProfileAction
                 onClick={() => void share()}
-                disabled={sharing}
-                className="bg-mapachito-violet shadow-mapachess-raised shadow-mapachito-raspberry px-0.5! py-2! text-base!"
+                disabled={!shareAvailable || sharing}
+                aria-hidden={!shareAvailable || undefined}
+                className={cx(
+                  "bg-mapachito-violet shadow-mapachess-raised shadow-mapachito-raspberry px-0.5! py-2! text-base!",
+                  !shareAvailable && "invisible",
+                )}
               >
                 {copy.profile.shareFormat(format)}
               </ProfileAction>
