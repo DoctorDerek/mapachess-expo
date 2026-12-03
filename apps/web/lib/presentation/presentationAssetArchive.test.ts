@@ -31,6 +31,7 @@ import {
   hasPublishedLicensedPresentationAssets,
   LICENSED_PRESENTATION_ASSET_KEY_VARIABLE,
   prepareLicensedPresentationAssets,
+  readLicensedPresentationAssetManifest,
 } from "../../../../scripts/ghost-assets/presentationAssetArchive"
 
 const FIXTURE_KEY = " Mapachess fixture password: café /+$#= "
@@ -38,6 +39,42 @@ const FIXTURE_PATH = "coach/fixture.png"
 const FIXTURE_BYTES = Buffer.from("noncommercial asset integrity fixture")
 const FIXTURE_DIGEST = createHash("sha256").update(FIXTURE_BYTES).digest("hex")
 const executeFile = promisify(execFile)
+
+it.each([
+  [
+    "shared",
+    822,
+    "34dfe26b29146490e795dd5ab601158addaa6ee0177557c816b4f385a22be3f9",
+  ],
+  [
+    "ninja",
+    17,
+    "2a937e59a7ff93659a15a10bc684027b1fd2be81ed5087cee363f3906fe80ab1",
+  ],
+  [
+    "war-hero",
+    16,
+    "c717d20662048dce6313a25d190f7af2ab7086ef0d2ebe8e81a6b997573bb42e",
+  ],
+] as const)(
+  "retains the verified %s strip paths and original file digests",
+  async (group, count, fingerprint) => {
+    const manifest = await readLicensedPresentationAssetManifest()
+    const strips = manifest.filter(({ path }) => {
+      const [domain, actor] = path.split("/")
+      const inventory =
+        actor === "ninja" || actor === "war-hero" ? actor : "shared"
+      return domain === "battle" && inventory === group
+    })
+    expect(strips).toHaveLength(count)
+    const records = strips
+      .map(({ path, sha256 }) => `${path} ${sha256}\n`)
+      .sort()
+    expect(createHash("sha256").update(records.join("")).digest("hex")).toBe(
+      fingerprint,
+    )
+  },
+)
 
 describe("licensed presentation asset preparation", () => {
   let repositoryRoot: string
