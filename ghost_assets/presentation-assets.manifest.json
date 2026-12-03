@@ -1641,6 +1641,1706 @@
       "sha256": "72205649f91344ec6d4cebae0e47fd97c5bc4b00094217b5d3ef5eecd5440acc"
     },
     {
+      "path": "battle/catset/cat01_brown/cat01_attack_strip7.png",
+      "sha256": "3f70a3cff0e0f41d65482d88c0692e4fd2b2bb8be4ee6c5d5f0b7b2e737b0495"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_crouch_strip8.png",
+      "sha256": "26c438d7cb116723b75ca9faa62a4e178a71780e7cc09377346bcb657aab5ac6"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_dash_strip9.png",
+      "sha256": "eecdc7ac18200589d2c43dd5e27d92a6f5440eecc6009926c610db8d8b0bde0b"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_die_strip8.png",
+      "sha256": "63086bcdf2c75976b571b032a770768bd924b9e24dd4330643ac1b8b873848a8"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_fall_strip3.png",
+      "sha256": "67a426c91091ce0acaf69005a56458d0a0336eb03058b1d7468a6d7bd936adbc"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_fright_strip8.png",
+      "sha256": "8607d68139d6c27a659125bf9e6f0c5d3421b97ee7f9e2703f5627cf8421b3d5"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_hurt_strip4.png",
+      "sha256": "bf51acf1ace377ef4b99239f7189db3c36d3544e189853763ec80c157bb46119"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_idle_blink_strip8.png",
+      "sha256": "ea2693a2f94f68f5a4e61a5ba388b43a05febfbb06632197888e76e607dcfe44"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_idle_strip8.png",
+      "sha256": "d9619b835dfd230908c1c6691c10e711ea733aca8ece9eead7171327a39e1e90"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_jump_strip4.png",
+      "sha256": "95442adcc1e38b7f50bd551d04605d3e2d2078e2b1c272a325d5e4be0964e8dc"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_land_strip2.png",
+      "sha256": "a6a0ab6ad2bdcfe478993055f09c99fddcf1860be1d1e9358f16179cfadad1dc"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_ledgeclimb_strip11.png",
+      "sha256": "b5060ae51ea72eccf9f85f3ac61cf6617954f1ee2cfb805ac18c65b057298f70"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_ledgeclimb_struggle_strip12.png",
+      "sha256": "fd1269b82802c49ea0fd7a9106e77437363f40a94ec6fa8e3bb63296dd3dafff"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_ledgegrab_strip5.png",
+      "sha256": "0b7ae436592220a4eac954a64831bc639b30925c86a427440b27f29ea5be488a"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_ledgeidle_strip8.png",
+      "sha256": "78d2656aeca6fcd8e4a632f1928895af1d4b2aff3f0986d6ffaf0422ca24a0e2"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_liedown_strip24.png",
+      "sha256": "8d380aeac0260064c5b2cb75fa1ce70f54346b8592192f8cfa13cc2ab12f4994"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_run_strip4.png",
+      "sha256": "b6504798304b58fb44fc9433dda3f27da1039a842d1f6d8066db7fcb342956f4"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_sit_strip8.png",
+      "sha256": "91fb4480807321f716bb58e82496e9e64c6d000058bd1314692a1bf70d1909c4"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_sleep_strip8.png",
+      "sha256": "03cc8659288c3091441e13b8ce90956755a84e3308b6b07586fe8ee485e37dc4"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_sneak_strip8.png",
+      "sha256": "36f4d429c6ab0b6323f3997e25d9cff8869bf0c70b2411da37e6b6fe630e5f97"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_walk_strip8.png",
+      "sha256": "164bbcc529729b892c4646d1d77248d455dfe69cdcb79639c922613f4ad0ba75"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_wallclimb_strip8.png",
+      "sha256": "da820c4f2dcf9d43d61f2fc659f3672cb6cf4e648696e6c96691a3309355035f"
+    },
+    {
+      "path": "battle/catset/cat01_brown/cat01_wallgrab_strip8.png",
+      "sha256": "3cdb0752f1190bec7a19e094e36e39ba55b45e6f248f2ac35862def0f7cb3914"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_attack_strip7.png",
+      "sha256": "1ebcf53df58cc2985fa90b32bafac43309a4ce0c5251529e1c88bf04aadb73d6"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_crouch_strip8.png",
+      "sha256": "b25dcae1cc75ec92ae7063cb3d0d5e5e394d0e2afa39229ad314c945f5dbc383"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_dash_strip9.png",
+      "sha256": "38448b70b2ea150ea1dd9befe9c437374bbd349a3a6775e862357455c37cf66e"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_die_strip8.png",
+      "sha256": "86cd874cd84b8662305b3a832c3cee644d2ba024c658cc28c788f49723617d92"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_fall_strip3.png",
+      "sha256": "0810c16f72b00ff9a60b45a5e84a1c3d580b1bdb26c5dcef7d2933cf23547de5"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_fright_strip8.png",
+      "sha256": "7c5c6c1c80628b71df20eeb6397a0ad3163c29d7fedff25c94f45cc4e0f8adcd"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_hurt_strip4.png",
+      "sha256": "8a343c3fb22fbbd4b3c4d4f1e64e9f22d9968a481039484561246eb5a4f1be23"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_idle_blink_strip8.png",
+      "sha256": "a8bffc4aecec44c3618eddd0132b124dbd86da378f42d9f76f7a1781e0b8adb8"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_idle_strip8.png",
+      "sha256": "6357c3f4234164fa02d53586c930cd1cd6f46a120c22bb8ff61865a8e75cb8eb"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_jump_strip4.png",
+      "sha256": "1fa1298b38fe24d4268f4ab1a21e9cd6952fb8dc992dec8ef6592d5ca20fc7f8"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_land_strip2.png",
+      "sha256": "bd469959ad4ccbd0f48676c62651aafc10bd36b78fe37d03c5a285ad58f6b5aa"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_ledgeclimb_strip11.png",
+      "sha256": "fd181cc155aa82fe3d79fc50308235f873924bc3942733ca3496c681b2588529"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_ledgeclimb_struggle_strip12.png",
+      "sha256": "52fa7d49e34ec57538c5baf80adfe186c57b2f82f7ac59ca701aea47d5f7cfae"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_ledgegrab_strip5.png",
+      "sha256": "eb9b7c0d1a4adbebc1fe1a990b004d82475926ff3464384c3a4ce9f7be0a9ec5"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_ledgeidle_strip8.png",
+      "sha256": "820281eeee97d614782703fb82d09b3ed4a5f816929bbabf7e9348c68de7e995"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_liedown_strip24.png",
+      "sha256": "bbbaafae465f07cab09392716a3ba7687f971da3ec572a8014e676ed1f381e80"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_run_strip4.png",
+      "sha256": "d35091b142977bb399214cf7b7878edea4d6e819cfc1aac14e34bc51870d7b86"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_sit_strip8.png",
+      "sha256": "e851981a242a95d7692b801688109c4b682eee3a94763fadb2674c1046bf2c04"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_sleep_strip8.png",
+      "sha256": "e04a1695148f10747e6be69560eda683ea507e9327737ef16ead5bc0b0f4a1ed"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_sneak_strip8.png",
+      "sha256": "13418f1a7f79d72d6e7b5ae7bd8fd6191f60a61d92f252c533817a5109682275"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_walk_strip8.png",
+      "sha256": "b4201fb766344239df60ed3d04f5d9086974c07acfcd06b16dbf8f05d86aae6e"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_wallclimb_strip8.png",
+      "sha256": "e1db13e125c0f06028de9352a8e9fea32c440867e4c5e1419c468fd39ee6420d"
+    },
+    {
+      "path": "battle/catset/cat02_dark_gray/cat02_wallgrab_strip8.png",
+      "sha256": "5cdbcf37681480e9cc803e1213e438805c49c521e4b68fa17fb76042e9163f2b"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_attack_strip7.png",
+      "sha256": "11af1aa334caa7a7053adecbdb3fc8699661d27692329a74e9c3c539a4e20641"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_crouch_strip8.png",
+      "sha256": "9fc3db9df386a6e250cdf2e0b16988aad278c72068f67dfa53c615fa90fc3928"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_dash_strip9.png",
+      "sha256": "92917224c78f87eb9afb745ebdb7e6993ac1415a951d7523654eccd0246715ce"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_die_strip8.png",
+      "sha256": "01ac12e00da4af2dd3b4045b5d3bbe96c2bea706a3c1b31edb4645a06a37060c"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_fall_strip3.png",
+      "sha256": "ca2d626743994a7ec08493946a3c67f97b9016d427ff7e8e3ce952e468336ea9"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_fright_strip8.png",
+      "sha256": "a4f670b31c7827cfefffb378575371357888b935052ef46aaa2f65b251d8b317"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_hurt_strip4.png",
+      "sha256": "ca6b074b793fd6e2102e5cd1c4638f2a70f2acc4cd4683f7e694bc86af3312b8"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_idle_blink_strip8.png",
+      "sha256": "9e00187a0b8bfb6d1e941e59dee49e55b56794e972261e68d461f8cb688db342"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_idle_strip8.png",
+      "sha256": "dac5e6d4ae0deb29a224f556802bd63ca5dcc11a75798f91bd411dd20f4efaea"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_jump_strip4.png",
+      "sha256": "0498e7d2f9b20af89b64cd2d23d6d985f3d50586ff02ae26b95524b8ee11788e"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_land_strip2.png",
+      "sha256": "d07fef5f6f42f1c93f294ee36c5efb9b185c30708ce4ca84816cb332a9e2005a"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_ledgeclimb_strip11.png",
+      "sha256": "5c259f72d0c6e2bb17ddc789ebe9816fa282873798bb6b9d972df89bb9c6bc41"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_ledgeclimb_struggle_strip12.png",
+      "sha256": "4a910e6a832a2f1b85811f7e2fe623fade10fa743f2231dac27b15950b5a67b9"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_ledgegrab_strip5.png",
+      "sha256": "e6f2bb1a5123baa67e11a8cf908c0c6f50bbcd41cd3d92dde0c4ebbaf8f5e8a5"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_ledgeidle_strip8.png",
+      "sha256": "fecc8c68365c6787cf7a3fa06224c24dd60f0330b445122ead92e3227a9ffff4"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_liedown_strip24.png",
+      "sha256": "e26f0bfc42b68ac720612a90388a1dc879572240443db0cfe018e597842e100c"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_run_strip4.png",
+      "sha256": "bba9365780aef5f0321e8db9c4ebf8de270220d837648abe49f93eacfbcc7efc"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_sit_strip8.png",
+      "sha256": "f07e20821bf6045bd5c34263203e933dbe784e8a70083c805d3a373cca4f5e00"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_sleep_strip8.png",
+      "sha256": "802c8dce6279d9d69cc4ca3cfa72f36f80bccbca8ba08a7f33d32259ee9cf789"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_sneak_strip8.png",
+      "sha256": "90e2b8cddb32b050a69d67e5bda2f5c51cd9355ddd735381194438fc19ae2b18"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_walk_strip8.png",
+      "sha256": "5f58f32eabad6c2919071c298f1b1b88582eb86f1da759c0d7ace20f5db70368"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_wallclimb_strip8.png",
+      "sha256": "8d25b5aa84fde1e355d8edc12ce62f98d08ffb1731dc2cf0e463dded84ae6066"
+    },
+    {
+      "path": "battle/catset/cat04_light_gray/cat04_wallgrab_strip8.png",
+      "sha256": "6ca664f0e88071efd5065de2a4420c3b5bdd1b8ace4d26d83fe93496a8004782"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_attack_strip7.png",
+      "sha256": "4187f30cdc4df34771315a0d65a78974e3f9cb6ac46a75f922c1a436c1373a94"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_crouch_strip8.png",
+      "sha256": "41a450fa51e9fbc768a94bb5fd34b5eeaedca4051f4fac535e8f8f9329bbe149"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_dash_strip9.png",
+      "sha256": "9aebe019494d114c0c89584c4cf8ddc02059398ff041eece171ce5fd913e5a61"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_die_strip8.png",
+      "sha256": "75c19d1c2c3235034721e711bce9b176d4b28b095c136541698d85f1b9d611b3"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_fall_strip3.png",
+      "sha256": "c728b475666c5cbefe79a8baeb5f7f24f3696c9c9e3fa6d1d53a4b8b98d4e7e1"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_fright_strip8.png",
+      "sha256": "d1ebfd433aa67cc789cca6425d11ffd081558522a2bc3d2fb70865a8350cdb5c"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_hurt_strip4.png",
+      "sha256": "c6622778d3c7fc029f65b06ab4df6f49e419fb2e7383c0793ec4029af9ed237d"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_idle_blink_strip8.png",
+      "sha256": "1eb50889f39dd2e2085bda1b512f71730a7cb5de795f9920fe047fb150c582b8"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_idle_strip8.png",
+      "sha256": "9f400fef84e07b3c2ca0e0ea0a46c203d4f0a87e4177c07546fc178a536333c8"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_jump_strip4.png",
+      "sha256": "79d95107112c5b26d3cc68b243b1f6f136afa9d36221ec5db574b40df5597c05"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_land_strip2.png",
+      "sha256": "052c98239e8ac44b1b8ea4467f48ba8e505385151c671448047f12fcd51cea48"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_ledgeclimb_strip11.png",
+      "sha256": "d2bc409d6378ec05136097c97e1084fb28f3cba6afb870e735b06ccaccf6efc8"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_ledgeclimb_struggle_strip12.png",
+      "sha256": "4b1e305d892f096b6f661ce8e27ff86aaba0aabcdd7a469d01672b14b07af16d"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_ledgegrab_strip5.png",
+      "sha256": "43a2483d6ca08f3de591ab7f81ba8b14f671c3f8b1f53e959cc78cdf67e51b28"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_ledgeidle_strip8.png",
+      "sha256": "83bd87b9f175a692903ca23096486bd84279ad4702c55b7941aeea3d0dad5d23"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_liedown_strip24.png",
+      "sha256": "1621838c3a1017c71318bf747ec34aae77cfcf437e5520bdf5a50f769585e988"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_run_strip4.png",
+      "sha256": "b8c5980e05d6881ce29b8a67cae8eb519eb5960e3e6b051a7c87379b3ec30232"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_sit_strip8.png",
+      "sha256": "0b6e7df4e83388207f564b0ff198e6c63c973644e14b3a2c527c542d14d9d7c2"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_sleep_strip8.png",
+      "sha256": "df227877d4e20e0797b45c97cdabb1c1d948e53e4b86461f422a2f6739b70e15"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_sneak_strip8.png",
+      "sha256": "490425a07556f68effa346c2427fdc170421ec93e5997650e976a8ed43328e4e"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_walk_strip8.png",
+      "sha256": "792cce45ffa182d506b014bcd2033d24d15d49cc43bcdd38ddef4eaa293c93fb"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_wallclimb_strip8.png",
+      "sha256": "a0e2e084f50cfc8ad2d705b6b4a21ec60accbb7822751669f6e05900bd560fe6"
+    },
+    {
+      "path": "battle/catset/cat05_black/cat05_wallgrab_strip8.png",
+      "sha256": "ecbec3be2d4689707380c0a1a8f955d57fa16465b9e93ee629544966d9c925b3"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_attack_strip7.png",
+      "sha256": "b1aa6150e7f4b7c44a9b5dc47f523d343739f64be9025be1e9b67493d905bb20"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_crouch_strip4.png",
+      "sha256": "9865af9e839cf9758378b5f57ce090b058009bf823900c318a49473b82b3959e"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_die_strip8.png",
+      "sha256": "f29b1c3e56c836680300753c8d4c1b26a9737cff63bc638785dba32484e07c1b"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_fall_strip2.png",
+      "sha256": "6a284e0b9c74e94049ad3fcccd43f8f73b9fbad172e5c80d537d20acb9b17754"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_fly_forward_strip6.png",
+      "sha256": "d44afee0697b9647ee61c89ce55cd05c13582589d2179305876ba4646e7819f4"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_fly_idle01_strip6.png",
+      "sha256": "288691766db376651ba63dd7fa099b707ad3619dcc57b68c9aa0fd4ac938c0fb"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_fly_idle02_strip6.png",
+      "sha256": "de42cc815fde772bd1dd6d8ac67bf5b8673a904dabc6711fab4804c55fd5d113"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_fright_strip7.png",
+      "sha256": "9bd224c5f52d2ca59cf2aab0d1982dedc76b3dd05f35320f519938455c30163a"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_hurt_strip5.png",
+      "sha256": "3865bbdd0956991ba17945ea974515a7183b9f80441de525e7b717f01ae99fdd"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_idle_blink_strip4.png",
+      "sha256": "b24489d7d134cd959d07373b137ffa829d1995ea4035e795a69edc63c3210017"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_idle_strip4.png",
+      "sha256": "9d43185210a5e9edda22d7f689a4bca5fd883279eed74dbb6008129b044db29b"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_land_strip3.png",
+      "sha256": "e5dc53c5637ac33c8a9d2e22f906e37645ff4c06fdfc890399da92df40dbd851"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_run_strip4.png",
+      "sha256": "f5b7f07ea100102d667e991d85ac3c973a9440c9946d36c96a513df28b7330e4"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly02_yellow/dragonfly02_walk_strip4.png",
+      "sha256": "867e69e78878100b74f905a74bd46f71cd7012d20c797d0e2fddf54fb81287e9"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_attack_strip7.png",
+      "sha256": "4b98751e47a3ae8b384a0935a32be1b0b5cdff880f98aa5e02a3461fd1dd2d06"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_crouch_strip4.png",
+      "sha256": "b3b04dd114f3ee9f214d5f72a54f80d5f962990217593b8db4ccc58cd9ebd2ef"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_die_strip8.png",
+      "sha256": "9fa83c9299b5de8011ed206dce1c5c750ac0fe59868ae0dd7a7cbed80591304f"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_fall_strip2.png",
+      "sha256": "94ce924750d43829f7059d8be91e27384a8978873fa0c414f1ae0c8f9604ad4f"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_fly_forward_strip6.png",
+      "sha256": "315922be5b24e30932ae353df6f0f7dc8e5bdc524d77430c766aada32e5adcea"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_fly_idle01_strip6.png",
+      "sha256": "8d92cf35dc9fffe7488cf84b95b148f000209e820d9d2d486c08e48ff57223c5"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_fly_idle02_strip6.png",
+      "sha256": "cc285d1eceb943a6664a6cbfe41aa98a3d6780e3c039fce478f0c95cb712512e"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_fright_strip7.png",
+      "sha256": "948285f8073be07cfff7fbbdb2fa003909abc7c3961e32ec1bec9a030bafec35"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_hurt_strip5.png",
+      "sha256": "b125d55051960a901627d69964c6d9d8fb9f7b92d40a79b842e558ebd6fa6f82"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_idle_blink_strip4.png",
+      "sha256": "f58c503ff81553d3347446144deb81101b386dd87f7c06d5886a012d1b3bc004"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_idle_strip4.png",
+      "sha256": "2d69787621cf14ba671360ede94bb78618dd1436d5d8a7b07ef819f48bd0dce4"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_land_strip3.png",
+      "sha256": "f25d0d89b95938f03025ad9d20ecfa57a2dfc2dbbd81ff9663cc9d304f922d19"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_run_strip4.png",
+      "sha256": "bcfb6c635002e7419a8dec32da38d2447bf3a3ea6e741353e7a8a2d1d03fe876"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly03_pink/dragonfly03_walk_strip4.png",
+      "sha256": "55ffbbb056d0642454be6411b2824183441ec5526169f7db34614e468ac109a5"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_attack_strip7.png",
+      "sha256": "c9ff81f2e96b2fd1b68b8cd78936e81487997db479870ffd5a92c6e3ec6306ea"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_crouch_strip4.png",
+      "sha256": "4c76e0622f9afdc9b59201da498235707a1037df316d2a00deff51ecfc0bbe6c"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_die_strip8.png",
+      "sha256": "b02a14dd30312592384e59426ff474e889ba0fea76384ffa370834ca2e55f720"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_fall_strip2.png",
+      "sha256": "83ddd7c28d84905513144a40c47f57d194a596c170e44c1fbaa4493804e1be54"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_fly_forward_strip6.png",
+      "sha256": "071ac7c47740c9d7eb613d88731079b167eb40b806e7387d13f63127951eee4f"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_fly_idle01_strip6.png",
+      "sha256": "32d1ae908f70049d688fe57cc019da982cd381bee23fe64157af5a34fc1f9b59"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_fly_idle02_strip6.png",
+      "sha256": "7eac2273861b00b01869d6fab8e1ed9344ba116479b885b93dc7b2482d6902bc"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_fright_strip7.png",
+      "sha256": "e98d5659d8dc012894be89d4214874adf307af82a4ffd0e655e64a601edd626e"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_hurt_strip5.png",
+      "sha256": "e9e4687fa079c08ac19f13b4aa28a0875a8a44140465698de0056a054bb56968"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_idle_blink_strip4.png",
+      "sha256": "ef6f4d9489abb915060fa1e1b2203075000b9201c943e855cd49f4a01d081544"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_idle_strip4.png",
+      "sha256": "cf6bd42992ab2e471558ee0f6cf611d66664e495fcb7e2b1ceb3b2ce3ffb9e2d"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_land_strip3.png",
+      "sha256": "730b8bb8bdaa281461c40184ce7ba0b8204f1ea65ffa6ba127c2159738a56ea5"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_run_strip4.png",
+      "sha256": "48569f43b0dd254341f9d19da076b40ed73715b499322de19e96105767104e81"
+    },
+    {
+      "path": "battle/dragonfly/dragonfly04_green/dragonfly04_walk_strip4.png",
+      "sha256": "caf113e0e0403d655eb7ea4e6c6f9433d1eb5926569a674ab552d3b0a9bf8d2e"
+    },
+    {
+      "path": "battle/frog/fly_fly_strip2.png",
+      "sha256": "9dd65ecba978c40e739cb33490a4fec0f5197ba0f92be89d7cfd0ed19d47c76b"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_attack_strip6.png",
+      "sha256": "8172129b8efd251c1c80b34e563a86dfa770c296de56077b924e66e35ff2c833"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_crouch_strip8.png",
+      "sha256": "47b87c3a55ea64af6f6c6f3ad16b11b1811a29414e34def2256b8a78d0c7f907"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_dash_strip10.png",
+      "sha256": "26163299836774c27e26a719c9ed42255cc9c7018e8d3681aa713dadbd762aea"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_die_strip8.png",
+      "sha256": "326fec49ddb12e04fa7d3abc93b5633ff31bf6ddf3740dfb0b15d1afda066707"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_fall_strip5.png",
+      "sha256": "3954c88d873962df9df33c3bc6ac0052cabebf95433694d67ed1ebdfc5e3a361"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_hurt_strip5.png",
+      "sha256": "616e7743835e1a6c7c24937c756f49d05e48ae0e64b496b565850ca25955b385"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_idle_blink_strip8.png",
+      "sha256": "d2f3dd3ad78f4cbe54600dc2013ecd94caa7e67f86ce167aa1945c74468f0c50"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_idle_strip8.png",
+      "sha256": "49ff1fdacfa0d372e6453e11eb26a5ebe61b806dcb3c2f4888d1517c64d6f767"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_jump_strip5.png",
+      "sha256": "ad8ae82d53d82d81c2bb8465fbf2d875ab079a5944805c4b6e2a17f35c634e5f"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_land_strip3.png",
+      "sha256": "6b3dab37a48b153d4777c1fa06bc0b0ab8f9faad36705dc25ce27c51a53f0b4a"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_liedown_strip24.png",
+      "sha256": "af5d8562f8cc9544d97bcea531b7707c343afc1b0653bcc6c8495a50dfe1efb7"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_run_strip4.png",
+      "sha256": "da417aa293abd7769b57bda24a4d6942705a4042c33fc521b49ba0d44e318299"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_sit_strip8.png",
+      "sha256": "aa1513f694235d7e2f2021f10a49e817ecd37d5ece2cfb3045babd95d749e487"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_sneak_strip4.png",
+      "sha256": "d6684f3157470c227a567a1647cc4e1079ff5302aa389016b20bfd11703a413c"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_walk_strip8.png",
+      "sha256": "86111c5b23963460a0febb7b8db771b077420277793d2a74b6940a5c05b7ac38"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_wallclimb_strip4.png",
+      "sha256": "d171ca7ece20a2bbad5e406e5d84daca3e82b9a4c7e3bd4c86dfe8d4a0c9b2c2"
+    },
+    {
+      "path": "battle/kittens/kitten01_brown/kitten01_wallgrab_strip8.png",
+      "sha256": "ba2e9fff7b5f672223d24fe97047f8a9d171a66cd5f7595c99cdabbef4fdcacb"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_attack_strip6.png",
+      "sha256": "20dde9efc3dee265a6a902fca8aa251be979b97ebdc44ac9bd3a21613d144831"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_crouch_strip8.png",
+      "sha256": "4ba2db7c71f175fdf570395bbd98153d6b93c6b7218cf43e8daf71ed230f726a"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_dash_strip10.png",
+      "sha256": "ddd082f9ec515d083e12b46e27be8b5cb6434668235e5a76e0930eefafda704d"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_die_strip8.png",
+      "sha256": "95278a17db9fd6b9a76d9932d8fa77a180b366155a99ab0c32a59a158cd2a2d7"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_fall_strip5.png",
+      "sha256": "09064d1be6b5baa397f44ea48282590290754648b0e5ec03c19bae77af57d7c3"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_hurt_strip5.png",
+      "sha256": "4faed9aec7283221dd0f5e3e3589963af21f004ec4630203c7a1618916ca00b2"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_idle_blink_strip8.png",
+      "sha256": "32fdf84fda3dacf5dd6d20908fdb06ef43bb112b40922628e0e1bc55a0ac0705"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_idle_strip8.png",
+      "sha256": "50f441403f4b4fef263b6fb62d0f23f5ca74a18293aa8edbe8a9516a92d93f09"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_jump_strip5.png",
+      "sha256": "93942b608e5f09ea0398196946c8b9b2b07f2a194d22b4465bdf739aa3bb21ac"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_land_strip3.png",
+      "sha256": "916b1ed313f5a8ed0841feb5feb7b50e3601a9b9dc23be9caf18ec879f52cb76"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_liedown_strip24.png",
+      "sha256": "75a8e4e0abc63daca388f96cd29a7d20f20c1c34fd29bfa5291c7d9264204623"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_run_strip4.png",
+      "sha256": "1247537a84f3a46e2b5cb1119e7e0e1d25b8bb69fa5253a2d5cec152b6c17576"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_sit_strip8.png",
+      "sha256": "3486f6e43b1ab39b6a38e5d6c132a947498ad241c5854dc9ca609ee51ebd928d"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_sneak_strip4.png",
+      "sha256": "b326d8b26b801887d07fba4ee69cd107915d9de930a71b2b7e245c5e45564288"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_walk_strip8.png",
+      "sha256": "3acc2b9df8077b5bffcfbb097d79da76ffbece633e0597439a9bf28291aea480"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_wallclimb_strip4.png",
+      "sha256": "2605e72639233176460dd36ec32ed8d2ca378feced27d8ecef3976db4df1bf90"
+    },
+    {
+      "path": "battle/kittens/kitten02_dark_gray/kitten02_wallgrab_strip8.png",
+      "sha256": "1040feeca5eec04cecac4befbd00fe71ab5ff2812a9b5d43bbb90bafb7de0209"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_attack_strip6.png",
+      "sha256": "c564259b95832eb0c89aedffafa3bad1acdaddfb19d0621e2ae994461b7fd040"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_crouch_strip8.png",
+      "sha256": "0bb991f833a7fbcd054586410af60356220fa6191a49a879dbd0d4acc98369e3"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_dash_strip10.png",
+      "sha256": "8391bad349f6e6d2075cd4283247a6d3e3839125e877b99aa4f68778a1fe3316"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_die_strip8.png",
+      "sha256": "27cd7c79f7f371d5f1db2f2c748a2db1653775c4ba44a48b64dc8854d14b5895"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_fall_strip5.png",
+      "sha256": "3b7846f2c348dffb965061907862e1caad2474b2cb2569af74125b9fa0e6a2ab"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_hurt_strip5.png",
+      "sha256": "33dddb57068990ec5df0d889d8f812bfcb0844f4daf4c249b84d0f464e52ed40"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_idle_blink_strip8.png",
+      "sha256": "a70890b4d6d5f0c1403bb0ec1a36b062251849e84f9030f3a06b92454d60220d"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_idle_strip8.png",
+      "sha256": "2dfe0418f4b56c9950476a311f01a8d30daebb35d8c2ee399750b6470363f645"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_jump_strip5.png",
+      "sha256": "e5c75d3547207cea8867a6921b16dfe479151b103d635c5cd51b0e8e415f16ee"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_land_strip3.png",
+      "sha256": "6d3b5903690cc584e9dab31d7976f09d80a193ca6483c7d4c1bd39bcbbb4e382"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_liedown_strip24.png",
+      "sha256": "4a9f0ad9ea2eeabcc5047053a9a70dde3ae1cee05736d03514f4c8a051b3b5b0"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_run_strip4.png",
+      "sha256": "60e1141959ff134cac52fa7679e234df40cdbec3c6824f8b0bf5b6d7b60cb11d"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_sit_strip8.png",
+      "sha256": "7d93c60033c5b793fd0cb6d068099a4b5c992e13a42456cd2caa91f8f2f63f43"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_sneak_strip4.png",
+      "sha256": "87dae58c5efa70308b3737a95fc91ffafc95ea9c52be5a7a017b85bef6403464"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_walk_strip8.png",
+      "sha256": "482e29c560eb35e65b7fb46b4db86ce8df7174844f27bbdebabe9a142da70959"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_wallclimb_strip4.png",
+      "sha256": "b9e0bf7412906da5d70f6902bda015ac99707a251022075648d8415b1d37267e"
+    },
+    {
+      "path": "battle/kittens/kitten03_orange/kitten03_wallgrab_strip8.png",
+      "sha256": "fe0d7d29cc7af5ca6f5181ff05f6792b51c3aef18b5f0ee6ee2a6b2da77b5eb2"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_attack_strip6.png",
+      "sha256": "a69e6b63bd89c1f4a96cd792288e97fcd3d73ac4dc5b4bd8fa8b7c248157d818"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_crouch_strip8.png",
+      "sha256": "af3485570f857f31cdc3230ec2abaafbff629d1d8968fee21b159caeee440dd8"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_dash_strip10.png",
+      "sha256": "1a2a62017c6774abbb138bcdd4e8408249ed97de3eac98a33cc85ee6efe2c910"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_die_strip8.png",
+      "sha256": "d9b8a40139ff5935481e0ee76cc1315f78e78a436877d43298c6d5822e9d96f7"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_fall_strip5.png",
+      "sha256": "ced714373bebe979bf7e88abfb75aa3cd4d7045f0ec58233c1c64a8fa3b878a7"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_hurt_strip5.png",
+      "sha256": "af277da08e2ab36b8c27ae7fb83b7298eff90147a79bb054c801831fa6324f94"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_idle_blink_strip8.png",
+      "sha256": "9849d9590afe4107a945367d772f2e320e03de2d298980686913b96cd899f658"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_idle_strip8.png",
+      "sha256": "e0ee2ac7852e5016b29f7f642f6fc847700f15e92bbfad99c69faaf42fb9e250"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_jump_strip5.png",
+      "sha256": "83b9cd24441e151a0a27a73cf6d1eefe8bc54e584e0f4960f6fa749cca710bb0"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_land_strip3.png",
+      "sha256": "a1d8debc296be4e8b761457061432a14194999e6cb3590118efdbcbdbf7270cc"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_liedown_strip24.png",
+      "sha256": "93b74bff86eeff7148984f468e91beefc86725901af583550e9eb8b9c80d9c37"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_run_strip4.png",
+      "sha256": "d6239ffc455312fa0c600690b9c22058e6fab7cf3a454f3f165c10e83abe3613"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_sit_strip8.png",
+      "sha256": "2e52641c845e9261c59c83f4c78e5f216577ce9d512a5c8f0067f95afed2746f"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_sneak_strip4.png",
+      "sha256": "07651b3556ad9cc49409fe961eda3398ff08136fce7ad03ea95ec5ed3d9534ea"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_walk_strip8.png",
+      "sha256": "b32b686b6ecf2600d1a5cd089d11ae90899b5ab3292fc3daf8e4738182d7283f"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_wallclimb_strip4.png",
+      "sha256": "09741e635d64af013315a8d0ec50f5391c5ad3a11ef9c776961fd85a3758272b"
+    },
+    {
+      "path": "battle/kittens/kitten04_light_gray/kitten04_wallgrab_strip8.png",
+      "sha256": "c704d4db9c3cf1624fa4d033d11dfcbe6cc485590b51ade70fa148ae83462235"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_attack_strip6.png",
+      "sha256": "0e89d1b14955fe926762497f27c20e58109b31caa6982a90db848c5afd9bd8a6"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_crouch_strip8.png",
+      "sha256": "cd23a49f5cfecc56aa43ff90b8790a5f37a2090c43653cfa8d330278ec2de28c"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_dash_strip10.png",
+      "sha256": "048696ac6e6ae106568f711c7e4f8db78075b55b62e529c1678beba2385a400c"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_die_strip8.png",
+      "sha256": "6c40f2ca593b09186e57f565c0d9f76060973b2b7765824092f6c96f9d646d24"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_fall_strip5.png",
+      "sha256": "a85605f1e66140db70264389167928b84b08c8faa0fb7c637e003969c43bb881"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_hurt_strip5.png",
+      "sha256": "b6d1aa3dccba48cb8f156a52724de3d60f9b7bf79f68918eacee78ec093eb25c"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_idle_blink_strip8.png",
+      "sha256": "4099ccbfcf410ec6b9666789272685490515bcacf53f6064f0f67d756376495b"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_idle_strip8.png",
+      "sha256": "68d1530d6a1a37790e51d56ff6b65f81ee0b7e6fe9a0a18b30a37682bf92eacd"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_jump_strip5.png",
+      "sha256": "de90e3de85503ba79fc4bf17625bcfc50fdce32ab86cc11afde217ff7dd0e468"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_land_strip3.png",
+      "sha256": "6a7c2953efe26312c2e772c6c3840382df1d32584564346cf9a80d124f41a845"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_liedown_strip24.png",
+      "sha256": "a5a92416fb6a38456d8ef7649dfe9a2342fa52f92755d79d2092aa6f61c9cc71"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_run_strip4.png",
+      "sha256": "ef9e37d4cd399fa43567562b7dfe2b6473498aadcf76d27ae56d03dbc9706788"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_sit_strip8.png",
+      "sha256": "9594fb844d10357c1cddfdd2c6a5dc65307155481f86f4c0300cedf117423058"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_sneak_strip4.png",
+      "sha256": "fa63756292c9d48a4b710818f5575caefcee0dc375dd114f338f454371c64297"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_walk_strip8.png",
+      "sha256": "57d6a4c9a4ce375c73f720e0c2da19571314c19bd70e8c6fdd9ca0cf9fa05a74"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_wallclimb_strip4.png",
+      "sha256": "31669ef8c03619c9e950d2487a8cbb1a3a0a0e9bc36bce4c2bd5dd559ad9f55e"
+    },
+    {
+      "path": "battle/kittens/kitten05_black/kitten05_wallgrab_strip8.png",
+      "sha256": "7831a9aaa76cf548d7ef02ec323c7b4de775adea9ba6120ac86e6dfc1cdbccd1"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_attack_strip7.png",
+      "sha256": "6ab126fdb2ee36ff6c1606f299c79c6d5e63e81a9549eea8d2db7dcdf4cc872e"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_crouch_strip8.png",
+      "sha256": "85685aa0bb2efa4d97749f7986047bfc97a92272f1e93c1859abf94c1c55f853"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_dash_strip10.png",
+      "sha256": "cc20d69ad17786d4e253e8da96a1e46e79684053d43dc5a28d2282574207fd35"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_die_strip8.png",
+      "sha256": "01cb217d75fc74a33eab78983b83147f036e5b2ebec496f4b44d29d12e8cd763"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_fall_strip5.png",
+      "sha256": "c2e02d6ac9274bc06978d7d24c807b78ee471e03ad04a0160fa43637b5d72c63"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_hurt_strip5.png",
+      "sha256": "6668935c0f8dbe3dc82929ffe7908449499c2469b8a87cfbfd69ab0372536f60"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_idle_blink_strip8.png",
+      "sha256": "4d69bc93eda55d4ec07bdcd49a01d222165176b5d78db75b8ba6bbd8b855cff1"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_idle_strip8.png",
+      "sha256": "2eb0a78311c896351d73d9569d55fc11551e34ff7231dac1ee162ff222882e75"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_jump_strip5.png",
+      "sha256": "c1c14ebe39263fdd05e2df929ffc5f97c5ce89349fa6f104a128c7a7f4c5d86a"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_land_strip3.png",
+      "sha256": "4a859b0dab2333f89dadfc9497e856f84449704ca688df6ba7bee7febaa95994"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_liedown_strip8.png",
+      "sha256": "fbf7a1fe66f635199640e0b9a4ab1cdcd8f939a2c53e16555fd478a1137f78d9"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_run_strip4.png",
+      "sha256": "0833c2d1540ed195e6e4a75e6ecebc57d3d6ca69436909d18a5a279ef109680e"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_sit_strip8.png",
+      "sha256": "07dc26b8cfba234653d9fea7f741637960d229307e53a6969c4e96790daa453f"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_sleep_strip4.png",
+      "sha256": "7d1a8b39bd8ecd8b1fca84e37751a551b13c479b1bd3a0cedf23a37c40bb6650"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_sneak_strip4.png",
+      "sha256": "9791ada3aa04e4b920f3b4ea127b3df7ae0590d4e19b80ff3248d98de4cab43d"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_walk_strip8.png",
+      "sha256": "8d443bbc8613528b51618301f17438e561fd8ba478d066abf3022f14663d2881"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_wallclimb_strip4.png",
+      "sha256": "45b436f9d2b7043f324165f674d82d67694801570d598f70f03aa0f4df7b4077"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie01_brown/lildoggie01_wallgrab_strip8.png",
+      "sha256": "de94d9f4b13bc9fe6cfbd4f1557e3ae18e22df9d85a99e8ea5ef80daf2bbcbbd"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_attack_strip7.png",
+      "sha256": "db70c7da3c0ed0ffa7632e25d05868975fac3d7ee8e6e5ecae6ed758b0d4c5af"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_crouch_strip8.png",
+      "sha256": "cc90199245a836f83f7c87022aac6083487b65ad06d0cba5915afd6a65fd149c"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_dash_strip10.png",
+      "sha256": "f727e9994907df5bf9d4b11914eb5317074300376b8bd5292444260e95efc159"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_die_strip8.png",
+      "sha256": "32fa4fb6cf5ab37c738cf80ac9115c806d2934a7c5ea17b32934c1869b31e8c5"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_fall_strip5.png",
+      "sha256": "03f720e46ff93168df667ec550fb0c427aa5a39ca799a673c17d18958e6b308f"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_hurt_strip5.png",
+      "sha256": "e88b992219115d8691ed1fd89650c9e91d3693a0ae5b46ace414a194213c8315"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_idle_blink_strip8.png",
+      "sha256": "96652da52637cd786fcbcce9a2869ea288e5369e3acd67b386dbeaef48712584"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_idle_strip8.png",
+      "sha256": "36bc932bffa6b0b5def350c92873668be707f962a67e9929242367aab6cee100"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_jump_strip5.png",
+      "sha256": "1efa6b5144524b679cb785241e454be89fba77004421cb3e985e44e8665f37fa"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_land_strip3.png",
+      "sha256": "d4aad17ca3e8ddcf411f538dc667d87cbd2fede07370246948d1ce7e4b79b0b6"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_liedown_strip8.png",
+      "sha256": "e65e9050d50b1b5d3833eb1d166da77734bab8359acfc1a4e342259933535545"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_run_strip4.png",
+      "sha256": "3cbaa0d205ba2c76883f9b6b3b52f5275cb9f7087629d30ff6d10ee3834634eb"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_sit_strip8.png",
+      "sha256": "ca24a78d86c4c4fa8200e012c22a7b6690ac76805fed11cb6f96124102a8b17f"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_sleep_strip4.png",
+      "sha256": "2b50211220bc4de0aef8ae2e0e6bf81b889b4dd80ab3d2d7f0b5e71aa0f98d4d"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_sneak_strip4.png",
+      "sha256": "dda2780c114eff1de8d66e4df52f9d082de12078195e00590ccc8e95d4116da4"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_walk_strip8.png",
+      "sha256": "8efef191a362a13370f8d0c60e3951f9f18a8490da2d015d947c11562a85a1af"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_wallclimb_strip4.png",
+      "sha256": "f2c96aa4962ca8331546e0f9423c57816f477c699df2e020aa0112b6211bdac5"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie02_dark_gray/lildoggie02_wallgrab_strip8.png",
+      "sha256": "9085d07977d983d0ddc187cea857a29206734a8ede53095b9db5995a24ed4567"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_attack_strip7.png",
+      "sha256": "56041aefa42362eb252c179b5681ac037219cbb99e63c7f619e5041150656573"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_crouch_strip8.png",
+      "sha256": "28181a4136fc8966acb8eaa264f2f9e523edf403b7e9fb65babd96a68b33e0f2"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_dash_strip10.png",
+      "sha256": "248b18e044968f08ce903a42471917af9d72382fbbaef44c9cdba39333f93eb8"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_die_strip8.png",
+      "sha256": "8bb675dc1aba22489c92ffb2e1fc7f36862aef1c6808f3464d7c25fd95dd9720"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_fall_strip5.png",
+      "sha256": "391326e87ad3c65a37c86d58e474a2cd30be03ab4ac793fd8bf41af0165a3beb"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_hurt_strip5.png",
+      "sha256": "c90f9460b49b6515df7ae78666fc88a1213004325de9dbb3e7cc06fd008a1734"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_idle_blink_strip8.png",
+      "sha256": "d6c8ada67249f3467c3b2959a51349f09f478a0a013fb5dfca38c292b8723ffa"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_idle_strip8.png",
+      "sha256": "73ff878db7c9b3dbfc8f6eb3d9b50f1aa92d594b7f87c4384597b3e2cae93896"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_jump_strip5.png",
+      "sha256": "bef7fde93ff315d4590c644b69312e30ffd4efc139d431eaeca8cb333f857df6"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_land_strip3.png",
+      "sha256": "431c45099d9e5a2e52181bdcc41e04e82d74b007c82fc57fe5f078e9174dcb23"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_liedown_strip8.png",
+      "sha256": "59dab3030cc5859bc3876d32461df56077353ddd84c64cdfbbbf70cf01844324"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_run_strip4.png",
+      "sha256": "0fc38b104c3a510f57f3bc94aa92b83e2aa0584159b7efa80a02090cd4ae8e1f"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_sit_strip8.png",
+      "sha256": "7a5832529d5819a0377b76ed4d12d6d90588b3647fdf7adb359e8363ea601822"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_sleep_strip4.png",
+      "sha256": "54946a87731ba2229963d8e79dbb2b3223d187bede38a6388647aca2b3223533"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_sneak_strip4.png",
+      "sha256": "5182dc44768e6c433bd1c507a54a6f48b87e6d820e19a482e715853b3e610e88"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_walk_strip8.png",
+      "sha256": "cc831c4ab6926a3e8e1d69bb7ca08b69e47cf9ce1d2eef2e634ceec200d1e190"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_wallclimb_strip4.png",
+      "sha256": "ba0373a196e6d2acf47083fe7b0e82cdb9cb86e9303b5dc2c2c3bf7e2420003d"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie03_orange/lildoggie03_wallgrab_strip8.png",
+      "sha256": "0dce6595fd33b222e93a81ff1f54ec6ec01b2de1ec98ce159e577691e6439d87"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_attack_strip7.png",
+      "sha256": "4eeaa71e9adc8551d71feaf20c40ae3c10f8b28da4baf38f10b6598f9e10b532"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_crouch_strip8.png",
+      "sha256": "ae69d2dfff05f66175e7e20064549467b204cbf94f4371b590a2c68176c3d727"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_dash_strip10.png",
+      "sha256": "b93513a8b2c4b26b09b384abf76ca2b2d130ad5ec8878eddc73dd7124028fd62"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_die_strip8.png",
+      "sha256": "910c69eafbee948ac6e82ffe664ce37942bba7681ca602a1838c2109ea7ae2be"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_fall_strip5.png",
+      "sha256": "b465ff280884639b21ca9e1e793d885eef4fc1b50ce7d1644a625bbb41dbb38e"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_hurt_strip5.png",
+      "sha256": "d803b3ce0c82c6228914a13cd7669e915d38f585fa79ac91826f01b7007c2ae6"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_idle_blink_strip8.png",
+      "sha256": "4a6592387b76fcfad5bc49753a32e80966e2c55a4a79d3f5ddb63b3dec5f245c"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_idle_strip8.png",
+      "sha256": "e38c334cfd4343dc5e515a217dd127c66bd0abe09bbe028ca52b353c29a9ff21"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_jump_strip5.png",
+      "sha256": "dd3e5bdea723839da671b3c6b7e3ca81dc687c7db7bfe00af39d28690c2e4996"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_land_strip3.png",
+      "sha256": "4dfe4fbd7938a8019219a8644064d1c6449e72d3cfbd094c58ef6de4db5ab5cf"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_liedown_strip8.png",
+      "sha256": "c41ba67ae268aa0f2e4a1e3c661f00d7c7abc20d02735d1ef06371fbea587646"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_run_strip4.png",
+      "sha256": "7fae378b9dc1f1e7b3bee470a598b2df87f3352945d732a14cc54b299d67eb96"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_sit_strip8.png",
+      "sha256": "2c95c4417bd6eaec543ee584fa0ee6a0a524164554ed5e8c855fb24f6214aa2f"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_sleep_strip4.png",
+      "sha256": "2b60dfd4463b664ea03bc68f8c395a190bd1ace27b23e05fec3bdd30756c8ac5"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_sneak_strip4.png",
+      "sha256": "7ff16ed159d3a4d17c652c3ae6fbb4fe92cb36b29cf27b49187bf4b9c37a41e4"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_walk_strip8.png",
+      "sha256": "cfe377bfdf15e70274955c10816222de78b043c32df4b49c9eadc7a0a1d4ad8f"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_wallclimb_strip4.png",
+      "sha256": "fafcc8bbdeb91b060e2fb5c2ccbc8fd7d11d9845b17373df566100b280d215ac"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie04_light_gray/lildoggie04_wallgrab_strip8.png",
+      "sha256": "fe4a7137f8ca09ba2fd46ad43a45ce53e1d0f1cfa374f3a9f82b2826af69cc45"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_attack_strip7.png",
+      "sha256": "9d701f5ac921bc7a02642c16b1bfcec9e4580b7fe997bef074c53f1f6f012803"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_crouch_strip8.png",
+      "sha256": "8955df99817b49cf52d41b4aed807055c6dc3e0bcfdc6e39b77434a79a435639"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_dash_strip10.png",
+      "sha256": "76d749e0f77bff5c84b47898b7a809342f95f5642f5d0af3a44b5e25217b4d57"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_die_strip8.png",
+      "sha256": "fec1497372b6a6c81f945a5fce076357e172066fb4eeb1c8c611de54d85ca10b"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_fall_strip5.png",
+      "sha256": "76dc8ad9707281808dab7f84c3e29c5cfe79813c6502363fa24e99c32caee50f"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_hurt_strip5.png",
+      "sha256": "bc5adb4d51b372321943b5b4b63f91ac4b59e2b0c0dfc60c954327c11458f410"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_idle_blink_strip8.png",
+      "sha256": "f4e33c042e0e889ec9cec0f78d0b76f5f168fbf7eae1180ef27942d8139d67e8"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_idle_strip8.png",
+      "sha256": "4a050df0f1d4e0ce38bbc6c77b78189882c42494af23645d24a3a937fa29322a"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_jump_strip5.png",
+      "sha256": "785b4c3523c4db72f4ca1cf26b7b2106a183e2450b50a8411556128c161a61b5"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_land_strip3.png",
+      "sha256": "f8d18b140e22322fa4716d311030f0f2f97452eac0cf3884a26a81daf96aaaa6"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_liedown_strip8.png",
+      "sha256": "b1397a28e1afbcbb38952623b47e5bc6f94a51aeae18ffaed5f1d58587b51665"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_run_strip4.png",
+      "sha256": "63f74286a1834c410d75008ec73fbb7fa5ea8344ef13ef1c233036e995196be6"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_sit_strip8.png",
+      "sha256": "e99fc790ff7cc335c49aef803707914bcf36e7bc9842b182621b4298a029884e"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_sleep_strip4.png",
+      "sha256": "286a2d31959a523e420d7f97e6555901447b0399c515e2824534441ddb145299"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_sneak_strip4.png",
+      "sha256": "7fc8ae87a7fdb25335c6559ca3546c931076f4dd77307c0f544f3adc8e661038"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_walk_strip8.png",
+      "sha256": "d97dc0750373d783aea1b545d40e6d142602c9222a5296022e30261f38dacdec"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_wallclimb_strip4.png",
+      "sha256": "13a67b9b6ac456146ffc9891c26d7ac725ff6ce607ae32d651d42a4ae863fe5a"
+    },
+    {
+      "path": "battle/lildoggies/lildoggie05_black/lildoggie05_wallgrab_strip8.png",
+      "sha256": "b28404514fd0c77416d2e706777de7ffd24efe6537c579fa8aea0d95c5e7ecdd"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_attack_strip7.png",
+      "sha256": "78e1e91ad2cd5c443f20a733347cf6324dbbc1211ddf7a21059b49e3c47228f8"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_crouch_strip8.png",
+      "sha256": "da6780247ea5bd0ebea33783991b4a952501200c961ced215301b312b8c649b8"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_dash_strip10.png",
+      "sha256": "b7b0adf417aa030c86c42b4d2a1974d23f86d5c7545ab4f28a7c956f5bef934e"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_die_strip8.png",
+      "sha256": "9edb7459631e9e9f9d9d1b0b2e0b14277945db3dec2689a17e445965366be32c"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_fall_strip5.png",
+      "sha256": "1cb18d7a7150f55d0043c5f936d5bbdccd0b98d452c31c24e7b0466f19c06559"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_hurt_strip5.png",
+      "sha256": "02f05ec74058883ed867a76b09072be47da54eee59cb30056d573e739141eb4d"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_idle_blink_strip8.png",
+      "sha256": "b4e6175a1a8d2bb241e59696413db3839a91384ba47ba7b90784fc515c7acf79"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_idle_strip8.png",
+      "sha256": "324a31c6bcdbd8d5774ef117655d5396299750bc9bf8aedca858facca77c6f1a"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_jump_strip5.png",
+      "sha256": "954a2a31cdba5d227201b5047f13ed45a914f99a1e437bf2a896f962df109d45"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_land_strip3.png",
+      "sha256": "b94cbd03e01203c5b5ff3b0d21ec2612dc7129b7593d156770ab91707b4e6cd9"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_liedown_strip8.png",
+      "sha256": "91d8119cb8620aa7753f16c4641f29bae404ac1202cb901fc3da8e310f5f0e8d"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_run_strip4.png",
+      "sha256": "2adcb27a7876328c24228e1e5f16af51a055fd864bc8345e7905ad4b10cd409f"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_sit_strip8.png",
+      "sha256": "1ca9fd3c96685dcdb19fc3d284c5338f2cbc0fb0e2ebbbbe53d9bd2d776f060a"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_sleep_strip4.png",
+      "sha256": "08cf5f39cca765aed82504aae042e0bec4e36237e4de3f900b55581a992f0ead"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_sneak_strip4.png",
+      "sha256": "edf576d31f0e518ee332f3a5004cdb48d144f3ab74f9bad467a8d3eca7b2b6c1"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_walk_strip8.png",
+      "sha256": "687791674dd6dec5bcbd97f56579b808c1a9cdd43be9831665907fc7468a59d5"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_wallclimb_strip4.png",
+      "sha256": "c66c60edd6f6e3f98bbf6cea2561e8dc262b82821420a62315c9ed3bace866ed"
+    },
+    {
+      "path": "battle/lilfox/lilfox_red/lilfox_wallgrab_strip8.png",
+      "sha256": "01f47c0a0f8ff0df9f987c0178734d96df21581acd400a08bac209e152257dda"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_attack_strip7.png",
+      "sha256": "0e20996c315eaea4619a2da05f0e5bedc54961eaf73906539c9b23a568f28987"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_crouch_strip8.png",
+      "sha256": "8097f6211068dbb2f18d34f1f1ac6981200ecc9b8f3999696f456e3895a2f41e"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_dash_strip10.png",
+      "sha256": "15cbc46eb025928e72fa541c879ed93bbc5f3e163a4ca98463d0e7f02c222bb1"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_die_strip8.png",
+      "sha256": "eb9ff7ede4da63f952265517ac6879d4f058217d437851022d63d3b35acfbdb8"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_fall_strip5.png",
+      "sha256": "e44e4ed8218bab90b98aa4ad1f79886343b8369bb65e47b2fd3c11a78c02a0bb"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_hurt_strip5.png",
+      "sha256": "b68bc395f6433243a673f1f42c60961af4fb39bc49ea9c49563a877b00819359"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_idle_blink_strip8.png",
+      "sha256": "96b01c03f1aa627c1473ecc5e003fa5f1db0fb683ffd5fee688550f6f713d935"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_idle_strip8.png",
+      "sha256": "1a32c0aa702804f14af5c3ebe713f06f8d3a919b11841a7f2741ed206f565531"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_jump_strip5.png",
+      "sha256": "78dc378008386e6ed151ca9573478a8fc9fb81feafd3fd208372287808e86b27"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_land_strip3.png",
+      "sha256": "6a5bc6b95788a29442bc4bd2649d895c175d3952df8fd9fcd4c056427d31eb14"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_liedown_strip8.png",
+      "sha256": "bfcb62e030d7d9921e7f6eb5409930018ebbe74a11afb8aecb1038a7bef8e700"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_run_strip4.png",
+      "sha256": "037ca1cc5e51bb888af6dbf18fa6a1df3668219bc20e93a5f1cd284dc23481c0"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_sit_strip8.png",
+      "sha256": "b59fc3606bdf9d7f653787273a66d75f7574d33d8c161fb8fcd1aaf31aab4dfc"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_sleep_strip4.png",
+      "sha256": "bbf50b7fe0434bcc80726fe5f717e9b004f23d2b2ee2576657755155db52012c"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_sneak_strip4.png",
+      "sha256": "f918bed652e9668467abaa4218a2ee5fab2f5b59019ec327848d96396312ed2c"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_walk_strip8.png",
+      "sha256": "8583e0f4f82973338c1487a1007671493c436e759341a65c9c9feab67b453c8c"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_wallclimb_strip4.png",
+      "sha256": "cad1a0c5bd5185c4a72008d77042d5f4f704abcd325edddf87489ecc7386c9a6"
+    },
+    {
+      "path": "battle/lilfox/lilfox_white/lilfox_white_wallgrab_strip8.png",
+      "sha256": "f19dee171c2330de09d0100f8278f36c362fd41f60966794cccb0eef4867c130"
+    },
+    {
+      "path": "battle/lilpig/lilpig_bite_strip7.png",
+      "sha256": "67aa4e7c81b153c3cdc877c039430ba5ba17d3d4899bcad917e386fb6b6557bc"
+    },
+    {
+      "path": "battle/lilpig/lilpig_crouch_strip4.png",
+      "sha256": "57e00605d54aac701eeba33611f70285fc98d8297e9866d0b5e5c5523b847504"
+    },
+    {
+      "path": "battle/lilpig/lilpig_dash_strip10.png",
+      "sha256": "4b25338eaa58fdd885634f7fbcb509c56b957b5bd5c26e3a39db76bf6307ca9d"
+    },
+    {
+      "path": "battle/lilpig/lilpig_die_strip8.png",
+      "sha256": "2f73cb61320fb94b420e70c367ca6273026b2c95bd1f028abe7e461efb9fc547"
+    },
+    {
+      "path": "battle/lilpig/lilpig_fall_strip5.png",
+      "sha256": "795178de37dfc48b0a17230e0d3a8a020ae8714f4ed1774fa09aa6fe614a4f98"
+    },
+    {
+      "path": "battle/lilpig/lilpig_hurt_strip5.png",
+      "sha256": "744b67541b1e22294ce7a82bdab49f28b41480e344c34fac29400f6d6a600fcc"
+    },
+    {
+      "path": "battle/lilpig/lilpig_idle_blink_strip8.png",
+      "sha256": "d71e716e51a2a127afece645ed88631ca3c6da270be9b7f664a9eb3158feac0c"
+    },
+    {
+      "path": "battle/lilpig/lilpig_idle_strip4.png",
+      "sha256": "efa204439589d2d3bbaaedcf1437730207dc75a8b68ac9b5fce953e850e1d9d0"
+    },
+    {
+      "path": "battle/lilpig/lilpig_jump_strip5.png",
+      "sha256": "fc026a0cfcc7c0823333caaca5f117b924c5ed197985b4138b10c5752161d399"
+    },
+    {
+      "path": "battle/lilpig/lilpig_land_strip3.png",
+      "sha256": "c95c95a286da16c5eea820acb1e8f32cc776e19a0c46cc022d25c9441a561b83"
+    },
+    {
+      "path": "battle/lilpig/lilpig_liedown_strip4.png",
+      "sha256": "96e51cf29383ce79d7c04b879447c89fdce73580a6d25c0fb62f56b955c07504"
+    },
+    {
+      "path": "battle/lilpig/lilpig_run_strip4.png",
+      "sha256": "126abd65c5913eb4afc4e2575350a2fbd049d09a1fc43d5a399148c6271feaf8"
+    },
+    {
+      "path": "battle/lilpig/lilpig_sit_strip4.png",
+      "sha256": "66c8995901666856796cd46aca96b597e28d37ef8d1bfee86944420c68142601"
+    },
+    {
+      "path": "battle/lilpig/lilpig_sleep_strip4.png",
+      "sha256": "553d09448e146eb4fac7db1e242d31373b505a4c8adce61fd82991e69896eb92"
+    },
+    {
+      "path": "battle/lilpig/lilpig_sneak_strip4.png",
+      "sha256": "e12ec4afabe40f52e97bf35b9d14647b5bb8f7de24123e3e80a194ef31f096b8"
+    },
+    {
+      "path": "battle/lilpig/lilpig_walk_strip8.png",
+      "sha256": "d94768f04d15a9c173bf884bb841963d93e0512b658ad4e32bb80b2b8293dd25"
+    },
+    {
+      "path": "battle/lilpig/lilpig_wallclimb_strip4.png",
+      "sha256": "564db53e4abb8d4121f411a316b4f2e1bda25cba2c32c28c2efa2451ae29f3ce"
+    },
+    {
+      "path": "battle/lilpig/lilpig_wallgrab_strip4.png",
+      "sha256": "3ec2998c0d7208dccdfd0fe694a63d8b58bb7548f88129b5f1ac7c38de84ba22"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_attack_strip4.png",
+      "sha256": "6c7b70f03143e5492219e47c770abf997b29e02dc0e379c63912b00762de41a9"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_dash_strip10.png",
+      "sha256": "f8766044b9341ae08926018d7845bd7af876c13003a124d46274efe341061f0d"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_die_strip8.png",
+      "sha256": "8de2d7ca55ac577f567811cc384f32c95507ef1bf585c96500a068c2cfceb246"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_fall_strip5.png",
+      "sha256": "2d5cf14dd5c6e9c2b0571f403c155641c5b54befcc773b5308e5c662457a2cfd"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_hurt_strip5.png",
+      "sha256": "79d05de56d7307cf3037d6575d61d00d884606cb2a28bd12e431fa201f2c5293"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_idle_blink_strip8.png",
+      "sha256": "ccc8e28c36753ee5e9c0aab3ef6a340239d60e91be9027bf6637a0ad4994d3f6"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_idle_strip4.png",
+      "sha256": "41fd65fe64ac244ed7b9c63ac8daece368bb1b35c2486d1a51cc8b3733f608da"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_jump_strip5.png",
+      "sha256": "b235198f50369f7d8ecd290846c0376089e9527a2885da361d66941760adbf1f"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_land_strip3.png",
+      "sha256": "918122166675ca2521a0e535fe68d425457a9c12a34d822a4e46615facd443e9"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_run_strip4.png",
+      "sha256": "acf012d4f7dde4c687a340ee0edc84d3c33b37e17c04bfb75a4f39635af2a87e"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_sniff_strip12.png",
+      "sha256": "e03d117ba8becfa020e1138497c8f99e1496980f731fca05dc7baed1c102a45c"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_wallclimb_strip4.png",
+      "sha256": "77a3394d24777bed7d3680979e6ccca48cb4da1678fa7711c11df5e56f179494"
+    },
+    {
+      "path": "battle/mousepack/mouse01_dark_gray/mouse01_wallgrab_strip4.png",
+      "sha256": "362aee6f3d3e1898f9d89bb78ad2103efbd7c7f685742c67771266e0bf51f495"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_attack_strip4.png",
+      "sha256": "55b933dd20bdeea13d68116fb97e1312478558c0166f53b1adafaa4cc528b998"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_dash_strip10.png",
+      "sha256": "6232fc22cf2680050c4f1fd8a910dd688313a72c8c5a41fcf16a96af08e1c0d3"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_die_strip8.png",
+      "sha256": "36467d18c59453c2f65cc0c8aec3a9d7844728a78420af8523d3d766402702cb"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_fall_strip5.png",
+      "sha256": "2676162e2d30a587afaa570d1cb30a9875a446f54097acfc08ea45b3476c87b5"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_hurt_strip5.png",
+      "sha256": "2395379b130a1b602433ace39ef3425545249d6f4e1be4d2d375be7c3eddb981"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_idle_blink_strip8.png",
+      "sha256": "3b8e85bf2c9d33cd7f050a5b9f341346181ecca35dc14550a10ef96c3f899ff9"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_idle_strip4.png",
+      "sha256": "288c2999f3909da00ed5b932e6ec0800a0114d2cccf8f8ae5f422464314c4267"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_jump_strip5.png",
+      "sha256": "5c22d5f77236492db395e0cbcbee6c2ea7005695b084f4ce2311895f63e5a2c1"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_land_strip3.png",
+      "sha256": "118b899fc82d2f1eff1d93a5a4433803f9e90602f80d9018669cbad251c8b49b"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_run_strip4.png",
+      "sha256": "5afca35ab809316f667999613c544408abe349722898d51d0be88073647969e3"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_sniff_strip12.png",
+      "sha256": "3b44ee698fd0960bc8689889ae2b3570e191c0c8aba64143dbfa62f697f4050f"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_wallclimb_strip4.png",
+      "sha256": "23a180d013c7f394154aae35cd56f191052eebb9047d39133980a3b7e4c82b2b"
+    },
+    {
+      "path": "battle/mousepack/mouse02_brown/mouse02_wallgrab_strip4.png",
+      "sha256": "b46c64ce3500835f298f0e34cdae9ee210862a845653b6927886f4171446c432"
+    },
+    {
+      "path": "battle/owlpack/owl_attack_air_strip6.png",
+      "sha256": "6585f3c65bfdbffd7abe0f2f2231f3301bcbf66d61f61f54eaed6be31a6da68c"
+    },
+    {
+      "path": "battle/owlpack/owl_attack_ground_strip6.png",
+      "sha256": "4ebc1f83d1c456a5cf3e986865297bdbe3134df34810d2dd377fae68f448ebad"
+    },
+    {
+      "path": "battle/owlpack/owl_dash_strip8.png",
+      "sha256": "c6835fc62a27caaf8490e2106249b47b15eb8d7c80028063ba18fc442eb5d1bb"
+    },
+    {
+      "path": "battle/owlpack/owl_die_strip16.png",
+      "sha256": "89d0341a3b23b830153eade280f5fda7ef00311cb8b02ea0c8b5510a847d2f95"
+    },
+    {
+      "path": "battle/owlpack/owl_fall_strip2.png",
+      "sha256": "24f6068113b52a12390194cb595545b7966b191551b29201b71c852eccba3d06"
+    },
+    {
+      "path": "battle/owlpack/owl_fly_strip6.png",
+      "sha256": "2de12f2318da5b7e8f8c6c9210afc79899601e7b7502e389a70b578209f3b4c7"
+    },
+    {
+      "path": "battle/owlpack/owl_hurt_strip5.png",
+      "sha256": "f5c450dd99bde5de5e0a7d7e619e32fddda455300d3afb32195bc50bc770fa6e"
+    },
+    {
+      "path": "battle/owlpack/owl_idle02_blink_strip8.png",
+      "sha256": "4a3d1c1a6eda2121f9ac8b025b8a2bc222f7dd136658cea3a173e602f12f68cf"
+    },
+    {
+      "path": "battle/owlpack/owl_idle02_strip4.png",
+      "sha256": "c1ff5517ac4aebb2aa5bca9403f24e0e136cf09dd2031c4d5e0c0c40a58b7dbc"
+    },
+    {
+      "path": "battle/owlpack/owl_idle_blink_strip8.png",
+      "sha256": "5ad2ff9a5fbe2f0ddc68832063ba31f41447d82bac9b465a592bdddd998809dc"
+    },
+    {
+      "path": "battle/owlpack/owl_idle_call_strip12.png",
+      "sha256": "7e8beecd064244ef85fab690bee9f5664b36cb6b921eec2dc5d61e744789d67f"
+    },
+    {
+      "path": "battle/owlpack/owl_idle_strip4.png",
+      "sha256": "1cf2aff973e486bf3c606fea1db164fb7428ec8ef27487a21492cc08c6c8d88d"
+    },
+    {
+      "path": "battle/owlpack/owl_land_strip3.png",
+      "sha256": "4c7884cceb5d7932b3e1d40f780ef11ccb1b41ed3ad5df987a5a68edaa2e52f3"
+    },
+    {
+      "path": "battle/owlpack/owl_soar_call_strip12.png",
+      "sha256": "88d0bc5875d1f588723066fe4d6957a332428fac1643448f7ca7b52d260a6ffc"
+    },
+    {
+      "path": "battle/owlpack/owl_soar_strip6.png",
+      "sha256": "1845dd705aa1afcd8431217315486cf15ee1ddce11fccf6fb601cdf858d021ab"
+    },
+    {
+      "path": "battle/owlpack/owl_takeoff_strip9.png",
+      "sha256": "63dfc5627c7fddefcea505a25c1a0d639fe6f39eef223c2aa37a9666384e6357"
+    },
+    {
+      "path": "battle/owlpack/owl_walk_strip8.png",
+      "sha256": "374502360f1d2e4d06a74a011dfc630f64c002e4ada86a77099c14b9bc0f41e9"
+    },
+    {
+      "path": "battle/pigpack/pig_bite_strip7.png",
+      "sha256": "3482aab3b3ab0a432564a367c7cac494ea9e460c9b6f965f7373d4127c066798"
+    },
+    {
+      "path": "battle/pigpack/pig_crouch_strip4.png",
+      "sha256": "637974e9fbbff3d91593e46d5ffba3bf39527c5f7828da513ff56e9d69eeadbc"
+    },
+    {
+      "path": "battle/pigpack/pig_dash_strip9.png",
+      "sha256": "7a9f2cb2cf3afe4544c0749b39731c9243290c77f87ba10d6a701cba31c387aa"
+    },
+    {
+      "path": "battle/pigpack/pig_die_strip8.png",
+      "sha256": "c63e07ad8978c38f484f4c5f817762575c9c33068f711efae91afca2e8bdb722"
+    },
+    {
+      "path": "battle/pigpack/pig_fall_strip2.png",
+      "sha256": "2a6e76e61f62c02c858ce4035ac528ef99a39c7bdc0dc536b587f2f7ef24c853"
+    },
+    {
+      "path": "battle/pigpack/pig_fright_strip8.png",
+      "sha256": "21457f226874c20f239ab99c5089759bfaf436d34ea6d6ab0b8cd1e7f7d2b514"
+    },
+    {
+      "path": "battle/pigpack/pig_hurt_strip4.png",
+      "sha256": "41d62dedbc094f176af2d62909fe897de766c0fe0db016165edc3ab2ce5d7197"
+    },
+    {
+      "path": "battle/pigpack/pig_idle_blink_strip4.png",
+      "sha256": "83ee07df477485a27f7edaf8c9e00434fa5fbb45c220d76f4ce5309b2a71965c"
+    },
+    {
+      "path": "battle/pigpack/pig_idle_strip4.png",
+      "sha256": "9d6563ba2763a75ef77c612ed34df5b740e7f77550f8ad15b32d2cb1434eec3a"
+    },
+    {
+      "path": "battle/pigpack/pig_jump_strip4.png",
+      "sha256": "46913bbd6731487fa1a6ac9245ef719413e80813d9c63da213e9f830435e79f9"
+    },
+    {
+      "path": "battle/pigpack/pig_land_strip3.png",
+      "sha256": "f669cb73bbab0121d8f9c0823e22d0a67a850e8359240b3216972be1d6ac558f"
+    },
+    {
+      "path": "battle/pigpack/pig_liedown_strip4.png",
+      "sha256": "58c9be822a543b10b9c403f8f0cca6b4514a638c3f2595b1b19e01b196909c30"
+    },
+    {
+      "path": "battle/pigpack/pig_run_strip4.png",
+      "sha256": "f7680aeb0865372c733f2506905b87ec29733df6ed5aee1a87f18b65cc309a4d"
+    },
+    {
+      "path": "battle/pigpack/pig_sit_blink_strip4.png",
+      "sha256": "f3389e1dc4e32dc8ba9ab4f76776ac92f0de8a3c18768e577c255931a33f906f"
+    },
+    {
+      "path": "battle/pigpack/pig_sit_strip4.png",
+      "sha256": "894e17c19e56a0f2338bcbd9f138b9e989fb91f2acb6fc820fbd0f770f40db16"
+    },
+    {
+      "path": "battle/pigpack/pig_sleep_strip4.png",
+      "sha256": "d0f78b7bbd553c970505c53bd25b40f508342d89fd0ec29f52e5022bdb3acf38"
+    },
+    {
+      "path": "battle/pigpack/pig_walk_strip8.png",
+      "sha256": "c0d66a5713b9a9115d5135a78b18a53b90cb2206a6e23c83903b478d71db2393"
+    },
+    {
+      "path": "battle/pigpack/pig_wallgrab_strip4.png",
+      "sha256": "6b281fa0d061a856bce5b6341efbe1344d869ae18bc146e13773232be0c2f732"
+    },
+    {
       "path": "coach/brilliance.png",
       "sha256": "e8de67498a960eb8a2b16a8c1bfd557d4ee185d59206005d24b2835e0c29113c"
     },
