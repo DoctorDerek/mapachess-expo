@@ -1,4 +1,8 @@
 import { expect } from "@playwright/test"
+import {
+  PROFILE_CARD_HEIGHT,
+  PROFILE_CARD_WIDTH,
+} from "@mapachess/match-presentation/profile-card-format"
 import loadCatalog from "../packages/localization/src/catalog.js"
 import { firstArrivalTest as test } from "./fixtures.js"
 import savedProfile from "./savedProfile.js"
@@ -11,16 +15,44 @@ for (const locale of ["en", "es-419"] as const) {
       const copy = loadCatalog(locale)
       await page.setViewportSize({ width: 320, height: 640 })
       await page.emulateMedia({ reducedMotion: "reduce" })
-      await page.addInitScript((available) => {
-        Object.defineProperty(navigator, "canShare", {
-          configurable: true,
-          value: () => available,
-        })
-        Object.defineProperty(navigator, "share", {
-          configurable: true,
-          value: async () => undefined,
-        })
-      }, shareAvailable)
+      await page.addInitScript(
+        ({ available, width, height }) => {
+          Object.defineProperty(navigator, "canShare", {
+            configurable: true,
+            value: () => available,
+          })
+          Object.defineProperty(navigator, "share", {
+            configurable: true,
+            value: async () => undefined,
+          })
+          const release = new Promise<void>((resolve) =>
+            window.addEventListener("release-test-png", () => resolve(), {
+              once: true,
+            }),
+          )
+          const encode = HTMLCanvasElement.prototype.toBlob
+          HTMLCanvasElement.prototype.toBlob = function (
+            callback,
+            type,
+            quality,
+          ) {
+            if (
+              this.width === width &&
+              this.height === height &&
+              type === "image/png"
+            ) {
+              void release.then(() =>
+                encode.call(this, callback, type, quality),
+              )
+            } else encode.call(this, callback, type, quality)
+          }
+        },
+        {
+          available: shareAvailable,
+          width: PROFILE_CARD_WIDTH,
+          height: PROFILE_CARD_HEIGHT,
+        },
+      )
       await page.goto("/")
       if (locale !== "en") {
         await page
@@ -56,7 +88,19 @@ for (const locale of ["en", "es-419"] as const) {
         name: copy.profile.saveFormat("PNG"),
         exact: true,
       })
+      const back = page.getByRole("button", {
+        name: copy.interface.profileCardJourney.back,
+        exact: true,
+      })
+      await expect(save).toBeDisabled()
+      const pendingSave = await save.boundingBox()
+      const pendingBack = await back.boundingBox()
+      await page.evaluate(() =>
+        window.dispatchEvent(new Event("release-test-png")),
+      )
       await expect(save).toBeEnabled()
+      expect(await save.boundingBox()).toEqual(pendingSave)
+      expect(await back.boundingBox()).toEqual(pendingBack)
       await expect(
         page.getByRole("button", {
           name: copy.profile.shareFormat("PNG"),
@@ -80,7 +124,11 @@ for (const locale of ["en", "es-419"] as const) {
             formats.evaluate((group) => {
               const footer = group.closest("footer")
               if (footer === null) return false
-              const buttons = [...footer.querySelectorAll("button")]
+              const buttons = [
+                ...footer.querySelectorAll<HTMLButtonElement>(
+                  'button:not([aria-hidden="true"])',
+                ),
+              ]
               const [gif, png] = [...group.querySelectorAll("button")].map(
                 (button) => button.getBoundingClientRect(),
               )
