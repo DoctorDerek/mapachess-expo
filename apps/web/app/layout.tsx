@@ -11,7 +11,7 @@ const homeFont = localFont({
   variable: "--font-nunito-sans",
   weight: "200 900",
   style: "normal",
-  display: "swap",
+  display: "optional",
   fallback: ["Trebuchet MS", "Arial", "sans-serif"],
 })
 

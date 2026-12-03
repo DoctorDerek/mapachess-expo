@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import createMatchSessionController from "@mapachess/gameplay/session-controller"
 import type { ProfileActor } from "@mapachess/profile/profile-runtime"
 import openWebMatchRuntime from "./openWebMatchRuntime"
@@ -13,7 +13,7 @@ export default function useWebMatchSession(
   const [sessionActor, setSessionActor] = useState<WebMatchSessionActor | null>(
     null,
   )
-  useEffect(() => {
+  useLayoutEffect(() => {
     const controller = createMatchSessionController({
       profileActor,
       openRuntime: openWebMatchRuntime,

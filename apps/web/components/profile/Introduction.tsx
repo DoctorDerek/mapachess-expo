@@ -3,17 +3,11 @@
 import loadCatalog from "@mapachess/localization/catalog"
 import type { ShippedLocale } from "@mapachess/localization/locale"
 import { STOCKFISH_OPPONENTS } from "@mapachess/match/stockfish-opponent"
-import useFirstArrivalMotion from "../../lib/presentation/useFirstArrivalMotion"
-import FirstArrivalRaccoon from "../presentation/FirstArrivalRaccoon"
-import MapachessButton from "../presentation/MapachessButton"
-import ScrollActions from "../presentation/ScrollActions"
-import LanguageChoice from "./LanguageChoice"
-import { useMapachessLocale } from "./MapachessLocaleProvider"
-
-export function RestoringIntroduction() {
-  const locale = useMapachessLocale()
-  return <Introduction locale={locale} pending={false} blocked={false} />
-}
+import FirstArrivalRaccoon from "@/components/presentation/FirstArrivalRaccoon"
+import MapachessButton from "@/components/presentation/MapachessButton"
+import ScrollActions from "@/components/presentation/ScrollActions"
+import LanguageChoice from "@/components/profile/LanguageChoice"
+import useFirstArrivalMotion from "@/lib/presentation/useFirstArrivalMotion"
 
 export default function Introduction({
   locale,
@@ -44,7 +38,7 @@ export default function Introduction({
           >
             <LanguageChoice
               locale={locale}
-              disabled={pending || !onStart}
+              disabled={pending || blocked || !onStart}
               onChange={(selected) => {
                 motion.cancel()
                 onLocaleChanged?.(selected)
@@ -52,7 +46,7 @@ export default function Introduction({
             />
             <MapachessButton
               aria-busy={pending}
-              disabled={!onStart}
+              disabled={pending || blocked || !onStart}
               busyLabel={copy.starting}
               className="focus-visible:outline-mapachito-deep-cyan min-h-14 w-full text-2xl"
               onClick={() => {
