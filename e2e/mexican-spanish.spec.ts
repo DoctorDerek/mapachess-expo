@@ -119,7 +119,7 @@ test("Mexican Spanish preserves Chess960 through language changes, hints and rew
     .click()
   await page.getByRole("button", { name: "Configuración", exact: true }).click()
   await page.getByRole("combobox", { name: "Idioma" }).selectOption("en")
-  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US")
   await expect(
     page.getByRole("dialog", { name: "Your game customization", exact: true }),
   ).toBeVisible()

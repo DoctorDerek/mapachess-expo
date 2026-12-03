@@ -1,7 +1,12 @@
 "use client"
 
 import { useSelector } from "@xstate/react"
-import { createContext, useContext, useEffect, type ReactNode } from "react"
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  type ReactNode,
+} from "react"
 import type { ActorRefFrom } from "xstate"
 import loadCatalog, {
   type MapachessCatalog,
@@ -15,6 +20,7 @@ import profileMachine, {
   selectCurrentPlayerData,
   selectPendingPlayerData,
 } from "@mapachess/profile/profile-machine"
+import ProfileFrame from "@/components/profile/ProfileFrame"
 
 const LocaleContext = createContext<ShippedLocale>(DEFAULT_LOCALE)
 
@@ -30,17 +36,34 @@ export default function MapachessLocaleProvider({
   actor: ActorRefFrom<typeof profileMachine>
   children: ReactNode
 }>) {
-  const selection = useSelector(
-    actor,
-    (snapshot) =>
+  const selection = useSelector(actor, (snapshot) => {
+    if (snapshot.matches("loading")) return undefined
+    return (
       (selectPendingPlayerData(snapshot) ?? selectCurrentPlayerData(snapshot))
-        ?.settings.locale ?? null,
-  )
+        ?.settings.locale ?? null
+    )
+  })
+  if (selection === undefined)
+    return (
+      <main>
+        <ProfileFrame />
+      </main>
+    )
   const locale = resolveLocale({
     selection,
     preferences: globalThis.navigator?.languages ?? [],
   })
-  useEffect(() => {
+  return <MapachessLanguage locale={locale}>{children}</MapachessLanguage>
+}
+
+export function MapachessLanguage({
+  locale,
+  children,
+}: {
+  locale: ShippedLocale
+  children: ReactNode
+}) {
+  useLayoutEffect(() => {
     const previousLanguage = document.documentElement.lang
     document.documentElement.lang = LOCALE_LANGUAGE_TAGS[locale]
     return () => {

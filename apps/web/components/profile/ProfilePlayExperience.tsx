@@ -16,6 +16,7 @@ import ChessAppearanceProvider, {
   ChessArtworkRecovery,
 } from "@/components/gameplay/ChessArtwork"
 import PortraitViewport from "@/components/gameplay/PortraitViewport"
+import ProfileFrame from "@/components/profile/ProfileFrame"
 import useWebMatchSession from "../../lib/gameplay/useWebMatchSession"
 import useWebNavigationHistory from "../../lib/gameplay/useWebNavigationHistory"
 import type { WebMatchSessionActor } from "../../lib/gameplay/webMatchSessionMachine"
@@ -25,7 +26,6 @@ import { usePlayerInputScope } from "../input/PlayerInputProvider"
 import MapachessButton from "../presentation/MapachessButton"
 import MapachessDialog from "../presentation/MapachessDialog"
 import RecoverableView from "../presentation/RecoverableView"
-import { RestoringIntroduction } from "./Introduction"
 import { useMapachessCopy, useMapachessLocale } from "./MapachessLocaleProvider"
 import ProfileCardJourney from "./ProfileCardJourney"
 import ProfileSettingsPanel, {
@@ -237,7 +237,7 @@ export default function ProfilePlayExperience(
 ) {
   const actor = useWebMatchSession(props.profileActor)
   return actor === null ? (
-    <RestoringIntroduction />
+    <ProfileFrame />
   ) : (
     <ReadyPlayExperience {...props} actor={actor} />
   )

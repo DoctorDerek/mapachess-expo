@@ -12,6 +12,7 @@ import type { MapachessPortableBackup } from "@mapachess/profile/portable-backup
 import { STOCKFISH_18_WEB_WASM_ARTIFACT } from "@mapachess/stockfish/web-runtime-identity"
 import RecoverableView from "@/components/presentation/RecoverableView"
 import ArtCredits from "@/components/profile/ArtCredits"
+import Introduction from "@/components/profile/Introduction"
 import ProfileSettingsPanel from "@/components/profile/ProfileSettingsPanel"
 import WebMapachessApplication from "@/components/profile/WebMapachessApplication"
 import webRecoveryElements from "@/components/profile/WebRecoveryElements"
@@ -67,18 +68,35 @@ describe("web player-data controls", () => {
     expect(markup).not.toContain("Player content")
   })
 
-  it("renders the chess premise in the first HTML without requesting the engine", () => {
-    const markup = renderToStaticMarkup(createElement(WebMapachessApplication))
-    expect(markup).not.toContain(
-      `href="/stockfish-runtime/${STOCKFISH_18_WEB_WASM_ARTIFACT.fileName}"`,
-    )
-    expect(markup).not.toMatch(/<link[^>]*rel="preload"[^>]*as="fetch"/)
-    expect(markup).toContain("See the possibilities.")
-    expect(markup).not.toContain("Loading Mapachess.")
-    expect(markup).toContain("DoctorDerek.com")
-    expect(markup).not.toContain("Saving player data")
-    expect(markup).not.toContain("Opening local storage")
-  })
+  it.each(["en", "es-419"] as const)(
+    "shows the %s chess premise only on confirmed first arrival and keeps the engine deferred",
+    (locale) => {
+      const pending = renderToStaticMarkup(
+        createElement(WebMapachessApplication),
+      )
+      const confirmed = renderToStaticMarkup(
+        createElement(Introduction, {
+          locale,
+          pending: false,
+          blocked: false,
+          onStart: vi.fn(),
+        }),
+      )
+      const { heading, website } = loadCatalog(locale).introduction
+      expect(pending).not.toContain(heading)
+      expect(pending).not.toContain("Saving player data")
+      expect(pending).not.toContain("Opening local storage")
+      expect(confirmed).toContain(heading)
+      expect(confirmed).toContain(website)
+      for (const markup of [pending, confirmed]) {
+        expect(markup).not.toContain(
+          `href="/stockfish-runtime/${STOCKFISH_18_WEB_WASM_ARTIFACT.fileName}"`,
+        )
+        expect(markup).not.toMatch(/<link[^>]*rel="preload"[^>]*as="fetch"/)
+        expect(markup).not.toContain("Loading Mapachess.")
+      }
+    },
+  )
 
   it("keeps hint choices and closing available while a standalone preference saves", () => {
     const markup = renderToStaticMarkup(

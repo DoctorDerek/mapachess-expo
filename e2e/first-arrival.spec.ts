@@ -40,6 +40,93 @@ test("the enlarged introduction title and website fit its reading area", async (
   ).toBe(0)
 })
 
+test("a returning Spanish player reaches Customize and Share without a frame of onboarding or English controls", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("combobox", { name: "Language" }).selectOption("es-419")
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click()
+  const customize = page.getByRole("button", {
+    name: "Personalizar tarjeta de perfil",
+    exact: true,
+  })
+  await expect(customize).toBeEnabled()
+
+  await page.addInitScript(() => {
+    function sample() {
+      const controls = document.querySelectorAll<HTMLButtonElement>(
+        "main button, [role=dialog] button",
+      )
+      for (const control of controls) {
+        if (!control.getClientRects().length) continue
+        const label = (
+          control.getAttribute("aria-label") ?? control.innerText
+        ).trim()
+        if (
+          [
+            "Start",
+            "Comenzar",
+            "Customize profile card",
+            "Share profile card",
+            "Save GIF",
+          ].some((name) => name.toLowerCase() === label.toLowerCase())
+        ) {
+          performance.mark("unexpected-control", { detail: label })
+          return
+        }
+      }
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.reload()
+  await customize.click()
+  await page
+    .getByRole("button", { name: "Cancelar cambios", exact: true })
+    .click()
+  await expect(
+    page.getByRole("region", {
+      name: "Personalizar tarjeta de perfil",
+      exact: true,
+    }),
+  ).toHaveCount(0)
+  await page
+    .getByRole("button", { name: "Compartir tarjeta de perfil", exact: true })
+    .click()
+  await expect(
+    page.getByRole("button", { name: "Guardar GIF", exact: true }),
+  ).toBeEnabled({ timeout: 30_000 })
+  const format = page.getByRole("button", {
+    name: "PNG · Imagen fija",
+    exact: true,
+  })
+  await page.mouse.move(0, 0)
+  await format.focus()
+  const formatBounds = await format.boundingBox()
+  await format.press("Enter")
+  await expect(
+    page.getByRole("button", { name: "Guardar PNG", exact: true }),
+  ).toBeEnabled({ timeout: 30_000 })
+  expect(await format.boundingBox()).toEqual(formatBounds)
+  await expect(page.locator("html")).toHaveAttribute("lang", "es-MX")
+  await page.getByRole("button", { name: "Atrás", exact: true }).click()
+  await page.getByRole("button", { name: "Configuración", exact: true }).click()
+  await expect(page.getByRole("combobox", { name: "Idioma" })).toHaveValue(
+    "es-419",
+  )
+  await page
+    .getByRole("button", { name: "Cerrar configuración", exact: true })
+    .click()
+  await expect(customize).toBeVisible()
+  expect(
+    await page.evaluate(() =>
+      performance
+        .getEntriesByName("unexpected-control")
+        .map((entry) => (entry as PerformanceMark).detail),
+    ),
+  ).toEqual([])
+})
+
 test("choosing English persists only the locale before Start and retains the document language", async ({
   page,
 }) => {
@@ -51,7 +138,7 @@ test("choosing English persists only the locale before Start and retains the doc
     "English (US)",
     "Español (México)",
   ])
-  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US")
   const before = await savedProfile(page)
   expect(before.settings.locale).toBeNull()
   await language.selectOption("en")
@@ -63,7 +150,7 @@ test("choosing English persists only the locale before Start and retains the doc
   await expect.poll(() => savedProfile(page)).toEqual(expected)
   await page.reload()
   await expect(language).toHaveValue("en")
-  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US")
   await expect(
     page.getByRole("button", { name: "Start", exact: true }),
   ).toBeVisible()

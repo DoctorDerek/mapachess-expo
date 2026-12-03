@@ -1,10 +1,17 @@
 "use client"
 
 import { useSelector } from "@xstate/react"
-import dynamic from "next/dynamic"
-import { useEffect, useRef, useState } from "react"
+import {
+  lazy,
+  Suspense,
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import type { ActorRefFrom } from "xstate"
 import ProfileRecovery from "@mapachess/application-ui/profile-recovery"
+import resolveLocale from "@mapachess/localization/locale"
 import type { PlayerEloRatingId } from "@mapachess/profile/player-data"
 import profileMachine, {
   selectCurrentPlayerData,
@@ -21,14 +28,14 @@ import PlayerInputProvider, {
 import MapachessButton from "@/components/presentation/MapachessButton"
 import MapachessNotice from "@/components/presentation/MapachessNotice"
 import MapachessShell from "@/components/presentation/MapachessShell"
-import Introduction, {
-  RestoringIntroduction,
-} from "@/components/profile/Introduction"
+import Introduction from "@/components/profile/Introduction"
 import MapachessLocaleProvider, {
+  MapachessLanguage,
   useMapachessCopy,
   useMapachessLocale,
 } from "@/components/profile/MapachessLocaleProvider"
 import FullPageProfilePanel from "@/components/profile/ProfileFoundation"
+import ProfileFrame from "@/components/profile/ProfileFrame"
 import type { ProfilePlayExperienceProps } from "@/components/profile/ProfilePlayExperience"
 import webRecoveryElements from "@/components/profile/WebRecoveryElements"
 import openWebProfileRuntime, {
@@ -47,11 +54,8 @@ type ProfileRuntimeState =
   | Readonly<{ status: "unsupported" }>
 
 type ProfileActor = ActorRefFrom<typeof profileMachine>
-const ProfilePlayExperience = dynamic(
+const ProfilePlayExperience = lazy(
   () => import("@/components/profile/ProfilePlayExperience"),
-  {
-    loading: RestoringIntroduction,
-  },
 )
 
 function ProfileExperience({ actor }: Readonly<{ actor: ProfileActor }>) {
@@ -80,6 +84,9 @@ function ProfileExperience({ actor }: Readonly<{ actor: ProfileActor }>) {
     [],
   )
   const currentPlayerData = selectCurrentPlayerData(snapshot)
+  const displayedIntroductionCompleted = useDeferredValue(
+    currentPlayerData?.introductionCompleted,
+  )
   const recovery = selectProfileRecovery(snapshot)
   const locale = useMapachessLocale()
   const unreadablePlayerData = selectUnreadablePlayerData(snapshot)
@@ -183,28 +190,34 @@ function ProfileExperience({ actor }: Readonly<{ actor: ProfileActor }>) {
       <main ref={recoverySurface}>
         {exportFailure}
         {sharedRecovery}
-        {!currentPlayerData.introductionCompleted ? (
-          <Introduction
-            locale={locale}
-            pending={profileActivityMessage !== null}
-            blocked={blocked}
-            onLocaleChanged={(locale) =>
-              actor.send({ type: "PROFILE.LOCALE_CHANGED", locale })
-            }
-            onStart={() =>
-              actor.send({
-                type: "PROFILE.INTRODUCTION_COMPLETED",
-                locale,
-              })
-            }
-          />
-        ) : (
-          <ProfilePlayExperience
-            profileActor={actor}
-            settings={settingsProps}
-            blocked={blocked}
-          />
-        )}
+        <Suspense fallback={<ProfileFrame />}>
+          {!currentPlayerData.introductionCompleted ||
+          displayedIntroductionCompleted === false ? (
+            <Introduction
+              locale={locale}
+              pending={
+                profileActivityMessage !== null ||
+                currentPlayerData.introductionCompleted
+              }
+              blocked={blocked}
+              onLocaleChanged={(locale) =>
+                actor.send({ type: "PROFILE.LOCALE_CHANGED", locale })
+              }
+              onStart={() =>
+                actor.send({
+                  type: "PROFILE.INTRODUCTION_COMPLETED",
+                  locale,
+                })
+              }
+            />
+          ) : (
+            <ProfilePlayExperience
+              profileActor={actor}
+              settings={settingsProps}
+              blocked={blocked}
+            />
+          )}
+        </Suspense>
       </main>
     )
   }
@@ -222,15 +235,12 @@ function ProfileExperience({ actor }: Readonly<{ actor: ProfileActor }>) {
 
   return (
     <main>
-      <RestoringIntroduction />
+      <ProfileFrame />
     </main>
   )
 }
 
 export default function WebMapachessApplication() {
-  const copy = useMapachessCopy()
-  const messages = copy.interface.webMapachessApplication
-
   const [runtimeState, setRuntimeState] = useState<ProfileRuntimeState>({
     status: "opening",
   })
@@ -274,10 +284,26 @@ export default function WebMapachessApplication() {
   if (runtimeState.status === "opening")
     return (
       <main>
-        <RestoringIntroduction />
+        <ProfileFrame />
       </main>
     )
 
+  return (
+    <MapachessLanguage
+      locale={resolveLocale({ preferences: navigator.languages })}
+    >
+      <UnavailableProfile
+        onRetry={() => {
+          setRuntimeState({ status: "opening" })
+          setOpeningAttempt((attempt) => attempt + 1)
+        }}
+      />
+    </MapachessLanguage>
+  )
+}
+
+function UnavailableProfile({ onRetry }: { onRetry: () => void }) {
+  const messages = useMapachessCopy().interface.webMapachessApplication
   return (
     <PlayerInputProvider profileActor={null}>
       <FullPageProfilePanel
@@ -286,13 +312,7 @@ export default function WebMapachessApplication() {
         live="assertive"
         title={messages.localSavesAreUnavailable}
       >
-        <MapachessButton
-          className="mt-7"
-          onClick={() => {
-            setRuntimeState({ status: "opening" })
-            setOpeningAttempt((attempt) => attempt + 1)
-          }}
-        >
+        <MapachessButton className="mt-7" onClick={onRetry}>
           {messages.tryAgain}
         </MapachessButton>
       </FullPageProfilePanel>
