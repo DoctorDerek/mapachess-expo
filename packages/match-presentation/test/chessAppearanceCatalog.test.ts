@@ -182,11 +182,20 @@ describe("prepared chess appearance", () => {
     expect(notice).toContain("aren't redistributed as a standalone package")
   })
 
-  it("credits every shipped animal source in game and in the repository notice", async () => {
+  it("credits the chess opponents and the additional shared animal packs in game and in the repository notice", async () => {
     const sources = ART_CREDITS.seethingswarm.sources
-    expect(sources.map(({ label }) => label)).toEqual(
-      Object.values(ANIMAL_OPPONENT_SOURCE_PACKS).map(([primary]) => primary),
+    const chessSources = Object.values(ANIMAL_OPPONENT_SOURCE_PACKS).map(
+      ([primary]) => primary,
     )
+    expect(sources.map(({ label }) => label)).toEqual([
+      ...chessSources,
+      "Catset Kittens",
+      "Lil Doggies",
+      "Lil Fox",
+      "Lil Pig",
+      "Owlpack",
+      "Pigpack",
+    ])
     expect(new Set(sources.map(({ url }) => url)).size).toBe(sources.length)
     const notice = await readFile(
       new URL("../../../ghost_assets/LICENSE.txt", import.meta.url),

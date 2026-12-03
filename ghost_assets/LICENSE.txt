@@ -52,6 +52,12 @@ https://seethingswarm.itch.io/batpack
 https://seethingswarm.itch.io/lil-ninja
 https://seethingswarm.itch.io/lil-war-hero
 https://seethingswarm.itch.io/dragonflypack
+https://seethingswarm.itch.io/catset-kittens
+https://seethingswarm.itch.io/lil-doggies
+https://seethingswarm.itch.io/lil-fox
+https://seethingswarm.itch.io/lil-pig
+https://seethingswarm.itch.io/owlpack
+https://seethingswarm.itch.io/pigpack
 
 The additional thirteen source links were reconciled October 8, 2026 with
 the existing per-pack license records reviewed September 11, 2026. This
@@ -60,8 +66,11 @@ attribution correction does not change the protected archive or its rights.
 Squirrelpack and Tigerpack are by SeethingSwarm. Their individual storefront
 terms were verified November 1, 2026.
 
-Catset uses the orange Cat03 variant; Mousepack uses the light-gray Mouse03
-variant. Raccoonpack supplies both Mapachito and Raccoon Stockfish without
+Cat Stockfish uses the orange Cat03 variant and Mouse Stockfish uses the
+light-gray Mouse03 variant. The shared animal inventory also includes their
+other colors. Kittens, Lil Doggies, Lil Fox, Lil Pig, Owlpack and Pigpack
+source terms were reviewed December 3, 2026.
+Raccoonpack supplies both Mapachito and Raccoon Stockfish without
 duplicating the licensed source files. Attribution: animal sprites by
 SeethingSwarm. Source terms verified September 9, 2026.
 

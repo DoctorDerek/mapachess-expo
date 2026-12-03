@@ -58,6 +58,12 @@ builds to reproduce the Battle Stage, coach portraits, and player avatars.
   author a replacement archive.
 - `apps/web/public/generated/presentation-assets/` is ignored build output.
 
+The combined web character pack carries 821 shared animal animation strips and
+the Frogpack fly effect. Ninja contributes 17 additional strips and War Hero
+contributes 16. The Story and Challenge opponent catalog owns chess selection.
+Existing battle paths retain their identities. Added variants use their shared
+animal ID under `battle/` and retain the source strip filename.
+
 The archive's historical filename is retained for delivery compatibility; the existing manifest,
 authoring directory, and generated browser URLs retain their presentation-domain
 names. A filename-only migration does not re-encrypt the archive or change its
