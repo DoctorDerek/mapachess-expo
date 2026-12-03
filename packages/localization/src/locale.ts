@@ -27,25 +27,26 @@ export const LOCALE_LABELS = Object.freeze({
 } satisfies Readonly<Record<ShippedLocale, string>>)
 
 export const LOCALE_LANGUAGE_TAGS = Object.freeze({
-  en: "en",
+  en: "en-US",
   "es-419": "es-MX",
 } satisfies Readonly<Record<ShippedLocale, string>>)
 
 export const isShippedLocale = (value: unknown): value is ShippedLocale =>
   SHIPPED_LOCALES.some((locale) => locale === value)
 
-const supportedLocale = (
-  value: string | null | undefined,
-): ShippedLocale | null => {
-  if (value == null) return null
-  const normalized = value.toLowerCase()
-  const exact = SHIPPED_LOCALES.find(
-    (locale) => locale.toLowerCase() === normalized,
-  )
-  if (exact !== undefined) return exact
-  if (normalized === "es-mx") return "es-419"
-  return normalized.startsWith("en-") ? DEFAULT_LOCALE : null
+function canonicalLanguageTag(value: string | null | undefined) {
+  if (!value) return null
+  try {
+    return Intl.getCanonicalLocales(value)[0] ?? null
+  } catch {
+    return null
+  }
 }
+
+const supportedLocale = (tag: string | null) =>
+  SHIPPED_LOCALES.find(
+    (locale) => locale === tag || LOCALE_LANGUAGE_TAGS[locale] === tag,
+  )
 
 export default function resolveLocale({
   selection,
@@ -56,11 +57,18 @@ export default function resolveLocale({
   route?: string
   preferences?: readonly string[]
 }>): ShippedLocale {
-  const explicit = supportedLocale(selection) ?? supportedLocale(route)
-  if (explicit !== null) return explicit
-  for (const preference of preferences) {
-    const supported = supportedLocale(preference)
-    if (supported !== null) return supported
+  const explicit =
+    supportedLocale(canonicalLanguageTag(selection)) ??
+    supportedLocale(canonicalLanguageTag(route))
+  if (explicit) return explicit
+  const tags = preferences.map(canonicalLanguageTag)
+  for (const tag of tags) {
+    const supported = supportedLocale(tag)
+    if (supported) return supported
+  }
+  for (const tag of tags) {
+    const base = supportedLocale(tag?.split("-")[0] ?? null)
+    if (base) return base
   }
   return DEFAULT_LOCALE
 }

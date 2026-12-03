@@ -23,6 +23,21 @@ import { matchConclusionText } from "../../match/src/matchConclusion.js"
 import { STOCKFISH_OPPONENTS } from "../../match/src/stockfishOpponent.js"
 
 describe("shared localization foundation", () => {
+  it.each([
+    { preferences: ["en-US", "es-MX"], locale: "en" },
+    { preferences: ["es-MX", "en-US"], locale: "es-419" },
+    { preferences: ["en-GB", "es-MX"], locale: "es-419" },
+    { preferences: ["es-419"], locale: "es-419" },
+    { preferences: ["en-GB"], locale: "en" },
+    { preferences: ["es-ES"], locale: "en" },
+    { preferences: ["es"], locale: "en" },
+  ])(
+    "resolves browser preferences $preferences to $locale",
+    ({ preferences, locale }) => {
+      expect(resolveLocale({ preferences })).toBe(locale)
+    },
+  )
+
   it.each(SHIPPED_LOCALES)(
     "describes lost-mate classifications without promising a displayed internal reason in %s",
     (locale) => {
