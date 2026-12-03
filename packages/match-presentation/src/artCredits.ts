@@ -178,6 +178,30 @@ export const ART_CREDITS = Object.freeze({
         label: "Dragonflypack",
         url: "https://seethingswarm.itch.io/dragonflypack",
       }),
+      Object.freeze({
+        label: "Catset Kittens",
+        url: "https://seethingswarm.itch.io/catset-kittens",
+      }),
+      Object.freeze({
+        label: "Lil Doggies",
+        url: "https://seethingswarm.itch.io/lil-doggies",
+      }),
+      Object.freeze({
+        label: "Lil Fox",
+        url: "https://seethingswarm.itch.io/lil-fox",
+      }),
+      Object.freeze({
+        label: "Lil Pig",
+        url: "https://seethingswarm.itch.io/lil-pig",
+      }),
+      Object.freeze({
+        label: "Owlpack",
+        url: "https://seethingswarm.itch.io/owlpack",
+      }),
+      Object.freeze({
+        label: "Pigpack",
+        url: "https://seethingswarm.itch.io/pigpack",
+      }),
     ]),
   }),
   captainskolot: Object.freeze({
