@@ -151,7 +151,7 @@ presentation still needs its approved consumer and build integration. Do not
 claim it ships because the EAS secret exists, or start a native build merely to
 complete this web correction.
 
-## Updating the encrypted source archive
+## Updating an encrypted source archive
 
 From the repository root, supply `GHOST_ASSET_KEY_MAPACHESS` privately in the
 process environment or the ignored `apps/web/.env.local` file, then run:
@@ -159,6 +159,9 @@ process environment or the ignored `apps/web/.env.local` file, then run:
 ```powershell
 pnpm assets:create-encrypted-archive
 ```
+
+This command selects the presentation bundle. Use `--bundle=chess` for a chess
+art update. Each invocation replaces only its selected ZIP.
 
 When using the environment file, quote values containing `#` or leading/trailing
 spaces so the dotenv parser preserves the password. See
@@ -169,17 +172,19 @@ length, exact-length requirement, character-set restriction, trimming, or
 normalization. Missing or empty creation passwords fail instead of producing
 plaintext. Choose and retain a strong, unique password privately.
 
-The command validates `vendor/presentation-assets/` against the manifest and
-writes or replaces `ghost_assets/seethingswarm-captainskolot-heroes99.zip` with
-encrypted data.
-An existing ZIP does not need to be deleted first, and its old password is not
-needed when the verified local source files are available. Re-encrypting unchanged
-files does not require changing the manifest; update its digests only when the
-approved source content changes.
+The creator checks the selected source tree against its manifest and writes a
+temporary encrypted ZIP beside the destination. It reopens that ZIP from disk
+with the supplied password through the same extractor used by protected builds.
+The extractor checks the exact member inventory, encryption and every recovered
+file's SHA-256 in a private directory under ignored `vendor/`.
 
-The success message confirms creation, not archive-only extraction or hosted
-delivery. Verify a replacement with its password before committing it; a local
-build that uses the authoring directory bypasses archive decryption. Commit only
-the encrypted archive and approved text changes, never the plaintext source,
-decryption key, local environment file, generated public output, receipts, or
-purchase records.
+After verification and plaintext cleanup, one rename replaces the destination.
+The CLI then reports `Created and verified` with the selected archive path.
+A failed check leaves the previous ZIP available. When changing a password,
+use the verified source tree and the new password. Its manifest digests change
+only when the approved source bytes change.
+
+For a protected release, check the build that consumes the committed archive
+with its configured key. A local build can use its private source tree directly.
+Commit the verified encrypted ZIP and approved text changes. Keep private source,
+keys, generated output and purchase records outside Git.
