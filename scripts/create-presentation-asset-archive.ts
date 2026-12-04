@@ -12,7 +12,9 @@ let bundleId: LicensedAssetBundleId = "presentation"
 try {
   bundleId = parseLicensedAssetBundleArgument(process.argv.slice(3))
   await createLicensedPresentationAssetArchive(undefined, bundleId)
-  process.stdout.write(`Created ${LICENSED_ASSET_BUNDLES[bundleId].archive}.\n`)
+  process.stdout.write(
+    `Created and verified ${LICENSED_ASSET_BUNDLES[bundleId].archive}.\n`,
+  )
 } catch (error: unknown) {
   process.stderr.write(
     `${describeLicensedPresentationAssetFailure(error, bundleId)}\n`,

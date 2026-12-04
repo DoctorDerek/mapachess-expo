@@ -322,7 +322,7 @@ describe("licensed presentation asset preparation", () => {
       const result = await runAssetLauncher("create", key)
 
       expect(result.stdout).toBe(
-        "Created ghost_assets/seethingswarm-captainskolot-heroes99.zip.\n",
+        "Created and verified ghost_assets/seethingswarm-captainskolot-heroes99.zip.\n",
       )
       expect(result.stderr).toBe("")
       expect((await readdir(dirname(archivePath))).sort()).toEqual([

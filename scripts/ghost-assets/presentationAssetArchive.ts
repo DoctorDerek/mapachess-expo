@@ -1,8 +1,10 @@
-import { createHash } from "node:crypto"
+import { createHash, randomUUID } from "node:crypto"
 import { existsSync } from "node:fs"
 import {
   copyFile,
   mkdir,
+  mkdtemp,
+  open,
   readFile,
   rename,
   rm,
@@ -353,6 +355,41 @@ export const hasPublishedLicensedPresentationAssets = async (
   return hasValidAssetFiles(paths.publicAssets, manifest)
 }
 
+const replaceWithVerifiedArchive = async (
+  paths: PresentationAssetPaths,
+  archiveData: Uint8Array,
+  assetKey: string,
+  manifest: readonly LicensedPresentationAssetFile[],
+) => {
+  const candidatePath = `${paths.archive}.${randomUUID()}.tmp`
+  const candidate = await open(candidatePath, "wx")
+  try {
+    try {
+      await candidate.writeFile(archiveData)
+    } finally {
+      await candidate.close()
+    }
+
+    const verificationRoot = await mkdtemp(
+      join(paths.vendor, `.${paths.bundleId}-archive-verify-`),
+    )
+    try {
+      await extractEncryptedArchive(
+        candidatePath,
+        verificationRoot,
+        assetKey,
+        manifest,
+      )
+    } finally {
+      await rm(verificationRoot, { recursive: true, force: true })
+    }
+    await rename(candidatePath, paths.archive)
+  } catch (error: unknown) {
+    await rm(candidatePath, { force: true })
+    throw error
+  }
+}
+
 export const createLicensedPresentationAssetArchive = async (
   repositoryRoot: string = REPOSITORY_ROOT,
   bundleId: LicensedAssetBundleId = "presentation",
@@ -383,5 +420,10 @@ export const createLicensedPresentationAssetArchive = async (
   }
 
   await mkdir(dirname(paths.archive), { recursive: true })
-  await writeFile(paths.archive, await archiveWriter.close())
+  await replaceWithVerifiedArchive(
+    paths,
+    await archiveWriter.close(),
+    assetKey,
+    manifest,
+  )
 }

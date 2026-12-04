@@ -57,6 +57,7 @@ git_files_list.txt
 # Decrypted and proprietary source assets
 vendor/
 asset/
+ghost_assets/*.zip.*.tmp
 
 # Repository-packaging output
 repomix-output.*
