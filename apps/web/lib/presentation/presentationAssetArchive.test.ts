@@ -322,7 +322,7 @@ describe("licensed presentation asset preparation", () => {
       const result = await runAssetLauncher("create", key)
 
       expect(result.stdout).toBe(
-        "Created ghost_assets/seethingswarm-captainskolot-heroes99.zip.\n",
+        "Created and verified ghost_assets/seethingswarm-captainskolot-heroes99.zip.\n",
       )
       expect(result.stderr).toBe("")
       expect((await readdir(dirname(archivePath))).sort()).toEqual([
@@ -541,6 +541,62 @@ describe("licensed presentation asset preparation", () => {
       FIXTURE_BYTES,
     )
   }
+
+  it.each(["presentation", "chess"] as const)(
+    "preserves both working archives when the encrypted %s candidate fails manifest verification",
+    async (bundleId) => {
+      await prepareChessFixture()
+      await createLicensedPresentationAssetArchive(
+        repositoryRoot,
+        "presentation",
+      )
+      await createLicensedPresentationAssetArchive(repositoryRoot, "chess")
+      const chessArchive = join(
+        repositoryRoot,
+        LICENSED_ASSET_BUNDLES.chess.archive,
+      )
+      const originalPresentation = await readFile(archivePath)
+      const originalChess = await readFile(chessArchive)
+      const archiveDirectory = dirname(archivePath)
+      const vendorDirectory = join(repositoryRoot, "vendor")
+      const archiveEntries = (await readdir(archiveDirectory)).sort()
+      const vendorEntries = (await readdir(vendorDirectory)).sort()
+
+      const member =
+        bundleId === "presentation" ? FIXTURE_PATH : "pieces/king.png"
+      const damagedWriter = new ZipWriter(new Uint8ArrayWriter(), {
+        password: FIXTURE_KEY,
+        encryptionStrength: 3,
+        useWebWorkers: false,
+      })
+      await damagedWriter.add(
+        member,
+        new Uint8ArrayReader(Buffer.from("changed synthetic bytes")),
+      )
+      const damagedCandidate = await damagedWriter.close()
+      const close = vi
+        .spyOn(ZipWriter.prototype, "close")
+        .mockResolvedValueOnce(damagedCandidate)
+      try {
+        await expect(
+          createLicensedPresentationAssetArchive(repositoryRoot, bundleId),
+        ).rejects.toThrow("failed integrity checks")
+      } finally {
+        close.mockRestore()
+      }
+
+      expect(await readFile(archivePath)).toEqual(originalPresentation)
+      expect(await readFile(chessArchive)).toEqual(originalChess)
+      expect((await readdir(archiveDirectory)).sort()).toEqual(archiveEntries)
+      expect((await readdir(vendorDirectory)).sort()).toEqual(vendorEntries)
+      const bundle = LICENSED_ASSET_BUNDLES[bundleId]
+      await rm(join(repositoryRoot, bundle.localSource), { recursive: true })
+      await prepareLicensedPresentationAssets(repositoryRoot, bundleId)
+      expect(
+        await readFile(join(repositoryRoot, bundle.publicAssets, member)),
+      ).toEqual(FIXTURE_BYTES)
+    },
+  )
 
   it("encrypts and extracts chess independently without changing the presentation archive or output", async () => {
     await useArchiveOnly()
