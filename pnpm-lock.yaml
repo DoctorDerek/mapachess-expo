@@ -61,8 +61,8 @@ importers:
         specifier: ^1
         version: 1.2.1(supports-color@8.1.1)
       doctorderek-cicd:
-        specifier: github:DoctorDerek/DoctorDerekCICD#c6f1ae0f8f8f20f28475890b0eb85de581e0cb1a
-        version: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/c6f1ae0f8f8f20f28475890b0eb85de581e0cb1a(@playwright/test@1.63.0)
+        specifier: github:DoctorDerek/DoctorDerekCICD#383dcd84ad171d48b475287edfb5154b84744e1a
+        version: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a(@playwright/test@1.63.0)
       eslint:
         specifier: ^10
         version: 10.8.1(jiti@2.7.0)(supports-color@8.1.1)
@@ -3672,8 +3672,8 @@ packages:
   dnssd-advertise@1.1.6:
     resolution: {integrity: sha512-Ndrrf6BMPalkQPd/zubL+4YghH2J9NspapQ09uDXwYbvOPkP0oaqf5CkcwJ0b50kS2O3ul6yVu+jz+RY62Cejg==}
 
-  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/c6f1ae0f8f8f20f28475890b0eb85de581e0cb1a:
-    resolution: {gitHosted: true, integrity: sha512-1WMS0Uvy9aVORzJHtfyP7XGYrr1SpUlPr3puzHoK29r7jEG2sbhjJiFEZypiu8FNx9w+DSrwy3/eLwkrCbwV1Q==, tarball: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/c6f1ae0f8f8f20f28475890b0eb85de581e0cb1a}
+  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a:
+    resolution: {gitHosted: true, integrity: sha512-+I1nF172FCrlBBt9FES0DJRJL7Li0FdQT9PNAiTkfAzaHImBL59VMaF4ajMWP1KBDSn29NODZdIRwcT4XLQEoA==, tarball: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a}
     version: 0.0.0
     engines: {node: 24.x}
     peerDependencies:
@@ -9995,7 +9995,7 @@ snapshots:
 
   dnssd-advertise@1.1.6: {}
 
-  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/c6f1ae0f8f8f20f28475890b0eb85de581e0cb1a(@playwright/test@1.63.0):
+  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/383dcd84ad171d48b475287edfb5154b84744e1a(@playwright/test@1.63.0):
     dependencies:
       '@playwright/test': 1.63.0
       jiti: 2.7.0
