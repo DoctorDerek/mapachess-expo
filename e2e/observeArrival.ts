@@ -1,9 +1,16 @@
 import { expect, type Page } from "@playwright/test"
 
-export default function observeArrival(visit: "first" | "returning") {
-  const first = visit === "first"
+export default function observeArrival(
+  visit: "first" | "first-spanish" | "returning",
+) {
+  const first = visit !== "returning"
+  const english = visit === "first"
   const png = "png · imagen fija"
-  const expected = first ? "start" : "personalizar tarjeta de perfil"
+  const expected = first
+    ? english
+      ? "start"
+      : "comenzar"
+    : "personalizar tarjeta de perfil"
   const forbidden = new Set([
     "start",
     "comenzar",
@@ -49,13 +56,13 @@ export default function observeArrival(visit: "first" | "returning") {
     })
   }
 
-  function hasEnglishIntroduction(game: HTMLElement | null) {
+  function hasIntroduction(game: HTMLElement | null) {
     const heading = game?.querySelector("h1")
     const locale = game?.querySelector("select")
     return (
       heading?.textContent?.trim() === "Mapachess" &&
       visible(heading) &&
-      locale?.value === "en" &&
+      locale?.value === (english ? "en" : "es-419") &&
       visible(locale)
     )
   }
@@ -79,10 +86,10 @@ export default function observeArrival(visit: "first" | "returning") {
         .toLowerCase(),
     )
     const wrongLanguage = buttons.some(
-      (button) => !button.matches(first ? ":lang(en-US)" : ":lang(es-MX)"),
+      (button) => !button.matches(english ? ":lang(en-US)" : ":lang(es-MX)"),
     )
     const wrongScreen = first
-      ? !hasEnglishIntroduction(game) || !labels.includes(expected)
+      ? !hasIntroduction(game) || !labels.includes(expected)
       : (!arrived && !labels.includes(expected)) ||
         labels.some((label) => forbidden.has(label))
 

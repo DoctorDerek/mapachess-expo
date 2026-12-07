@@ -77,6 +77,25 @@ test("the first visible content is the introduction once the profile is known", 
   }
 })
 
+test("a language chosen before Start survives reload without opening a game or flashing English", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("combobox", { name: "Language" }).selectOption("es-419")
+  const spanish = page.getByRole("combobox", { name: "Idioma" })
+  await expect(spanish).toHaveValue("es-419")
+  await expect
+    .poll(async () => (await savedProfile(page)).settings.locale)
+    .toBe("es-419")
+  await page.addInitScript(observeArrival, "first-spanish" as const)
+  await page.reload()
+  await expect(spanish).toHaveValue("es-419")
+  await expect(
+    page.getByRole("button", { name: "Comenzar", exact: true }),
+  ).toBeEnabled()
+  await expectContinuousArrival(page)
+})
+
 test("a returning Spanish player reaches Customize and Share without a frame of onboarding or English controls", async ({
   page,
 }) => {
