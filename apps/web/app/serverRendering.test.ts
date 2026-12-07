@@ -25,13 +25,13 @@ vi.mock("@vercel/analytics/next", () => ({
 afterEach(() => vi.unstubAllEnvs())
 
 describe("server-rendered first arrival and site boundaries", () => {
-  it("reserves a branded viewport until the profile and its language are known", () => {
+  it("reserves the viewport without presenting content before profile and language resolution", () => {
     vi.stubEnv("VERCEL_ENV", "preview")
     const markup = renderToStaticMarkup(
       createElement(RootLayout, { children: createElement(HomePage) }),
     )
     expect(markup).toContain('<html lang="en"')
-    expect(markup.replace(/<[^>]+>/gu, "")).toBe("Mapachess")
+    expect(markup.replace(/<[^>]+>/gu, "")).toBe("")
     expect(markup).toContain('aria-busy="true"')
     expect(markup).not.toContain("<select")
     expect(markup).not.toContain("<button")

@@ -3,17 +3,19 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { IDBObjectStore } from "fake-indexeddb"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import loadCatalog from "@mapachess/localization/catalog"
-import dressingRoomChoices from "../../lib/presentation/dressingRoomChoices"
-import { bootApplication, savedProfile } from "../../test/applicationHarness"
-import { installDomHarness } from "../../test/domHarness"
+import dressingRoomChoices from "@/lib/presentation/dressingRoomChoices"
+import {
+  bootApplication,
+  preloadProfilePlayExperience,
+  savedProfile,
+} from "@/test/applicationHarness"
+import { installDomHarness } from "@/test/domHarness"
 
 installDomHarness()
 const copy = loadCatalog("en")
 
 describe("profile-card studio with real editing and durable acceptance", () => {
-  beforeAll(async () => {
-    await import("./ProfilePlayExperience")
-  })
+  beforeAll(preloadProfilePlayExperience)
 
   it("keeps a dirty contextual card draft through browser Back, permits continued editing, then explicitly discards it", async () => {
     const { indexedDb } = await bootApplication()

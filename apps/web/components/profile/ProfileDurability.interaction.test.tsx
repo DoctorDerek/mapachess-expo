@@ -7,26 +7,29 @@ import {
   within,
 } from "@testing-library/react"
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb"
-import { describe, expect, it, vi } from "vitest"
+import { beforeAll, describe, expect, it, vi } from "vitest"
 import loadCatalog from "@mapachess/localization/catalog"
 import SerializedPlayerDataStore from "@mapachess/profile/durable-store"
 import createInitialPlayerData from "@mapachess/profile/player-data"
 import { decodeMapachessPortableBackup } from "@mapachess/profile/portable-backup"
-import IndexedDbDurableStore from "../../lib/profile/IndexedDbDurableStore"
-import * as files from "../../lib/profile/webPlayerDataFiles"
-import webSha256 from "../../lib/profile/webSha256"
+import WebMapachessApplication from "@/components/profile/WebMapachessApplication"
+import IndexedDbDurableStore from "@/lib/profile/IndexedDbDurableStore"
+import * as files from "@/lib/profile/webPlayerDataFiles"
+import webSha256 from "@/lib/profile/webSha256"
 import {
   bootApplication,
   openSettings,
+  preloadProfilePlayExperience,
   savedProfile,
-} from "../../test/applicationHarness"
-import { installDomHarness } from "../../test/domHarness"
-import WebMapachessApplication from "./WebMapachessApplication"
+} from "@/test/applicationHarness"
+import { installDomHarness } from "@/test/domHarness"
 
 installDomHarness()
 const copy = loadCatalog("en")
 
 describe("visible application recovery with real durable storage", () => {
+  beforeAll(preloadProfilePlayExperience)
+
   it("persists a Story animal unlocked in an imported Chess960 save only after Done", async () => {
     const view = await bootApplication()
     await openSettings()
