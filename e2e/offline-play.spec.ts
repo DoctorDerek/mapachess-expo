@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises"
 import { expect, type Page } from "@playwright/test"
+import { STOCKFISH_18_WEB_RUNTIME_ARTIFACTS } from "@/packages/stockfish/src/webRuntimeIdentity.js"
 import loadCatalog from "../packages/localization/src/catalog.js"
 import type { MatchVariant } from "../packages/match/src/matchVariant.js"
 import { firstArrivalTest as test } from "./fixtures.js"
@@ -7,6 +8,8 @@ import startOrigin from "./offlineOrigin.js"
 import savedProfile from "./savedProfile.js"
 
 const setup = loadCatalog("en").setup
+const programCache = "mapachess-stockfish-program"
+const engineRoot = "/stockfish-runtime/"
 
 test.use({ serviceWorkers: "allow" })
 
@@ -136,13 +139,17 @@ for (const [variant, previous] of [
     test.setTimeout(90_000)
     if (!baseURL) throw Error("A built web target is required")
     const modeTitle = setup.presentations[variant].challenge.title
-    const origin = await startOrigin(baseURL, request)
+    const engineRequests: string[] = []
+    const origin = await startOrigin(baseURL, request, ({ pathname }) => {
+      if (pathname.startsWith(engineRoot)) engineRequests.push(pathname)
+    })
     const context = await browser.newContext({ baseURL: origin.url })
     try {
       const online = await context.newPage()
       const existing = previous === "saved game"
       await online.goto("/")
       await online.getByRole("button", { name: "Start", exact: true }).click()
+      expect(engineRequests).toEqual([])
       await online.getByRole("button", { name: modeTitle, exact: true }).click()
       await online.evaluate(async () => {
         await navigator.serviceWorker.ready
@@ -155,10 +162,10 @@ for (const [variant, previous] of [
       await expect
         .poll(
           () =>
-            online.evaluate(async () => {
-              const programs = await caches.open("mapachess-stockfish-program")
+            online.evaluate(async (name) => {
+              const programs = await caches.open(name)
               return (await programs.keys()).length
-            }),
+            }, programCache),
           {
             timeout: 30_000,
             message: "Wait for the first chess download to reach Cache Storage",
@@ -190,11 +197,27 @@ for (const [variant, previous] of [
         ).length
       })
       expect(rosterStrips).toBe(0)
+      expect(engineRequests.toSorted()).toEqual(
+        STOCKFISH_18_WEB_RUNTIME_ARTIFACTS.map(
+          (file) => engineRoot + file.fileName,
+        ).toSorted(),
+      )
+      if (!existing) {
+        await online.evaluate((name) => caches.delete(name), programCache)
+        expect(
+          await online.evaluate((name) => caches.has(name), programCache),
+        ).toBe(false)
+      }
 
       const reopened = await context.newPage()
       await online.close()
       await origin.close()
       await expect(fetch(origin.url)).rejects.toThrow()
+      const offlineAttempts: string[] = []
+      context.on("request", (request) => {
+        const { pathname } = new URL(request.url())
+        if (pathname.startsWith(engineRoot)) offlineAttempts.push(pathname)
+      })
       const board = reopened.getByRole("grid", { name: /Chessboard/ })
       if (existing) {
         await reopenSavedBoard(reopened)
@@ -257,6 +280,7 @@ for (const [variant, previous] of [
         cursor: played.cursor,
         moveIds: played.moveIds,
       })
+      expect(offlineAttempts).toEqual([])
     } finally {
       await context.close()
       await origin.close()
