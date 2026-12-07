@@ -40,6 +40,40 @@ test("the enlarged introduction title and website fit its reading area", async (
   ).toBe(0)
 })
 
+test("the first visible content is the introduction once the profile is known", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const scripts = Promise.withResolvers<void>()
+  await page.route(/\.js(?:\?|$)/, async (route) => {
+    await scripts.promise
+    await route.continue()
+  })
+  try {
+    await page.goto("/", { waitUntil: "commit" })
+    const main = page.getByRole("main")
+    const pending = main.locator('[aria-busy="true"]')
+    await expect(pending).toBeVisible()
+    await expect(pending).toBeEmpty()
+    await expect(main).toHaveText("", { useInnerText: true })
+    const reserved = await main.boundingBox()
+    scripts.resolve()
+    await expect(
+      page.getByRole("button", { name: "Start", exact: true }),
+    ).toBeEnabled()
+    await expect(
+      page.getByRole("heading", { name: "Mapachess", exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: /DoctorDerek\.com/i }),
+    ).toBeVisible()
+    expect(await main.boundingBox()).toEqual(reserved)
+  } finally {
+    scripts.resolve()
+    await page.unrouteAll({ behavior: "wait" })
+  }
+})
+
 test("a returning Spanish player reaches Customize and Share without a frame of onboarding or English controls", async ({
   page,
 }) => {
@@ -53,7 +87,16 @@ test("a returning Spanish player reaches Customize and Share without a frame of 
   await expect(customize).toBeEnabled()
 
   await page.addInitScript(() => {
+    let enteredGame = false
     function sample() {
+      const main = document.querySelector("main")
+      if (main?.querySelector("button")) enteredGame = true
+      else if (enteredGame || main?.innerText.trim()) {
+        performance.mark("unexpected-control", {
+          detail: main?.innerText.trim() || "Game disappeared after arrival",
+        })
+        return
+      }
       const controls = document.querySelectorAll<HTMLButtonElement>(
         "main button, [role=dialog] button",
       )
