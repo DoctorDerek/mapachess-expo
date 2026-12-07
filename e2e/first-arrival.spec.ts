@@ -7,6 +7,7 @@ import {
   press,
 } from "./controllerInput.js"
 import { firstArrivalTest as test } from "./fixtures.js"
+import observeArrival, { expectContinuousArrival } from "./observeArrival.js"
 import savedProfile from "./savedProfile.js"
 
 test("the enlarged introduction title and website fit its reading area", async ({
@@ -57,6 +58,7 @@ test("the first visible content is the introduction once the profile is known", 
     await expect(pending).toBeEmpty()
     await expect(main).toHaveText("", { useInnerText: true })
     const reserved = await main.boundingBox()
+    await page.evaluate(observeArrival, "first" as const)
     scripts.resolve()
     await expect(
       page.getByRole("button", { name: "Start", exact: true }),
@@ -68,6 +70,7 @@ test("the first visible content is the introduction once the profile is known", 
       page.getByRole("link", { name: /DoctorDerek\.com/i }),
     ).toBeVisible()
     expect(await main.boundingBox()).toEqual(reserved)
+    await expectContinuousArrival(page)
   } finally {
     scripts.resolve()
     await page.unrouteAll({ behavior: "wait" })
@@ -86,43 +89,9 @@ test("a returning Spanish player reaches Customize and Share without a frame of 
   })
   await expect(customize).toBeEnabled()
 
-  await page.addInitScript(() => {
-    let enteredGame = false
-    function sample() {
-      const main = document.querySelector("main")
-      if (main?.querySelector("button")) enteredGame = true
-      else if (enteredGame || main?.innerText.trim()) {
-        performance.mark("unexpected-control", {
-          detail: main?.innerText.trim() || "Game disappeared after arrival",
-        })
-        return
-      }
-      const controls = document.querySelectorAll<HTMLButtonElement>(
-        "main button, [role=dialog] button",
-      )
-      for (const control of controls) {
-        if (!control.getClientRects().length) continue
-        const label = (
-          control.getAttribute("aria-label") ?? control.innerText
-        ).trim()
-        if (
-          [
-            "Start",
-            "Comenzar",
-            "Customize profile card",
-            "Share profile card",
-            "Save GIF",
-          ].some((name) => name.toLowerCase() === label.toLowerCase())
-        ) {
-          performance.mark("unexpected-control", { detail: label })
-          return
-        }
-      }
-      requestAnimationFrame(sample)
-    }
-    requestAnimationFrame(sample)
-  })
+  await page.addInitScript(observeArrival, "returning" as const)
   await page.reload()
+  const restoredDocument = await page.evaluate(() => performance.timeOrigin)
   await customize.click()
   await page
     .getByRole("button", { name: "Cancelar cambios", exact: true })
@@ -161,13 +130,10 @@ test("a returning Spanish player reaches Customize and Share without a frame of 
     .getByRole("button", { name: "Cerrar configuración", exact: true })
     .click()
   await expect(customize).toBeVisible()
-  expect(
-    await page.evaluate(() =>
-      performance
-        .getEntriesByName("unexpected-control")
-        .map((entry) => (entry as PerformanceMark).detail),
-    ),
-  ).toEqual([])
+  await expectContinuousArrival(page)
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(
+    restoredDocument,
+  )
 })
 
 test("choosing English persists only the locale before Start and retains the document language", async ({
