@@ -1,8 +1,40 @@
+import { createHash } from "node:crypto"
+import { IDBFactory } from "fake-indexeddb"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import {
   STOCKFISH_18_WEB_WASM_ARTIFACT as binary,
   STOCKFISH_18_WEB_LOADER_ARTIFACT as loader,
+  type StockfishWebRuntimeArtifact,
 } from "@mapachess/stockfish/web-runtime-identity"
+import createRetainedRelease from "@/lib/offline/createRetainedRelease"
+
+vi.mock("@mapachess/stockfish/web-runtime-identity", async (importOriginal) => {
+  const identity =
+    await importOriginal<
+      typeof import("@mapachess/stockfish/web-runtime-identity")
+    >()
+  const pinnedFixture = (artifact: StockfishWebRuntimeArtifact) => ({
+    ...artifact,
+    sha256: createHash("sha256")
+      .update(new Uint8Array(artifact.byteLength))
+      .digest("hex"),
+  })
+  return {
+    STOCKFISH_18_WEB_LOADER_ARTIFACT: pinnedFixture(
+      identity.STOCKFISH_18_WEB_LOADER_ARTIFACT,
+    ),
+    STOCKFISH_18_WEB_WASM_ARTIFACT: pinnedFixture(
+      identity.STOCKFISH_18_WEB_WASM_ARTIFACT,
+    ),
+  }
+})
+
+const database = createRetainedRelease(
+  "mapachess-stockfish-program",
+  "verified-program",
+  (value) => value,
+)
+const release = loader.sha256 + "." + binary.sha256
 
 type ProgramModule = typeof import("./prepareWebStockfishProgram")
 let loadWebStockfishBytes: ProgramModule["loadWebStockfishBytes"]
@@ -226,4 +258,87 @@ it("an already canceled match starts no program download", async () => {
     prepareWebStockfishProgram(AbortSignal.abort()),
   ).rejects.toThrow()
   expect(read).not.toHaveBeenCalled()
+})
+
+it("recovers a verified pair on a new page when Cache Storage disappears", async () => {
+  vi.stubGlobal("indexedDB", new IDBFactory())
+  await database.write(release, { loader: "damaged", binary: null })
+  const put = vi.fn(async () => undefined)
+  vi.stubGlobal("caches", {
+    open: async () => ({
+      match: async () => {
+        throw Error("Cache read unavailable")
+      },
+      put,
+    }),
+  })
+  const download = vi.fn(
+    async (url: string) =>
+      new Response(
+        new Uint8Array(
+          url.endsWith(".wasm") ? binary.byteLength : loader.byteLength,
+        ),
+      ),
+  )
+  vi.stubGlobal("fetch", download)
+  await loadWebStockfishBytes()
+  expect(put).toHaveBeenCalledTimes(2)
+  expect(download).toHaveBeenCalledTimes(2)
+  vi.stubGlobal("caches", undefined)
+  download.mockRejectedValue(Error("origin stopped"))
+  vi.resetModules()
+  const nextPage = await import("./prepareWebStockfishProgram")
+  const pair = await nextPage.loadWebStockfishBytes()
+  expect(pair.map((file) => file.size)).toEqual([
+    loader.byteLength,
+    binary.byteLength,
+  ])
+  expect(download).toHaveBeenCalledTimes(2)
+})
+
+it("repairs only a corrupt member even if its size and both cache keys match", async () => {
+  vi.stubGlobal("indexedDB", new IDBFactory())
+
+  const damaged = new Uint8Array(loader.byteLength)
+  damaged[0] = 1
+  await database.write(release, {
+    loader: damaged.buffer,
+    binary: new ArrayBuffer(binary.byteLength),
+  })
+  const put = vi.fn(async () => undefined)
+  vi.stubGlobal("caches", {
+    open: async () => ({ match: async () => new Response(damaged), put }),
+  })
+  const download = vi.fn(
+    async () => new Response(new Uint8Array(loader.byteLength)),
+  )
+  vi.stubGlobal("fetch", download)
+  await loadWebStockfishBytes()
+  expect(download).toHaveBeenCalledExactlyOnceWith(
+    "/stockfish-runtime/" + loader.fileName,
+    {
+      integrity: expect.stringMatching(/^sha256-/),
+    },
+  )
+  expect(put).toHaveBeenCalledOnce()
+  vi.stubGlobal("caches", undefined)
+  vi.resetModules()
+  const nextPage = await import("./prepareWebStockfishProgram")
+  await nextPage.loadWebStockfishBytes()
+  expect(download).toHaveBeenCalledTimes(1)
+})
+
+it("rejects a same-length replacement and never commits a partial program", async () => {
+  vi.stubGlobal("indexedDB", new IDBFactory())
+
+  const read = vi.fn(async (url: string) => {
+    const bytes = new Uint8Array(
+      url.endsWith(".wasm") ? binary.byteLength : loader.byteLength,
+    )
+    if (url.endsWith(".wasm")) bytes[0] = 1
+    return new Response(bytes)
+  })
+  vi.stubGlobal("fetch", read)
+  await expect(loadWebStockfishBytes()).rejects.toThrow(binary.fileName)
+  expect(await database.read(release)).toBeUndefined()
 })
