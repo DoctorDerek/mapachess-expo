@@ -11,11 +11,15 @@ import { IDBFactory } from "fake-indexeddb"
 import { expect, vi } from "vitest"
 import loadCatalog from "@mapachess/localization/catalog"
 import SerializedPlayerDataStore from "@mapachess/profile/durable-store"
-import WebMapachessApplication from "../components/profile/WebMapachessApplication"
-import IndexedDbDurableStore from "../lib/profile/IndexedDbDurableStore"
-import webSha256 from "../lib/profile/webSha256"
+import WebMapachessApplication from "@/components/profile/WebMapachessApplication"
+import IndexedDbDurableStore from "@/lib/profile/IndexedDbDurableStore"
+import webSha256 from "@/lib/profile/webSha256"
 
 const copy = loadCatalog("en")
+
+export async function preloadProfilePlayExperience() {
+  await import("@/components/profile/ProfilePlayExperience")
+}
 
 export async function bootApplication() {
   const indexedDb = new IDBFactory()
