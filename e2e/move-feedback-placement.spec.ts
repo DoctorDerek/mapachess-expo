@@ -67,6 +67,24 @@ async function openGame(
     .getByRole("button", { name: "Standard Chess Challenge", exact: true })
     .click()
   await page.getByRole("radio", { name: color, exact: true }).check()
+  const arrival = await page.evaluateHandle(() => {
+    let first: DOMRect | undefined
+    const entry = new MutationObserver(() => {
+      const grid = document.querySelector('main [role="grid"]')
+      if (!grid?.checkVisibility()) return
+      entry.disconnect()
+      first = grid.getBoundingClientRect()
+      first.x += scrollX
+      first.y += scrollY
+    })
+    entry.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      entry.disconnect()
+      if (!first) throw Error("The first board layout was not observed")
+      const { x, y, width, height } = first
+      return { x, y, width, height }
+    }
+  })
   await page.getByRole("button", { name: "Start match", exact: true }).click()
   const board = page.getByRole("grid", { name: /Chessboard/ })
   await expect(board).toBeVisible({
@@ -92,6 +110,9 @@ async function openGame(
   await expect(
     page.getByRole("region", { name: "Reactive Battle Stage", exact: true }),
   ).toBeVisible()
+  const firstBoard = await arrival.evaluate((read) => read())
+  await arrival.dispose()
+  expectSameBox(await boxOf(board), firstBoard)
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   if (color === "Black")
     await expect(

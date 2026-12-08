@@ -32,10 +32,9 @@ export default function waitForFirstContentfulPaint(): Promise<void> {
           finish()
       })
       observer.observe({ type: "paint", buffered: true })
-    } else {
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(finish)
-      })
     }
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(finish)
+    })
   })
 }

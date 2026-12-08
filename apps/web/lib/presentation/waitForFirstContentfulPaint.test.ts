@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest"
-import waitForFirstContentfulPaint from "./waitForFirstContentfulPaint"
+import waitForFirstContentfulPaint from "@/lib/presentation/waitForFirstContentfulPaint"
 
 function paintTimeline(alreadyPainted = false) {
   const tab = Object.assign(new EventTarget(), { visibilityState: "visible" })
@@ -7,6 +7,12 @@ function paintTimeline(alreadyPainted = false) {
   vi.stubGlobal("performance", {
     getEntriesByName: () => (alreadyPainted ? [{}] : []),
   })
+  const frames: FrameRequestCallback[] = []
+  const cancel = vi.fn()
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+    frames.push(callback),
+  )
+  vi.stubGlobal("cancelAnimationFrame", cancel)
   const observe = vi.fn()
   const disconnect = vi.fn()
   let report: (name: string) => void
@@ -30,6 +36,8 @@ function paintTimeline(alreadyPainted = false) {
     },
   )
   return {
+    frames,
+    cancel,
     observe,
     disconnect,
     report: (name: string) => report(name),
@@ -56,6 +64,7 @@ it("waits for a buffered contentful paint and ignores an earlier empty paint", a
   timeline.report("first-contentful-paint")
   await waiting
   expect(ready).toHaveBeenCalledOnce()
+  expect(timeline.cancel).toHaveBeenCalledWith(1)
   expect(timeline.disconnect).toHaveBeenCalledOnce()
 })
 
@@ -77,26 +86,25 @@ it("releases an outstanding paint observer when the tab goes into the background
   expect(timeline.disconnect).toHaveBeenCalledOnce()
 })
 
-it.each([false, true])(
-  "yields two frames without paint reporting or releases the wait on hide (%s)",
-  async (hide) => {
+it.each([
+  { reportsPaint: true, hide: false },
+  { reportsPaint: false, hide: false },
+  { reportsPaint: false, hide: true },
+])(
+  "releases a silent paint timeline after two frames or on hide (support $reportsPaint, hide $hide)",
+  async ({ reportsPaint, hide }) => {
     const timeline = paintTimeline()
-    vi.stubGlobal("PerformanceObserver", undefined)
-    const frames: FrameRequestCallback[] = []
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-      frames.push(callback),
-    )
-    const cancel = vi.fn()
-    vi.stubGlobal("cancelAnimationFrame", cancel)
+    if (!reportsPaint) vi.stubGlobal("PerformanceObserver", undefined)
     const ready = vi.fn()
     const waiting = waitForFirstContentfulPaint().then(ready)
-    frames[0]!(0)
+    timeline.frames[0]!(0)
     await Promise.resolve()
     expect(ready).not.toHaveBeenCalled()
     if (hide) timeline.hide()
-    else frames[1]!(16)
+    else timeline.frames[1]!(16)
     await waiting
     expect(ready).toHaveBeenCalledOnce()
-    expect(cancel).toHaveBeenCalledWith(2)
+    expect(timeline.cancel).toHaveBeenCalledWith(2)
+    expect(timeline.disconnect).toHaveBeenCalledTimes(reportsPaint ? 1 : 0)
   },
 )
