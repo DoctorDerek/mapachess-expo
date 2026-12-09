@@ -220,12 +220,14 @@ for (const variant of ["standard", "chess960"] as const) {
       .click()
     await expect(bunny).toBeChecked()
     await page.getByRole("button", { name: "Done", exact: true }).click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
     const range = page.getByRole("slider", { name: "Adjust opponent Elo" })
     const exact = page.getByRole("textbox", {
       name: "Opponent Elo",
       exact: true,
     })
     await range.focus()
+    await expect(range).toBeFocused()
     await press(page, 15)
     await expect(range).toHaveValue("125")
     await expect(exact).toHaveValue("125")
