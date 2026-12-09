@@ -13,9 +13,6 @@ export default defineConfig({
   reporter: "html",
   use: {
     serviceWorkers: "block",
-    ...(process.env.PLAYWRIGHT_PREVIEW_DEPLOYMENT_URL
-      ? { extraHTTPHeaders: { "x-vercel-skip-toolbar": "1" } }
-      : {}),
     baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || localPlaywrightBaseUrl,
     trace: isProtectedPreview ? "off" : "on-first-retry",
   },
