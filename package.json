@@ -44,7 +44,7 @@
     "@vitest/coverage-v8": "^4",
     "@zip.js/zip.js": "^2",
     "chrome-launcher": "^1",
-    "doctorderek-cicd": "github:DoctorDerek/DoctorDerekCICD#31f20e9e3515ef44fc191fbf528514d1c367d736",
+    "doctorderek-cicd": "github:DoctorDerek/DoctorDerekCICD#55ef8996ae20c718d70e881faf827f7fbd70ef56",
     "eslint": "^10",
     "eslint-config-flat-gitignore": "^2",
     "eslint-config-prettier": "^10",
