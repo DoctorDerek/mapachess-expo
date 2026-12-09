@@ -6,6 +6,7 @@ import {
 import createArtPackAcquisition, {
   readArtDescriptor,
 } from "@/lib/presentation/createArtPackAcquisition"
+import { retainedCharacterArt } from "@/lib/presentation/retainedArtPacks"
 
 function readBoot(json: string | undefined) {
   if (!json) return undefined
@@ -34,7 +35,11 @@ function readBoot(json: string | undefined) {
 }
 
 const boot = readBoot(process.env.MAPACHESS_CHARACTER_ART)
-const pack = createArtPackAcquisition(boot, readCharacterArtPack)
+const pack = createArtPackAcquisition(
+  boot,
+  readCharacterArtPack,
+  retainedCharacterArt,
+)
 const listeners = new Set<() => void>()
 
 function retryOnReconnect(): void {

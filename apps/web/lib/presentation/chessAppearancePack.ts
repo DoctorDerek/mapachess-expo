@@ -6,7 +6,7 @@ import createArtPackAcquisition, {
   readArtDescriptor,
 } from "@/lib/presentation/createArtPackAcquisition"
 import readIndexedArtPack from "@/lib/presentation/readIndexedArtPack"
-import retainedChessAppearance from "@/lib/presentation/retainedChessAppearance"
+import { retainedChessAppearance } from "@/lib/presentation/retainedArtPacks"
 
 const json = process.env.MAPACHESS_CHESS_APPEARANCE
 const chessAppearancePack = createArtPackAcquisition(

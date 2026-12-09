@@ -33,7 +33,7 @@ export function readArtDescriptor(value: unknown, root: string): Descriptor {
 export default function createArtPackAcquisition(
   descriptor: Descriptor | undefined,
   read: (bytes: ArrayBuffer, count: number) => Lookup,
-  durable?: Readonly<{
+  durable: Readonly<{
     read: (url: string) => Promise<ArrayBuffer | undefined>
     write: (url: string, bytes: ArrayBuffer) => Promise<void>
     remove: (url: string) => Promise<void>
@@ -63,6 +63,15 @@ export default function createArtPackAcquisition(
 
   async function acquire(build: Descriptor) {
     await waitForFirstContentfulPaint()
+    const saved = await durable.read(build.url).catch(() => undefined)
+    if (saved) {
+      try {
+        await publishRetained(saved, build)
+        return
+      } catch {
+        await durable.remove(build.url).catch(() => undefined)
+      }
+    }
     const cache =
       typeof caches === "undefined"
         ? undefined
@@ -70,19 +79,12 @@ export default function createArtPackAcquisition(
     const retained = await cache?.match(build.url).catch(() => undefined)
     if (retained) {
       try {
-        await publishRetained(await retained.arrayBuffer(), build)
+        const bytes = await retained.arrayBuffer()
+        await publishRetained(bytes, build)
+        void durable.write(build.url, bytes).catch(() => undefined)
         return
       } catch {
         await cache?.delete(build.url).catch(() => false)
-      }
-    }
-    const saved = await durable?.read(build.url).catch(() => undefined)
-    if (saved) {
-      try {
-        await publishRetained(saved, build)
-        return
-      } catch {
-        await durable?.remove(build.url).catch(() => undefined)
       }
     }
     const response = await fetch(build.url, {
@@ -93,7 +95,7 @@ export default function createArtPackAcquisition(
     const copy = cache ? response.clone() : undefined
     const bytes = await response.arrayBuffer()
     publish(bytes, build.count)
-    void durable?.write(build.url, bytes).catch(() => undefined)
+    void durable.write(build.url, bytes).catch(() => undefined)
     if (copy) void cache?.put(build.url, copy).catch(() => undefined)
   }
 
