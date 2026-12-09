@@ -95,8 +95,55 @@ test("routes board focus, own-piece cycling, hints, menu and nested Back without
   await expect(page.locator('[data-player-action="menu"]')).toBeFocused()
   await press(page, 3)
   await expect(e2).toBeFocused()
+  const keyboard = await page.evaluateHandle(() => {
+    const focus = () => ({
+      target: document.activeElement?.tagName,
+      role: document.activeElement?.getAttribute("role"),
+      menu: document.activeElement?.matches('[data-player-action="menu"]'),
+      board: Boolean(document.activeElement?.closest('[role="grid"]')),
+    })
+    const observed: string[] = []
+    const record = (stage: string, event: KeyboardEvent) => {
+      observed.push(
+        [stage, event.code, event.isTrusted, event.defaultPrevented].join("/"),
+      )
+    }
+    window.addEventListener("keydown", (event) => record("capture", event), {
+      capture: true,
+      once: true,
+    })
+    window.addEventListener("keydown", (event) => record("bubble", event), {
+      once: true,
+    })
+    const before = focus()
+    return () => ({
+      before,
+      after: focus(),
+      observed,
+      device: document
+        .querySelector("[data-input-method]")
+        ?.getAttribute("data-input-method"),
+      windowFocused: document.hasFocus(),
+      secure: window.isSecureContext,
+      toolbar: Boolean(
+        document.querySelector("vercel-live-feedback, vercel-toolbar"),
+      ),
+      feedbackScript: Array.from(document.scripts).some((script) =>
+        script.src.startsWith("https://vercel.live/"),
+      ),
+    })
+  })
   await page.keyboard.press("c")
-  await expect(page.locator('[data-player-action="menu"]')).toBeFocused()
+  try {
+    await expect(page.locator('[data-player-action="menu"]')).toBeFocused()
+  } catch (error) {
+    const observed = await keyboard.evaluate((read) => read())
+    throw new Error("Keyboard focus observations " + JSON.stringify(observed), {
+      cause: error,
+    })
+  } finally {
+    await keyboard.dispose()
+  }
   await page.keyboard.press("c")
   await expect(e2).toBeFocused()
   const before = await savedProfile(page)
