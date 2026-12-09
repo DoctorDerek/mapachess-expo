@@ -29,6 +29,7 @@ jobs:
     with:
       trusted-oidc: true
       prepare-command: pnpm --filter @mapachess/profile... build
+      shared-preview-smoke-grep: "(produces actual PNG and animated GIF files without changing the profile|opens cold Settings with one appearance request and uses retained members on return|plays standard offline after a selected mode and restores both plies with the origin stopped)$"
 
   recover:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
