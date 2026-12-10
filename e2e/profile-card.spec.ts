@@ -471,6 +471,7 @@ test("saves appearance explicitly, keeps preview drafts and returns through Back
 })
 
 test("produces actual PNG and animated GIF files without changing the profile", async ({
+  context,
   page,
 }, testInfo) => {
   test.setTimeout(90000)
@@ -551,7 +552,6 @@ test("produces actual PNG and animated GIF files without changing the profile", 
   const pngPath = testInfo.outputPath("profile.png")
   await (await pngDownload).saveAs(pngPath)
   const png = await readFile(pngPath)
-  expectSingleCharacterArtRequest(characterRequests)
   expect(png.subarray(0, 8)).toEqual(
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
   )
@@ -587,6 +587,43 @@ test("produces actual PNG and animated GIF files without changing the profile", 
   })
   expect(await savedProfile(page)).toEqual(before)
   expect(errors).toEqual([])
+  expectSingleCharacterArtRequest(characterRequests)
+  const timing = await page.evaluate((paths) => {
+    const pack = performance
+      .getEntriesByType("resource")
+      .find((entry) => paths.includes(new URL(entry.name).pathname))
+    if (!pack) throw new Error("Missing timing for the cold character pack")
+    return {
+      url: pack.name,
+      start: pack.startTime,
+      paint: performance.getEntriesByName("first-contentful-paint", "paint")[0]
+        ?.startTime,
+    }
+  }, characterRequests)
+  if (timing.paint !== undefined) {
+    expect(timing.start).toBeGreaterThanOrEqual(timing.paint)
+  } else {
+    testInfo.annotations.push({
+      type: "verification-limit",
+      description: "This browser exposed no first-contentful-paint timestamp.",
+    })
+  }
+  await expect
+    .poll(() =>
+      page.evaluate(async (url) => (await caches.match(url))?.ok, timing.url),
+    )
+    .toBe(true)
+  const returned = await context.newPage()
+  const returnRequests = trackCharacterArtRequests(returned)
+  await page.close()
+  await returned.goto("/")
+  await returned
+    .getByRole("button", { name: "Share profile card", exact: true })
+    .click()
+  await expect(
+    returned.getByRole("button", { name: "Save GIF", exact: true }),
+  ).toBeEnabled({ timeout: 60000 })
+  expect(returnRequests).toEqual([])
 })
 
 test("keeps medal labels and recovers an unavailable medal image without changing progress", async ({

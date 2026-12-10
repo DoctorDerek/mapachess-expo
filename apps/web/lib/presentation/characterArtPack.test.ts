@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto"
+import { IDBFactory } from "fake-indexeddb"
 import { afterEach, expect, it, vi } from "vitest"
 import { presentationAssetSource } from "@mapachess/match-presentation/presentation-assets"
 import { CHARACTER_PACK_ROOT } from "@/assets/characterArtPaths"
 import { readCharacterArtPack } from "@/lib/presentation/characterArtFormat"
 import { ART_PACK_HEADER_BYTES } from "@/lib/presentation/readIndexedArtPack"
+import { retainedCharacterArt } from "@/lib/presentation/retainedArtPacks"
 
 const hero = "profile/hero/fixture.png"
 const animal = "battle/fixture.png"
@@ -110,6 +112,33 @@ it("shares acquisition, retries a failure, and reopens from verified storage wit
   ).resolves.toBe(resolved[1])
   expect(fetch).toHaveBeenCalledTimes(2)
 })
+
+it.each(["missing", "corrupt"] as const)(
+  "restores a %s durable release from verified Cache Storage without fetching",
+  async (release) => {
+    vi.stubEnv("MAPACHESS_CHARACTER_ART", descriptor)
+    vi.stubGlobal("document", { visibilityState: "hidden" })
+    vi.stubGlobal("indexedDB", new IDBFactory())
+    if (release === "corrupt")
+      await retainedCharacterArt.write(url, new Uint8Array([0]).buffer)
+    vi.stubGlobal("caches", {
+      open: async () => ({ match: async () => new Response(bytes) }),
+    })
+    const fetch = vi.fn(() => {
+      throw new Error("The verified character pack must not be requested again")
+    })
+    vi.stubGlobal("fetch", fetch)
+    const source = presentationAssetSource(hero)
+    const first = await import("./characterArtPack")
+    const artwork = await first.resolveArtSource(source)
+    await expect.poll(() => retainedCharacterArt.read(url)).toEqual(bytes)
+    vi.stubGlobal("caches", undefined)
+    vi.resetModules()
+    const returned = await import("./characterArtPack")
+    await expect(returned.resolveArtSource(source)).resolves.toBe(artwork)
+    expect(fetch).not.toHaveBeenCalled()
+  },
+)
 
 it.each(["during failure", "after failure"] as const)(
   "recovers interested portraits once when connectivity returns %s",
