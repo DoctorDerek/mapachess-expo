@@ -588,7 +588,7 @@ test("produces actual PNG and animated GIF files without changing the profile", 
   expect(await savedProfile(page)).toEqual(before)
   expect(errors).toEqual([])
   expectSingleCharacterArtRequest(characterRequests)
-  const timing = await page.evaluate((paths) => {
+  const { url, ...timing } = await page.evaluate((paths) => {
     const pack = performance
       .getEntriesByType("resource")
       .find((entry) => paths.includes(new URL(entry.name).pathname))
@@ -596,10 +596,22 @@ test("produces actual PNG and animated GIF files without changing the profile", 
     return {
       url: pack.name,
       start: pack.startTime,
+      visibility: document.visibilityState,
+      visibilityChanges:
+        typeof PerformanceObserver !== "undefined" &&
+        PerformanceObserver.supportedEntryTypes?.includes("visibility-state")
+          ? performance
+              .getEntriesByType("visibility-state")
+              .map(({ name, startTime }) => ({ name, startTime }))
+          : undefined,
       paint: performance.getEntriesByName("first-contentful-paint", "paint")[0]
         ?.startTime,
     }
   }, characterRequests)
+  testInfo.annotations.push({
+    type: "character-art-timing",
+    description: JSON.stringify(timing),
+  })
   if (timing.paint !== undefined) {
     expect(timing.start).toBeGreaterThanOrEqual(timing.paint)
   } else {
@@ -610,7 +622,7 @@ test("produces actual PNG and animated GIF files without changing the profile", 
   }
   await expect
     .poll(() =>
-      page.evaluate(async (url) => (await caches.match(url))?.ok, timing.url),
+      page.evaluate(async (packUrl) => (await caches.match(packUrl))?.ok, url),
     )
     .toBe(true)
   const returned = await context.newPage()
