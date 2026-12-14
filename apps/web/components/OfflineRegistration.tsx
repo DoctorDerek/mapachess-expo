@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { isInstalledWindow } from "@/lib/offline/installedGame"
 
 export default function OfflineRegistration() {
   useEffect(() => {
@@ -10,6 +11,7 @@ export default function OfflineRegistration() {
     )
       return
     const register = () => {
+      if (navigator.serviceWorker.controller && isInstalledWindow()) return
       void navigator.serviceWorker
         .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .catch(() => undefined)

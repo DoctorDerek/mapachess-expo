@@ -42,13 +42,13 @@ describe("server-rendered first arrival and site boundaries", () => {
     expect(metadata.alternates?.canonical).toBe("/")
   })
 
-  it("wires the privacy sanitizer to production analytics rather than exposing navigation query data", () => {
+  it("defers production analytics until the browser identifies an online website visit", () => {
     vi.stubEnv("VERCEL_ENV", "production")
     renderToStaticMarkup(
       createElement(RootLayout, {
         children: createElement("main", null, "Owned page content"),
       }),
     )
-    expect(analytics.beforeSend).toBe(sanitizeWebsiteAnalyticsEvent)
+    expect(analytics.beforeSend).toBeNull()
   })
 })
