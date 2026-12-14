@@ -2,6 +2,16 @@ import type { PrecacheEntry } from "serwist"
 import { CHARACTER_PACK_ROOT } from "@/assets/characterArtPaths"
 import { CHESS_APPEARANCE_PACK_ROOT } from "@/assets/chessAppearancePaths"
 
+export type OfflineFile = Readonly<{
+  url: string
+  key: string
+  integrity: string
+}>
+
+export function finalizedAfterPrerender(path: string) {
+  return path.endsWith("/_ssgManifest.js")
+}
+
 export const SELECTED_ART_CACHE = "mapachess-selected-art"
 
 const isOptionalArtwork = (path: string) =>
@@ -14,9 +24,9 @@ const isOptionalArtwork = (path: string) =>
 export default function partitionOfflineAssets(
   entries: readonly (string | PrecacheEntry)[],
   origin: string,
-): { core: (string | PrecacheEntry)[]; art: ReadonlyMap<string, string> } {
+) {
   const core: (string | PrecacheEntry)[] = []
-  const art = new Map<string, string>()
+  const art = new Map<string, OfflineFile>()
   for (const entry of entries) {
     const url = new URL(typeof entry === "string" ? entry : entry.url, origin)
     if (url.origin !== origin) continue
@@ -24,6 +34,7 @@ export default function partitionOfflineAssets(
       core.push(entry)
       continue
     }
+    const source = url.href
     if (
       typeof entry !== "string" &&
       entry.revision &&
@@ -31,7 +42,11 @@ export default function partitionOfflineAssets(
       !url.pathname.startsWith(CHESS_APPEARANCE_PACK_ROOT + "/")
     )
       url.searchParams.set("revision", entry.revision)
-    art.set(url.pathname, url.href)
+    art.set(url.pathname, {
+      url: source,
+      key: url.href,
+      integrity: typeof entry === "string" ? "" : (entry.integrity ?? ""),
+    })
   }
   return { core, art }
 }

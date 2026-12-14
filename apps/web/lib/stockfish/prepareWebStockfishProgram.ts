@@ -42,6 +42,14 @@ function programFile(artifact: StockfishWebRuntimeArtifact) {
     return hash.every((byte, index) => byte === digest[index])
   }
 
+  async function cachedBytes(cache: Cache | undefined) {
+    const bytes = await cache
+      ?.match(key)
+      .then((response) => response?.arrayBuffer())
+      .catch(() => undefined)
+    if (bytes && (await verified(bytes))) return bytes
+  }
+
   async function read(
     cache: Cache | undefined,
     saved: ArrayBuffer | undefined,
@@ -50,75 +58,116 @@ function programFile(artifact: StockfishWebRuntimeArtifact) {
       unpersisted = undefined
       return saved
     }
-    if (unpersisted) return unpersisted
-    const cached = await cache
-      ?.match(key)
-      .then((response) => response?.arrayBuffer())
-      .catch(() => undefined)
-    if (cached && (await verified(cached))) return cached
-    const response = await fetch(url, { integrity })
-    if (!response.ok) throw Error("Unable to load " + artifact.fileName)
-    const bytes = await response.arrayBuffer()
-    if (!(await verified(bytes)))
-      throw Error("Incomplete or invalid " + artifact.fileName)
-    unpersisted = bytes
-    return bytes
-  }
-
-  return {
-    acquire(cache: Cache | undefined, saved: ArrayBuffer | undefined) {
-      inFlight ??= read(cache, saved).finally(() => {
-        inFlight = undefined
-      })
-      return inFlight
-    },
-    async cacheDownload(cache: Cache | undefined) {
-      if (!cache || !unpersisted) return
+    if (!unpersisted) {
+      const cached = await cachedBytes(cache)
+      if (cached) return cached
+      const response = await fetch(url, { integrity })
+      if (!response.ok) throw Error("Unable to load " + artifact.fileName)
+      const bytes = await response.arrayBuffer()
+      if (!(await verified(bytes)))
+        throw Error("Incomplete or invalid " + artifact.fileName)
+      unpersisted = bytes
+    }
+    const bytes = unpersisted
+    if (cache) {
       try {
-        await cache.put(key, new Response(unpersisted))
+        await cache.put(key, new Response(bytes))
         unpersisted = undefined
       } catch {
         // ONE-TIME EXCEPTION: Keep verified bytes when persistent storage is full.
       }
+    }
+    return bytes
+  }
+
+  function acquire(cache: Cache | undefined, saved?: ArrayBuffer) {
+    inFlight ??= read(cache, saved).finally(() => {
+      inFlight = undefined
+    })
+    return inFlight
+  }
+
+  return {
+    url,
+    key,
+    acquire,
+    async stage(cache: Cache, saved?: ArrayBuffer) {
+      const bytes = await acquire(cache, saved)
+      if (!(await cachedBytes(cache))) {
+        await cache.put(key, new Response(bytes))
+        if (!(await cachedBytes(cache)))
+          throw Error("Stockfish member was not retained")
+      }
+      return bytes
     },
   }
 }
 
 const loaderFile = programFile(loader)
 const binaryFile = programFile(binary)
+export const stockfishFiles = [loaderFile, binaryFile] as const
 
 async function openProgramCache() {
   return globalThis.caches?.open(cacheName)
 }
 
-async function acquireProgram() {
-  // 1. Read the committed pair and the independent HTTP responses before fetching.
+export async function serveStockfishFile(path: string) {
+  const member = stockfishFiles.find((file) => file.url === path)
+  if (!member) throw Error("Unknown chess program member")
+  const bytes = await member.acquire(
+    await openProgramCache().catch(() => undefined),
+  )
+  return new Response(bytes, {
+    headers: {
+      "Content-Type":
+        member === binaryFile ? "application/wasm" : "text/javascript",
+    },
+  })
+}
+
+async function savedProgram() {
+  // ONE-TIME EXCEPTION: Online chess can use memory when storage is denied.
+  return retainedProgram.read(release).catch(() => undefined)
+}
+
+async function acquireProgram(mode: "play" | "stage" | "installed") {
+  // 1. A completed member survives interruption independently of its sibling.
   const [saved, cache] = await Promise.all([
-    // ONE-TIME EXCEPTION: Online chess can use memory when storage is denied.
-    retainedProgram.read(release).catch(() => undefined),
+    savedProgram(),
     openProgramCache().catch(() => undefined),
   ])
-  const [loaderBytes, binaryBytes] = await Promise.all([
-    loaderFile.acquire(cache, saved?.loader),
-    binaryFile.acquire(cache, saved?.binary),
-  ])
-  // 2. Commit both verified members together before exposing two cache keys.
-  if (saved?.loader !== loaderBytes || saved.binary !== binaryBytes)
+  const member = (file: typeof loaderFile, bytes?: ArrayBuffer) => {
+    if (mode === "play") return file.acquire(cache, bytes)
+    if (!cache) throw Error("Offline program storage unavailable")
+    return file.stage(cache, bytes)
+  }
+  const transfer = [
+    member(loaderFile, saved?.loader),
+    member(binaryFile, saved?.binary),
+  ] as const
+  if (mode !== "play") await Promise.allSettled(transfer)
+  const [loaderBytes, binaryBytes] = await Promise.all(transfer)
+  // 2. Only the active release may replace the committed, verified pair.
+  if (
+    mode !== "stage" &&
+    (saved?.loader !== loaderBytes || saved.binary !== binaryBytes)
+  )
     await retainedProgram
       .write(release, { loader: loaderBytes, binary: binaryBytes })
       .catch(() => undefined)
-  // 3. Preserve a second path for browsers that deny IndexedDB or evict a store.
-  await Promise.all([
-    loaderFile.cacheDownload(cache),
-    binaryFile.cacheDownload(cache),
-  ])
-  return [new Blob([loaderBytes]), new Blob([binaryBytes])] as const
+  return [loaderBytes, binaryBytes] as const
+}
+
+export async function prepareInstalledStockfish(mode: "stage" | "installed") {
+  await acquireProgram(mode)
 }
 
 export function loadWebStockfishBytes(): Promise<readonly [Blob, Blob]> {
-  pending ??= acquireProgram().finally(() => {
-    pending = null
-  })
+  pending ??= acquireProgram("play")
+    .then(([js, wasm]) => [new Blob([js]), new Blob([wasm])] as const)
+    .finally(() => {
+      pending = null
+    })
   return pending
 }
 

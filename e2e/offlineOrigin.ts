@@ -8,6 +8,7 @@ export default async function startOrigin(
   upstream: string,
   request: APIRequestContext,
   onRequest?: (url: URL) => void,
+  documentScripts?: "same-origin",
 ) {
   const server = createServer(async (input, output) => {
     try {
@@ -27,6 +28,14 @@ export default async function startOrigin(
       const response = await request.get(destination.href, { maxRedirects: 0 })
       try {
         const headers = response.headers()
+        if (
+          documentScripts === "same-origin" &&
+          headers["content-type"]?.startsWith("text/html")
+        )
+          output.setHeader(
+            "Content-Security-Policy",
+            "script-src-elem 'self' 'unsafe-inline' blob: data:",
+          )
         output
           .writeHead(response.status(), {
             "Content-Type":

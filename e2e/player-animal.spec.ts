@@ -24,6 +24,43 @@ async function openStoryPlayerChoices(page: Page): Promise<void> {
   ).toBeVisible({ timeout: 30000 })
 }
 
+test("replaces a failed animal portrait on reconnect without reloading or changing the selection", async ({
+  page,
+}) => {
+  let offline = true
+  let recovered = 0
+  await page.route(
+    "**/generated/presentation-assets/characters/*.pack",
+    async (route) => {
+      if (offline) return route.abort("internetdisconnected")
+      recovered++
+      await route.fallback()
+    },
+  )
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: "Customize profile card", exact: true })
+    .click()
+  await chooseDressingCategory(page, "Animal")
+  const selected = page.getByRole("radio", { name: /Raccoon/ })
+  const chicken = page.getByRole("radio", { name: /Chicken/ }).locator("..")
+  const fallback = chicken.getByText("Chicken Stockfish", { exact: true })
+  await expect(selected).toBeChecked()
+  await expect(fallback).toBeVisible()
+  const initial = await page.evaluate(() => performance.timeOrigin)
+  offline = false
+  await page.evaluate(() => window.dispatchEvent(new Event("online")))
+  await expect(chicken.getByTestId("animal-artwork")).toHaveCSS(
+    "background-image",
+    /data:image\/webp/,
+  )
+  await expect(fallback).toHaveCount(0)
+  await expect(selected).toBeChecked()
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(initial)
+  expect(recovered).toBe(1)
+})
+
 test("opens the complete locked roster from the selected animal and keeps it keyboard-scrollable", async ({
   page,
 }) => {
