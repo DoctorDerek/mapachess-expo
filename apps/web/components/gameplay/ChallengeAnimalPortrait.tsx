@@ -62,7 +62,7 @@ export default function ChallengeAnimalPortrait({
     [opponent.id, calmOrdinal],
   )
   const step = presentation.kind === "sprite" ? presentation.steps[0] : null
-  useCharacterArtPack(near && step !== null)
+  const artReady = useCharacterArtPack(near && step !== null)
   const [initialStep] = useState(step)
   const initialFrameStyle =
     initialStep === null
@@ -183,6 +183,7 @@ export default function ChallengeAnimalPortrait({
     }
   }, [
     isPlaying,
+    artReady,
     attentionOrdinal,
     attentionActor,
     attentionSteps,
