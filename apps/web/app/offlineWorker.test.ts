@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import createOfflineArtwork from "../lib/offline/createOfflineArtwork"
+import { PREPARE_INSTALLED_GAME } from "../lib/offline/installedGame"
 import partitionOfflineAssets from "../lib/offline/partitionOfflineAssets"
+import Icon from "./icon"
+import { GET as installIcon } from "./install-icon/[size]/route"
+import manifest from "./manifest"
 
 type WorkerConfiguration = {
   precacheEntries: unknown[]
@@ -41,25 +45,29 @@ vi.mock("serwist", () => ({
   },
 }))
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.clearAllMocks()
   worker.shell.clear()
   worker.hashes.clear()
 })
 
+const portrait = "coach portrait"
 async function setup() {
-  const manifest = [
+  const entries = [
     { url: "/", revision: "app-1" },
     {
       url: "/generated/presentation-assets/coach/neutral.png",
       revision: "art-1",
+      integrity:
+        "sha256-" + createHash("sha256").update(portrait).digest("base64"),
     },
   ]
   const scope = Object.assign(new EventTarget(), {
     location: new URL("https://mapachess.test"),
-    __SW_MANIFEST: manifest,
+    __SW_MANIFEST: entries,
   })
-  const art = partitionOfflineAssets(manifest, scope.location.origin).art
+  const art = partitionOfflineAssets(entries, scope.location.origin).art
   const current = art.values().next().value
   if (current === undefined)
     throw new Error("The manifest must contain versioned art.")
@@ -69,7 +77,7 @@ async function setup() {
   const retained = new Request(current.key)
   const remove = vi.fn<(request: Request) => Promise<boolean>>(async () => true)
   const files = new Map<string, Response>()
-  const open = vi.fn(async () => ({
+  const open = vi.fn(async (_name: string) => ({
     match: async (key: string) => files.get(key)?.clone(),
     put: async (key: string, response: Response) => {
       files.set(key, response)
@@ -78,13 +86,41 @@ async function setup() {
     delete: remove,
   }))
   vi.stubGlobal("self", scope)
-  vi.stubGlobal("caches", { open, has: async () => false })
+  vi.stubGlobal("caches", {
+    open,
+    has: async (name: string) => open.mock.calls.some(([key]) => key === name),
+  })
   vi.resetModules()
   await import("./sw")
   const configuration = worker.configuration
   if (configuration === null)
     throw new Error("The offline worker must register its policy.")
-  return { scope, configuration, art, stale, retained, remove, open, files }
+  function dispatch(
+    type: "install" | "activate" | "message",
+    data?: string,
+    origin = scope.location.origin,
+  ) {
+    const pending: Promise<unknown>[] = []
+    scope.dispatchEvent(
+      Object.assign(new Event(type), {
+        data,
+        origin,
+        waitUntil: (promise: Promise<unknown>) => pending.push(promise),
+      }),
+    )
+    return Promise.all(pending)
+  }
+  return {
+    scope,
+    configuration,
+    art,
+    stale,
+    retained,
+    remove,
+    open,
+    files,
+    dispatch,
+  }
 }
 
 describe("offline worker application policy at its platform boundary", () => {
@@ -174,21 +210,14 @@ describe("offline worker application policy at its platform boundary", () => {
   })
 
   it("keys known art by its manifest revision, leaves unknown requests alone, and deletes only stale cached artwork on activation", async () => {
-    const { scope, art, stale, retained, remove, open } = await setup()
+    const { scope, art, stale, retained, remove, open, dispatch } =
+      await setup()
     const path = "/generated/presentation-assets/coach/neutral.png"
     expect(art.get(path)?.key).toBe(
       scope.location.origin + path + "?revision=art-1",
     )
     expect(art.has("/unknown.png")).toBe(false)
-    let completed: Promise<unknown> | undefined
-    scope.dispatchEvent(
-      Object.assign(new Event("activate"), {
-        waitUntil: (promise: Promise<unknown>) => {
-          completed = promise
-        },
-      }),
-    )
-    await completed
+    await dispatch("activate")
     expect(worker.activate).toHaveBeenCalledOnce()
     expect(open).toHaveBeenCalledWith("mapachess-selected-art")
     expect(remove.mock.calls.map(([request]) => request.url)).toEqual([
@@ -262,7 +291,7 @@ describe("installed artwork transfer and retention", () => {
 })
 
 it("checks the website shell without acquiring optional downloads and rejects a broken replacement", async () => {
-  const { scope, open, files } = await setup()
+  const { scope, open, files, dispatch } = await setup()
   const root = scope.location.href
   const key = root + "?revision=2"
   const chunk = root + "_next/static/boot.js"
@@ -281,15 +310,6 @@ it("checks the website shell without acquiring optional downloads and rejects a 
       ),
   )
   vi.stubGlobal("fetch", api)
-  function install() {
-    const pending: Promise<unknown>[] = []
-    scope.dispatchEvent(
-      Object.assign(new Event("install"), {
-        waitUntil: (p: Promise<unknown>) => pending.push(p),
-      }),
-    )
-    return Promise.all(pending)
-  }
   worker.hashes.set(chunk, integrity)
   api.mockResolvedValueOnce(
     new Response(
@@ -297,11 +317,13 @@ it("checks the website shell without acquiring optional downloads and rejects a 
       { headers: { "Content-Type": "text/html" } },
     ),
   )
-  await expect(install()).rejects.toThrow("Invalid offline shell resource")
+  await expect(dispatch("install")).rejects.toThrow(
+    "Invalid offline shell resource",
+  )
   expect(files.has(key)).toBe(false)
   expect(await files.get(root + "?revision=1")?.text()).toBe("previous game")
-  await install()
-  await install()
+  await dispatch("install")
+  await dispatch("install")
   expect(files.has(key)).toBe(true)
   expect(api).toHaveBeenCalledTimes(2)
   expect(open.mock.calls.flat()).toEqual([
@@ -309,4 +331,120 @@ it("checks the website shell without acquiring optional downloads and rejects a 
     "current-shell",
     "current-shell",
   ])
+})
+
+it("repairs the installed identity with the released manifest and icons and reuses the verified shell", async () => {
+  const { scope, files, dispatch } = await setup()
+  const base = scope.location.origin
+  const metadata = manifest()
+  const favicon = Icon()
+  const resources = new Map<string, Response>([
+    [base + "/manifest.webmanifest", Response.json(metadata)],
+    [base + "/icon", favicon],
+    [
+      base + "/_next/static/build/_ssgManifest.js",
+      new Response("self.__SSG_MANIFEST=new Set()", {
+        headers: { "Content-Type": "application/javascript" },
+      }),
+    ],
+  ])
+  for (const icon of metadata.icons ?? []) {
+    const size = icon.sizes?.split("x")[0]
+    if (!size) throw Error("Missing install icon size")
+    const url = new URL(icon.src, base)
+    resources.set(
+      url.href,
+      await installIcon(new Request(url), {
+        params: Promise.resolve({ size }),
+      }),
+    )
+  }
+  const released = new Map<string, ArrayBuffer>()
+  for (const [url, response] of resources) {
+    released.set(url, await response.clone().arrayBuffer())
+    worker.shell.set(url, url)
+  }
+  const identity = base + "/manifest.webmanifest"
+  files.set(
+    identity,
+    Response.json({ ...metadata, icons: metadata.icons?.slice(1) }),
+  )
+  const wrongSize = metadata.icons?.[0]
+  if (!wrongSize) throw Error("Expected a standalone icon")
+  files.set(base + wrongSize.src, favicon.clone())
+  const download = vi.fn(async (url: string) => {
+    const response = resources.get(url)
+    if (!response) throw Error("Unexpected shell download")
+    return response.clone()
+  })
+  vi.stubGlobal("fetch", download)
+  await dispatch("install")
+  expect(await files.get(identity)?.clone().json()).toEqual(metadata)
+  for (const [url, bytes] of released)
+    expect(await files.get(url)?.clone().arrayBuffer()).toEqual(bytes)
+  await dispatch("install")
+  expect(download.mock.calls.map(([url]) => url).toSorted()).toEqual(
+    [...resources.keys()].toSorted(),
+  )
+})
+
+it("refuses an invalid install manifest and a prerender placeholder without replacing the saved shell", async () => {
+  const { scope, files, dispatch } = await setup()
+  const url = scope.location.origin + "/manifest.webmanifest"
+  worker.shell.set(url, url)
+  files.set(url, new Response("{"))
+  const fetchFile = vi.fn(async () =>
+    Response.json({ ...manifest(), start_url: "/unavailable" }),
+  )
+  vi.stubGlobal("fetch", fetchFile)
+  await expect(dispatch("install")).rejects.toThrow(
+    "Invalid offline shell resource",
+  )
+  expect(await files.get(url)?.text()).toBe("{")
+  worker.shell.clear()
+  const script = scope.location.origin + "/_next/static/build/_ssgManifest.js"
+  worker.shell.set(script, script)
+  fetchFile.mockResolvedValueOnce(
+    new Response("placeholder", {
+      headers: { "Content-Type": "application/javascript" },
+    }),
+  )
+  await expect(dispatch("install")).rejects.toThrow(
+    "Invalid offline shell resource",
+  )
+  expect(files.has(script)).toBe(false)
+})
+
+it("accepts only the installation signal from this origin, joins duplicate requests and stages repairs after interruption", async () => {
+  const { dispatch, files, retained } = await setup()
+  const program = await import("../lib/stockfish/prepareWebStockfishProgram")
+  const transfer = Promise.withResolvers<void>()
+  const engine = vi
+    .spyOn(program, "prepareInstalledStockfish")
+    .mockResolvedValue(undefined)
+    .mockImplementationOnce(() => transfer.promise)
+  const fetchFile = vi.fn(async () => new Response(portrait))
+  vi.stubGlobal("fetch", fetchFile)
+  await dispatch("message", PREPARE_INSTALLED_GAME, "https://outside.test")
+  await dispatch("message", "unrelated")
+  expect(engine).not.toHaveBeenCalled()
+  expect(fetchFile).not.toHaveBeenCalled()
+
+  const first = dispatch("message", PREPARE_INSTALLED_GAME)
+  const joined = dispatch("message", PREPARE_INSTALLED_GAME)
+  await vi.waitFor(() => expect(files.has(retained.url)).toBe(true))
+  expect(engine.mock.calls).toEqual([["installed"]])
+  const failures = Promise.all(
+    [first, joined].map((task) =>
+      expect(task).rejects.toThrow("Program interrupted"),
+    ),
+  )
+  transfer.reject(Error("Program interrupted"))
+  await failures
+
+  await dispatch("install")
+  await dispatch("message", PREPARE_INSTALLED_GAME)
+  expect(engine.mock.calls).toEqual([["installed"], ["stage"], ["installed"]])
+  expect(fetchFile).toHaveBeenCalledOnce()
+  expect(await files.get(retained.url)?.text()).toBe(portrait)
 })
