@@ -5,6 +5,7 @@ import loadCatalog from "../packages/localization/src/catalog.js"
 import { COACH_COLLECTIONS } from "../packages/match-presentation/src/coachPortrait.js"
 import type { MatchVariant } from "../packages/match/src/matchVariant.js"
 import { firstArrivalTest as test } from "./fixtures.js"
+import observeOfflineTraffic from "./observeOfflineTraffic.js"
 import startOrigin from "./offlineOrigin.js"
 import savedProfile from "./savedProfile.js"
 
@@ -176,17 +177,22 @@ for (const [variant, previous] of [
     browserName,
     baseURL,
     request,
-  }) => {
+  }, testInfo) => {
     const installed = previous === "fresh installation"
     test.setTimeout(installed ? 120_000 : 90_000)
     if (!baseURL) throw Error("A built web target is required")
     const modeTitle = setup.presentations[variant].challenge.title
     const packRequests: string[] = []
     const engineRequests: string[] = []
-    const origin = await startOrigin(baseURL, request, ({ pathname }) => {
-      if (pathname.startsWith(engineRoot)) engineRequests.push(pathname)
-      if (pathname.endsWith(".pack")) packRequests.push(pathname)
-    })
+    const origin = await startOrigin(
+      baseURL,
+      request,
+      ({ pathname }) => {
+        if (pathname.startsWith(engineRoot)) engineRequests.push(pathname)
+        if (pathname.endsWith(".pack")) packRequests.push(pathname)
+      },
+      installed ? "same-origin" : undefined,
+    )
     const context = await browser.newContext({ baseURL: origin.url })
     try {
       const online = await context.newPage()
@@ -312,32 +318,13 @@ for (const [variant, previous] of [
       await online.close()
       await origin.close()
       await expect(fetch(origin.url)).rejects.toThrow()
-      const offlineAttempts: string[] = []
-      const recordNetwork = (url: string, source: string) => {
-        const { protocol, pathname } = new URL(url)
-        if (/^https?:$/.test(protocol) && pathname !== "/sw.js")
-          offlineAttempts.push(source + " " + pathname)
-      }
-      context.on("request", (request) => {
-        if (
-          new URL(request.url()).pathname.startsWith(engineRoot) ||
-          (installed && request.serviceWorker())
-        )
-          recordNetwork(request.url(), "request")
-      })
-      if (installed) {
-        context.on("requestfailed", (request) =>
-          recordNetwork(
-            request.url(),
-            request.failure()?.errorText ?? "failed",
-          ),
-        )
-        if (browserName === "chromium")
-          context.on("response", (response) => {
-            if (!response.fromServiceWorker())
-              recordNetwork(response.url(), "network response")
-          })
-      }
+      const verifyOffline = await observeOfflineTraffic(
+        context,
+        testInfo,
+        origin.url,
+        engineRoot,
+        installed,
+      )
       const board = reopened.getByRole("grid", { name: /Chessboard/ })
       if (existing) {
         await reopenSavedBoard(reopened)
@@ -400,7 +387,7 @@ for (const [variant, previous] of [
         cursor: played.cursor,
         moveIds: played.moveIds,
       })
-      expect(offlineAttempts).toEqual([])
+      await verifyOffline(restored)
     } finally {
       await context.close()
       await origin.close()
