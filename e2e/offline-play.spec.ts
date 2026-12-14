@@ -1,7 +1,8 @@
-import { readFile } from "node:fs/promises"
+import { readdir, readFile } from "node:fs/promises"
 import { expect, type Page } from "@playwright/test"
 import { STOCKFISH_18_WEB_RUNTIME_ARTIFACTS } from "@/packages/stockfish/src/webRuntimeIdentity.js"
 import loadCatalog from "../packages/localization/src/catalog.js"
+import { COACH_COLLECTIONS } from "../packages/match-presentation/src/coachPortrait.js"
 import type { MatchVariant } from "../packages/match/src/matchVariant.js"
 import { firstArrivalTest as test } from "./fixtures.js"
 import startOrigin from "./offlineOrigin.js"
@@ -125,7 +126,46 @@ test("exports animated profile cards with an installed offline shell online and 
   }
 })
 
+async function waitForInstalledArt(page: Page) {
+  const prompts = await readdir("apps/web/public/input-prompts", {
+    recursive: true,
+  })
+  const coach = Object.values(COACH_COLLECTIONS).flatMap(
+    ({ portraits }) => portraits,
+  )
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const cache = await caches.open("mapachess-selected-art")
+          const paths = (await cache.keys()).map(
+            (request) => new URL(request.url).pathname,
+          )
+          return {
+            packs: paths.filter((path) => path.endsWith(".pack")).length,
+            prompts: paths.filter((path) => path.startsWith("/input-prompts/"))
+              .length,
+            portraits: paths.filter((path) => path.includes("/coach/")).length,
+            motion: paths
+              .filter((path) => path.startsWith("/generated/first-arrival/"))
+              .toSorted(),
+          }
+        }),
+      { timeout: 60_000 },
+    )
+    .toEqual({
+      packs: 2,
+      prompts: prompts.filter((path) => /\.(png|svg)$/.test(path)).length,
+      portraits: coach.length,
+      motion: ["ice-cream.riv", "rive.wasm", "rive_fallback.wasm"].map(
+        (name) => "/generated/first-arrival/" + name,
+      ),
+    })
+}
+
 for (const [variant, previous] of [
+  ["standard", "fresh installation"],
+  ["chess960", "fresh installation"],
   ["standard", "selected mode"],
   ["standard", "saved game"],
   ["chess960", "selected mode"],
@@ -133,15 +173,19 @@ for (const [variant, previous] of [
 ] as const) {
   test(`plays ${variant} offline after a ${previous} and restores both plies with the origin stopped`, async ({
     browser,
+    browserName,
     baseURL,
     request,
   }) => {
-    test.setTimeout(90_000)
+    const installed = previous === "fresh installation"
+    test.setTimeout(installed ? 120_000 : 90_000)
     if (!baseURL) throw Error("A built web target is required")
     const modeTitle = setup.presentations[variant].challenge.title
+    const packRequests: string[] = []
     const engineRequests: string[] = []
     const origin = await startOrigin(baseURL, request, ({ pathname }) => {
       if (pathname.startsWith(engineRoot)) engineRequests.push(pathname)
+      if (pathname.endsWith(".pack")) packRequests.push(pathname)
     })
     const context = await browser.newContext({ baseURL: origin.url })
     try {
@@ -150,7 +194,10 @@ for (const [variant, previous] of [
       await online.goto("/")
       await online.getByRole("button", { name: "Start", exact: true }).click()
       expect(engineRequests).toEqual([])
-      await online.getByRole("button", { name: modeTitle, exact: true }).click()
+      if (!installed)
+        await online
+          .getByRole("button", { name: modeTitle, exact: true })
+          .click()
       await online.evaluate(async () => {
         await navigator.serviceWorker.ready
       })
@@ -159,6 +206,21 @@ for (const [variant, previous] of [
           online.evaluate(() => Boolean(navigator.serviceWorker.controller)),
         )
         .toBe(true)
+      if (installed) {
+        await online.evaluate(() =>
+          window.dispatchEvent(new Event("appinstalled")),
+        )
+        await waitForInstalledArt(online)
+        expect(packRequests.toSorted()).toEqual([
+          expect.stringMatching(/^\/generated\/chess-appearance\//),
+          expect.stringMatching(
+            /^\/generated\/presentation-assets\/characters\//,
+          ),
+        ])
+        await context.addInitScript(() =>
+          Object.defineProperty(navigator, "standalone", { value: true }),
+        )
+      }
       await expect
         .poll(
           () =>
@@ -202,7 +264,44 @@ for (const [variant, previous] of [
           (file) => engineRoot + file.fileName,
         ).toSorted(),
       )
-      if (!existing) {
+      if (installed && browserName === "chromium") {
+        const session = await context.newCDPSession(online)
+        await session.send("Network.clearBrowserCache")
+        await session.detach()
+      }
+      if (!existing && !installed) {
+        const release = STOCKFISH_18_WEB_RUNTIME_ARTIFACTS.map(
+          (file) => file.sha256,
+        ).join(".")
+        await expect
+          .poll(
+            () =>
+              online.evaluate(
+                ({ name, release }) =>
+                  new Promise<boolean>((resolve, reject) => {
+                    const open = indexedDB.open(name)
+                    open.onerror = () => reject(open.error)
+                    open.onsuccess = () => {
+                      const database = open.result
+                      const transaction =
+                        database.transaction("verified-program")
+                      const query = transaction
+                        .objectStore("verified-program")
+                        .getKey(release)
+                      transaction.oncomplete = () =>
+                        resolve(query.result === release)
+                      transaction.onabort = () => reject(transaction.error)
+                      database.close()
+                    }
+                  }),
+                { name: programCache, release },
+              ),
+            {
+              message:
+                "Wait for the committed backup before removing the program cache",
+            },
+          )
+          .toBe(true)
         await online.evaluate((name) => caches.delete(name), programCache)
         expect(
           await online.evaluate((name) => caches.has(name), programCache),
@@ -214,10 +313,31 @@ for (const [variant, previous] of [
       await origin.close()
       await expect(fetch(origin.url)).rejects.toThrow()
       const offlineAttempts: string[] = []
+      const recordNetwork = (url: string, source: string) => {
+        const { protocol, pathname } = new URL(url)
+        if (/^https?:$/.test(protocol) && pathname !== "/sw.js")
+          offlineAttempts.push(source + " " + pathname)
+      }
       context.on("request", (request) => {
-        const { pathname } = new URL(request.url())
-        if (pathname.startsWith(engineRoot)) offlineAttempts.push(pathname)
+        if (
+          new URL(request.url()).pathname.startsWith(engineRoot) ||
+          (installed && request.serviceWorker())
+        )
+          recordNetwork(request.url(), "request")
       })
+      if (installed) {
+        context.on("requestfailed", (request) =>
+          recordNetwork(
+            request.url(),
+            request.failure()?.errorText ?? "failed",
+          ),
+        )
+        if (browserName === "chromium")
+          context.on("response", (response) => {
+            if (!response.fromServiceWorker())
+              recordNetwork(response.url(), "network response")
+          })
+      }
       const board = reopened.getByRole("grid", { name: /Chessboard/ })
       if (existing) {
         await reopenSavedBoard(reopened)
