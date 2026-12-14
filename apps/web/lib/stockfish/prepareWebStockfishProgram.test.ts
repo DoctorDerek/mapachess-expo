@@ -342,3 +342,50 @@ it("rejects a same-length replacement and never commits a partial program", asyn
   await expect(loadWebStockfishBytes()).rejects.toThrow(binary.fileName)
   expect(await database.read(release)).toBeUndefined()
 })
+
+it("shares the loader with play and resumes only the missing member across worker restarts", async () => {
+  vi.stubGlobal("indexedDB", new IDBFactory())
+  const files = new Map<string, Response>()
+  vi.stubGlobal("caches", {
+    open: async () => ({
+      match: async (key: string) => files.get(key)?.clone(),
+      put: async (key: string, value: Response) => {
+        files.set(key, value)
+      },
+    }),
+  })
+  const first = await import("./prepareWebStockfishProgram")
+  const webLoader = "/stockfish-runtime/" + loader.fileName
+  const wasm = "/stockfish-runtime/" + binary.fileName
+  const transfer = Promise.withResolvers<Response>()
+  let interrupted = true
+  const network = vi.fn(async (url: string) => {
+    if (url === webLoader) return transfer.promise
+    return interrupted
+      ? new Response(null, { status: 503 })
+      : new Response(new Uint8Array(binary.byteLength))
+  })
+  vi.stubGlobal("fetch", network)
+  const background = first.prepareInstalledStockfish("installed")
+  await vi.waitFor(() => expect(network).toHaveBeenCalledTimes(2))
+  const page = first.serveStockfishFile(webLoader)
+  transfer.resolve(new Response(new Uint8Array(loader.byteLength)))
+  expect((await (await page).arrayBuffer()).byteLength).toBe(loader.byteLength)
+  await expect(background).rejects.toThrow(binary.fileName)
+  expect(files.size).toBe(1)
+  expect(await database.read(release)).toBeUndefined()
+  interrupted = false
+  vi.resetModules()
+  const next = await import("./prepareWebStockfishProgram")
+  await next.prepareInstalledStockfish("stage")
+  expect(files.size).toBe(2)
+  expect(await database.read(release)).toBeUndefined()
+  await next.prepareInstalledStockfish("installed")
+  expect(await database.read(release)).toBeDefined()
+  files.clear()
+  await next.prepareInstalledStockfish("installed")
+  expect(files.size).toBe(2)
+  expect(network.mock.calls.map(([url]) => url).sort()).toEqual(
+    [webLoader, wasm, wasm].sort(),
+  )
+})
