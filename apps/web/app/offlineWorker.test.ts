@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import createOfflineArtwork from "../lib/offline/createOfflineArtwork"
 import partitionOfflineAssets from "../lib/offline/partitionOfflineAssets"
 
 type WorkerConfiguration = {
@@ -14,39 +16,35 @@ type WorkerConfiguration = {
   }
   runtimeCaching: {
     matcher: (input: { url: URL }) => boolean
-    handler: {
-      options: {
-        plugins: {
-          cacheKeyWillBeUsed: (input: {
-            request: Request
-          }) => Promise<string | Request>
-        }[]
-      }
-    }
+    handler: (input: { url: URL }) => Promise<Response>
   }[]
   skipWaiting: boolean
   clientsClaim: boolean
 }
 const worker = vi.hoisted(() => ({
   configuration: null as WorkerConfiguration | null,
-  listen: vi.fn(),
+  activate: vi.fn(async () => undefined),
+  shell: new Map<string, string>(),
+  hashes: new Map<string, string>(),
 }))
 vi.mock("serwist", () => ({
   Serwist: class {
     constructor(configuration: WorkerConfiguration) {
       worker.configuration = configuration
     }
-    addEventListeners = worker.listen
-  },
-  CacheFirst: class {
-    constructor(
-      readonly options: WorkerConfiguration["runtimeCaching"][number]["handler"]["options"],
-    ) {}
+    handleActivate = worker.activate
+    precacheStrategy = { cacheName: "current-shell" }
+    getUrlsToPrecacheKeys = () => worker.shell
+    getIntegrityForPrecacheKey = (key: string) => worker.hashes.get(key)
+    handleFetch = vi.fn()
+    handleCache = vi.fn()
   },
 }))
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.clearAllMocks()
+  worker.shell.clear()
+  worker.hashes.clear()
 })
 
 async function setup() {
@@ -68,20 +66,25 @@ async function setup() {
   const stale = new Request(
     "https://mapachess.test/generated/presentation-assets/coach/old.png",
   )
-  const retained = new Request(current)
+  const retained = new Request(current.key)
   const remove = vi.fn<(request: Request) => Promise<boolean>>(async () => true)
+  const files = new Map<string, Response>()
   const open = vi.fn(async () => ({
+    match: async (key: string) => files.get(key)?.clone(),
+    put: async (key: string, response: Response) => {
+      files.set(key, response)
+    },
     keys: async () => [stale, retained],
     delete: remove,
   }))
   vi.stubGlobal("self", scope)
-  vi.stubGlobal("caches", { open })
+  vi.stubGlobal("caches", { open, has: async () => false })
   vi.resetModules()
   await import("./sw")
   const configuration = worker.configuration
   if (configuration === null)
     throw new Error("The offline worker must register its policy.")
-  return { scope, configuration, art, stale, retained, remove, open }
+  return { scope, configuration, art, stale, retained, remove, open, files }
 }
 
 describe("offline worker application policy at its platform boundary", () => {
@@ -125,7 +128,9 @@ describe("offline worker application policy at its platform boundary", () => {
 
   it("normalizes only same-origin deployment queries and caches only declared art without arbitrary query keys", async () => {
     const { configuration } = await setup()
-    expect(worker.listen).toHaveBeenCalledOnce()
+    expect(configuration.precacheEntries).toEqual([
+      { url: "/", revision: "app-1" },
+    ])
     expect(configuration.skipWaiting).toBe(false)
     expect(configuration.clientsClaim).toBe(true)
     const canonical = configuration.precacheOptions.urlManipulation({
@@ -144,6 +149,10 @@ describe("offline worker application policy at its platform boundary", () => {
         url: new URL("https://mapachess.test/"),
       }),
     ).toEqual([])
+    const icons = configuration.precacheOptions.urlManipulation({
+      url: new URL("https://mapachess.test/icon?df2ed45287a0e21d"),
+    })
+    expect(icons.map(String)).toEqual(["https://mapachess.test/icon"])
     const route = configuration.runtimeCaching[0]
     if (route === undefined)
       throw new Error("The selected-art route must exist.")
@@ -165,19 +174,12 @@ describe("offline worker application policy at its platform boundary", () => {
   })
 
   it("keys known art by its manifest revision, leaves unknown requests alone, and deletes only stale cached artwork on activation", async () => {
-    const { scope, configuration, art, stale, retained, remove, open } =
-      await setup()
-    const key = configuration.runtimeCaching[0]?.handler.options.plugins[0]
-    if (key === undefined)
-      throw new Error("Versioned artwork needs its cache-key plugin.")
-    const request = new Request(
-      "https://mapachess.test/generated/presentation-assets/coach/neutral.png?dpl=x",
+    const { scope, art, stale, retained, remove, open } = await setup()
+    const path = "/generated/presentation-assets/coach/neutral.png"
+    expect(art.get(path)?.key).toBe(
+      scope.location.origin + path + "?revision=art-1",
     )
-    expect(await key.cacheKeyWillBeUsed({ request })).toBe(
-      art.get(new URL(request.url).pathname),
-    )
-    const unknown = new Request("https://mapachess.test/unknown.png")
-    expect(await key.cacheKeyWillBeUsed({ request: unknown })).toBe(unknown)
+    expect(art.has("/unknown.png")).toBe(false)
     let completed: Promise<unknown> | undefined
     scope.dispatchEvent(
       Object.assign(new Event("activate"), {
@@ -187,10 +189,124 @@ describe("offline worker application policy at its platform boundary", () => {
       }),
     )
     await completed
+    expect(worker.activate).toHaveBeenCalledOnce()
     expect(open).toHaveBeenCalledWith("mapachess-selected-art")
     expect(remove.mock.calls.map(([request]) => request.url)).toEqual([
       stale.url,
     ])
     expect(remove.mock.calls[0]?.[0]).not.toBe(retained)
   })
+})
+
+describe("installed artwork transfer and retention", () => {
+  const path = "/input-prompts/play.png"
+  const url = "https://mapachess.test" + path
+  const key = url + "?revision=1"
+  const good = new Uint8Array([1, 2, 3])
+  const integrity =
+    "sha256-" + createHash("sha256").update(good).digest("base64")
+  const catalog = new Map([[path, { url, key, integrity }]])
+  it("shares a cold file with live play, verifies each cached read and refetches only damaged bytes", async () => {
+    const files = new Map<string, Response>()
+    const cache = {
+      match: async (name: string) => files.get(name)?.clone(),
+      put: async (name: string, data: Response) => {
+        files.set(name, data)
+      },
+    }
+    vi.stubGlobal("caches", { open: async () => cache })
+    const first = Promise.withResolvers<Response>()
+    const fetchFile = vi
+      .fn(async () => new Response(good))
+      .mockImplementationOnce(() => first.promise)
+    vi.stubGlobal("fetch", fetchFile)
+    const art = createOfflineArtwork(catalog)
+    const transfer = art.prepare("installed")
+    await vi.waitFor(() => expect(fetchFile).toHaveBeenCalledOnce())
+    const demand = art.serve(path)
+    first.resolve(new Response(good))
+    expect(new Uint8Array(await (await demand).arrayBuffer())).toEqual(good)
+    await transfer
+    await createOfflineArtwork(catalog).prepare("stage")
+    expect(fetchFile).toHaveBeenCalledOnce()
+    files.set(key, new Response(new Uint8Array([1, 3, 2])))
+    await art.prepare("installed")
+    expect(fetchFile).toHaveBeenLastCalledWith(url, {
+      integrity,
+      cache: "reload",
+    })
+    expect(fetchFile).toHaveBeenCalledTimes(2)
+    expect(new Uint8Array(await (await art.serve(path)).arrayBuffer())).toEqual(
+      good,
+    )
+    await expect(art.serve("/missing")).rejects.toThrow("Unknown artwork")
+  })
+  it("allows verified live art but rejects a full cache, silently lost writes and invalid replacements", async () => {
+    const put = vi
+      .fn(async () => undefined)
+      .mockRejectedValueOnce(Error("Full"))
+    vi.stubGlobal("caches", {
+      open: async () => ({ match: async () => undefined, put }),
+    })
+    const fetchFile = vi.fn(async () => new Response(good))
+    vi.stubGlobal("fetch", fetchFile)
+    const art = createOfflineArtwork(catalog)
+    expect((await art.serve(path)).ok).toBe(true)
+    await expect(art.prepare("stage")).rejects.toThrow("not retained")
+    fetchFile.mockResolvedValueOnce(new Response(new Uint8Array([3, 2, 1])))
+    await expect(art.prepare("installed")).rejects.toThrow(
+      "Invalid offline artwork",
+    )
+    expect(put).toHaveBeenCalledTimes(2)
+  })
+})
+
+it("checks the website shell without acquiring optional downloads and rejects a broken replacement", async () => {
+  const { scope, open, files } = await setup()
+  const root = scope.location.href
+  const key = root + "?revision=2"
+  const chunk = root + "_next/static/boot.js"
+  worker.shell.set(root, key)
+  worker.shell.set(chunk, chunk)
+  const integrity =
+    "sha256-" + createHash("sha256").update("boot").digest("base64")
+  const currentChunk = new Response("boot")
+  files.set(chunk, currentChunk)
+  files.set(root + "?revision=1", new Response("previous game"))
+  const api = vi.fn(
+    async () =>
+      new Response(
+        '<html><script src="/_next/static/boot.js"></script></html>',
+        { headers: { "Content-Type": "text/html" } },
+      ),
+  )
+  vi.stubGlobal("fetch", api)
+  function install() {
+    const pending: Promise<unknown>[] = []
+    scope.dispatchEvent(
+      Object.assign(new Event("install"), {
+        waitUntil: (p: Promise<unknown>) => pending.push(p),
+      }),
+    )
+    return Promise.all(pending)
+  }
+  worker.hashes.set(chunk, integrity)
+  api.mockResolvedValueOnce(
+    new Response(
+      '<html><script src="/_next/static/stale.js"></script></html>',
+      { headers: { "Content-Type": "text/html" } },
+    ),
+  )
+  await expect(install()).rejects.toThrow("Invalid offline shell resource")
+  expect(files.has(key)).toBe(false)
+  expect(await files.get(root + "?revision=1")?.text()).toBe("previous game")
+  await install()
+  await install()
+  expect(files.has(key)).toBe(true)
+  expect(api).toHaveBeenCalledTimes(2)
+  expect(open.mock.calls.flat()).toEqual([
+    "current-shell",
+    "current-shell",
+    "current-shell",
+  ])
 })

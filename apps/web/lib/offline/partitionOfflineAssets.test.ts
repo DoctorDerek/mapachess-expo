@@ -20,11 +20,13 @@ it("keeps chess programs distinct from artwork and assigns content-addressed off
     origin,
   )
   expect(files.core).toEqual([home, chunk, poster])
-  expect(files.art.get(tiger.url)).toBe(origin + tiger.url + "?revision=one")
-  expect(files.art.get(board.url)).toBe(origin + board.url)
+  expect(files.art.get(tiger.url)?.key).toBe(
+    origin + tiger.url + "?revision=one",
+  )
+  expect(files.art.get(board.url)?.key).toBe(origin + board.url)
   expect(
     partitionOfflineAssets([{ ...tiger, revision: "new" }], origin).art.get(
       tiger.url,
-    ),
+    )?.key,
   ).toBe(origin + tiger.url + "?revision=new")
 })
