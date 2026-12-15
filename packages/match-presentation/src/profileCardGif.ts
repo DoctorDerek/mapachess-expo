@@ -1,6 +1,7 @@
 /// <reference path="./gifenc.d.ts" />
 import { applyPalette, GIFEncoder, quantize } from "gifenc"
 import {
+  assertProfileCardExportActive,
   CARD_IDLE_FRAME_MILLISECONDS,
   PROFILE_CARD_HEIGHT,
   PROFILE_CARD_WIDTH,
@@ -76,12 +77,12 @@ export default function encodeProfileCardGif(
 ): Uint8Array<ArrayBuffer> {
   if (!isGifEncodingRequest(request))
     throw new Error("Invalid GIF encoding request.")
-  signal?.throwIfAborted()
+  assertProfileCardExportActive(signal)
   const { width, height, delay, frames } = request
   const encoder = GIFEncoder()
   const { palette, indices } = animationColors(frames)
   for (const frame of frames) {
-    signal?.throwIfAborted()
+    assertProfileCardExportActive(signal)
     const pixels = new Uint32Array(
       frame.buffer,
       frame.byteOffset,
