@@ -1,5 +1,13 @@
 import "./nativeUiEnvironment"
-import { beforeEach, describe, expect, it, jest } from "@jest/globals"
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals"
 import {
   act,
   fireEvent,
@@ -28,6 +36,22 @@ import { DEFAULT_CARD_RATING_CONTEXT } from "@mapachess/profile/rating-context"
 import NativeCardShare from "@/components/profile/NativeCardShare"
 import { nativeCardFrameCount } from "@/lib/presentation/nativeCardAssets"
 import shareNativeCard from "@/lib/presentation/nativeCardExport"
+
+const browserAbortCheck = Object.getOwnPropertyDescriptor(
+  AbortSignal.prototype,
+  "throwIfAborted",
+)
+beforeAll(() => {
+  Reflect.deleteProperty(AbortSignal.prototype, "throwIfAborted")
+})
+afterAll(() => {
+  if (browserAbortCheck)
+    Object.defineProperty(
+      AbortSignal.prototype,
+      "throwIfAborted",
+      browserAbortCheck,
+    )
+})
 
 const mockFiles = new Map<string, Uint8Array>()
 let mockArtworkAvailable = true
@@ -169,20 +193,53 @@ describe("native profile-card sharing adapter", () => {
     expect(mockFiles.size).toBe(0)
   })
 
-  it("cleans captured files after cancellation or system share failure", async () => {
+  it("preserves the supplied reason when cancelled before starting", async () => {
+    const controller = new AbortController()
+    const reason = new Error("Cancelled card")
+    Object.defineProperty(controller.signal, "reason", { value: reason })
+    controller.abort()
+    await expect(
+      shareNativeCard(input, capture, controller.signal),
+    ).rejects.toBe(reason)
+    expect(available).not.toHaveBeenCalled()
+    expect(capture).not.toHaveBeenCalled()
+    expect(share).not.toHaveBeenCalled()
+  })
+
+  it("never starts capture if cancelled while checking native availability", async () => {
+    const controller = new AbortController()
+    available.mockImplementationOnce(async () => {
+      controller.abort()
+      return true
+    })
+    await expect(
+      shareNativeCard(input, capture, controller.signal),
+    ).rejects.toMatchObject({
+      name: "AbortError",
+    })
+    expect(capture).not.toHaveBeenCalled()
+    expect(share).not.toHaveBeenCalled()
+  })
+
+  it("cleans captured files when native cancellation supplies no reason", async () => {
     const abort = new AbortController()
+    Object.defineProperty(abort.signal, "reason", { value: undefined })
     await expect(
       shareNativeCard(
         input,
         async (index, signal) => {
           const uri = await capture(index, signal)
-          abort.abort(new Error("Cancelled card"))
+          abort.abort()
           return uri
         },
         abort.signal,
       ),
-    ).rejects.toThrow("Cancelled card")
+    ).rejects.toMatchObject({ name: "AbortError" })
+    expect(share).not.toHaveBeenCalled()
     expect(mockFiles.size).toBe(0)
+  })
+
+  it("cleans captured files after a system share failure", async () => {
     share.mockRejectedValueOnce(new Error("System share failed"))
     await expect(
       shareNativeCard(input, capture, new AbortController().signal),
