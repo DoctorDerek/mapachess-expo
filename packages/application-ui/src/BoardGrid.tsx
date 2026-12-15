@@ -349,12 +349,12 @@ export default function BoardGrid({
                         </Group>
                       )}
                       {input !== null && columnIndex === 0 ? (
-                        <Text className="text-mapachito-charcoal bg-mapachito-white/90 pointer-events-none absolute top-0.5 left-0.5 z-10 rounded-sm px-0.5 font-mono text-[clamp(0.55rem,1.4vw,0.75rem)] font-black">
+                        <Text className="text-mapachito-charcoal bg-mapachito-white/90 text-board-coordinate pointer-events-none absolute top-0.5 left-0.5 z-10 rounded-sm px-0.5 font-mono font-black">
                           {square.slice(1)}
                         </Text>
                       ) : null}
                       {input !== null && rowIndex === rows.length - 1 ? (
-                        <Text className="text-mapachito-charcoal bg-mapachito-white/90 pointer-events-none absolute right-0.5 bottom-0.5 z-10 rounded-sm px-0.5 font-mono text-[clamp(0.55rem,1.4vw,0.75rem)] font-black">
+                        <Text className="text-mapachito-charcoal bg-mapachito-white/90 text-board-coordinate pointer-events-none absolute right-0.5 bottom-0.5 z-10 rounded-sm px-0.5 font-mono font-black">
                           {square[0]}
                         </Text>
                       ) : null}

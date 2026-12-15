@@ -13,3 +13,7 @@
   --color-board-neutral-edge: #262a35;
   --color-board-check: #e83f57;
 }
+
+@theme inline {
+  --text-board-coordinate: max(0.55rem, min(1.4vw, var(--text-xs)));
+}
