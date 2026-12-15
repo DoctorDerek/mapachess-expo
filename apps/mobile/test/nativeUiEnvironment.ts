@@ -1,5 +1,4 @@
 import { jest } from "@jest/globals"
-import type { ReactNode } from "react"
 
 jest.mock("react-native-reanimated", () => {
   const animation = jest.requireActual<
