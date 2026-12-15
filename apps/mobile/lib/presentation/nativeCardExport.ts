@@ -2,6 +2,7 @@ import { File, Paths } from "expo-file-system"
 import { isAvailableAsync, shareAsync } from "expo-sharing"
 import { decode, toRGBA8 } from "upng-js"
 import {
+  assertProfileCardExportActive,
   CARD_IDLE_FRAME_MILLISECONDS,
   PROFILE_CARD_HEIGHT,
   PROFILE_CARD_WIDTH,
@@ -18,16 +19,17 @@ export default async function shareNativeCard(
   capture: (frame: number, signal: AbortSignal) => Promise<string>,
   signal: AbortSignal,
 ): Promise<void> {
-  signal.throwIfAborted()
+  assertProfileCardExportActive(signal)
   if (nativeCardAssetIds(input).some((id) => assets.images[id] === undefined))
     throw new Error("The selected profile artwork is unavailable.")
-  if (!(await isAvailableAsync()))
-    throw new Error("Native image sharing is unavailable.")
+  const available = await isAvailableAsync()
+  assertProfileCardExportActive(signal)
+  if (!available) throw new Error("Native image sharing is unavailable.")
   const files: File[] = []
   try {
     const first = new File(await capture(0, signal))
     files.push(first)
-    signal.throwIfAborted()
+    assertProfileCardExportActive(signal)
     let output = first
     if (input.format === "GIF") {
       const count = nativeCardFrameCount(input)
@@ -35,7 +37,7 @@ export default async function shareNativeCard(
         throw new Error("The selected animation exceeds the card frame budget.")
       const frames: Uint8Array<ArrayBuffer>[] = []
       for (let index = 0; index < count; index++) {
-        signal.throwIfAborted()
+        assertProfileCardExportActive(signal)
         const file =
           index === 0 ? first : new File(await capture(index, signal))
         if (index > 0) files.push(file)
@@ -69,7 +71,7 @@ export default async function shareNativeCard(
       files.push(output)
       output.write(encoded)
     }
-    signal.throwIfAborted()
+    assertProfileCardExportActive(signal)
     await shareAsync(output.uri, {
       mimeType: input.format === "GIF" ? "image/gif" : "image/png",
       UTI: input.format === "GIF" ? "com.compuserve.gif" : "public.png",
