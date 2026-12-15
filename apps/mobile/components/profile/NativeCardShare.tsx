@@ -7,6 +7,7 @@ import {
   CARD_IDLE_FRAME_MILLISECONDS,
   PROFILE_CARD_HEIGHT,
   PROFILE_CARD_WIDTH,
+  profileCardAbortReason,
 } from "@mapachess/match-presentation/profile-card-format"
 import type { PlayerAppearance } from "@mapachess/profile/player-appearance"
 import type { MapachessPlayerData } from "@mapachess/profile/player-data"
@@ -158,13 +159,11 @@ export default function NativeCardShare({
     try {
       const { default: shareNativeCard } =
         await import("@/lib/presentation/nativeCardExport")
-      current.signal.throwIfAborted()
       await shareNativeCard(
         input,
         (frame, signal) =>
           new Promise<string>((resolve, reject) => {
-            signal.throwIfAborted()
-            const abort = (): void => reject(signal.reason)
+            const abort = (): void => reject(profileCardAbortReason(signal))
             signal.addEventListener("abort", abort, { once: true })
             setRequest({
               frame,

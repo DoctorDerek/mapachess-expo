@@ -8,7 +8,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native"
-import { AccessibilityInfo, View } from "react-native"
+import { AccessibilityInfo, Dimensions, View } from "react-native"
 import * as motion from "react-native-reanimated"
 import loadCatalog from "@mapachess/localization/catalog"
 import { LOCALE_LABELS } from "@mapachess/localization/locale"
@@ -39,7 +39,8 @@ jest.mock("@rive-app/react-native", () => ({
   }),
 }))
 const mockPlayer = { awaitViewReady: mockReady, play: mockPlay }
-const uniwind = jest.requireMock<typeof import("uniwind")>("uniwind")
+const initialWindow = Dimensions.get("window")
+const initialScreen = Dimensions.get("screen")
 const runImage = () =>
   screen.getByTestId(MAPACHITO_SPRITE_MANIFEST.animations.run.sourceId, {
     includeHiddenElements: true,
@@ -68,9 +69,6 @@ beforeEach(() => {
   mockReady.mockReset().mockResolvedValue(true)
   mockPlay.mockReset().mockResolvedValue(undefined)
   jest
-    .spyOn(uniwind, "useResolveClassNames")
-    .mockReturnValue({ transitionDuration: "3200ms" })
-  jest
     .spyOn(motion, "withTiming")
     .mockImplementation(function holdNativeTimingUntilCompletion<
       Value extends Parameters<typeof motion.withTiming>[0],
@@ -80,6 +78,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  Dimensions.set({ window: initialWindow, screen: initialScreen })
   for (const { key, original } of idleGlobals)
     if (original === undefined) Reflect.deleteProperty(globalThis, key)
     else Object.defineProperty(globalThis, key, original)
@@ -189,9 +188,7 @@ it("waits for the actual raccoon image then cancels both owned crossing tracks",
 })
 
 it("uses the resolved wide crossing duration and safely abandons a failed sprite", async () => {
-  jest
-    .mocked(uniwind.useResolveClassNames)
-    .mockReturnValue({ transitionDuration: "4000ms" })
+  Dimensions.set({ window: { ...initialWindow, width: 1280 } })
   const timing = jest.spyOn(motion, "withTiming")
   const complete = jest.fn()
   const view = await render(<NativeArrivalRaccoon onComplete={complete} />)

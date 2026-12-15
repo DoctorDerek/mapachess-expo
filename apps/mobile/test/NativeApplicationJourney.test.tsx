@@ -13,10 +13,11 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react-native"
 import { digestStringAsync } from "expo-crypto"
 import * as expoCrypto from "expo-crypto"
-import { AccessibilityInfo, BackHandler } from "react-native"
+import { AccessibilityInfo, BackHandler, Dimensions } from "react-native"
 import loadCatalog from "@mapachess/localization/catalog"
 import { LOCALE_LABELS } from "@mapachess/localization/locale"
 import {
@@ -1195,7 +1196,7 @@ describe("native production application journeys", () => {
     ).toBeOnTheScreen()
   })
 
-  it("offers recovery after a saved match fails to open, then resumes the same accepted position", async () => {
+  async function savedStory() {
     const storage = new InMemoryAsyncStorage()
     const first = await readyApplication({ storage })
     const screenBeforeRestart = await render(<HomeScreen />)
@@ -1214,7 +1215,44 @@ describe("native production application journeys", () => {
     if (before?.activeMatch == null) throw new Error("Expected a durable match")
     await screenBeforeRestart.unmount()
     await first.close()
+    return { storage, before }
+  }
 
+  it("automatically reopens the saved board with styled rank and file labels and playable squares", async () => {
+    const { storage, before } = await savedStory()
+    const reopened = await readyApplication({ storage })
+    await render(<HomeScreen />)
+    const board = within(
+      await screen.findByLabelText(copy.board.orientation("white")),
+    )
+    expect(board.getAllByRole("button")).toHaveLength(64)
+    const corner = within(board.getByRole("button", { name: /^a1,/ }))
+    const original = {
+      window: Dimensions.get("window"),
+      screen: Dimensions.get("screen"),
+    }
+    try {
+      await act(() =>
+        Dimensions.set({ window: { ...original.window, width: 1280 } }),
+      )
+      expect(corner.getByText("1")).toHaveStyle({ fontSize: 12 })
+      expect(corner.getByText("a")).toHaveStyle({ fontSize: 12 })
+    } finally {
+      await act(() => Dimensions.set(original))
+    }
+    expect(reopened.game().actor.getSnapshot().context.session?.match).toEqual(
+      before.activeMatch,
+    )
+    await fireEvent.press(
+      board.getByRole("button", { name: /^e2, White pawn/ }),
+    )
+    expect(
+      board.getByRole("button", { name: /^e4, empty, legal destination/ }),
+    ).toBeEnabled()
+  })
+
+  it("offers recovery after a saved match fails to open, then resumes the same accepted position", async () => {
+    const { storage, before } = await savedStory()
     const bridge = new NativeEngineFixture()
     bridge.bootFailure = {
       ordinal: 1,

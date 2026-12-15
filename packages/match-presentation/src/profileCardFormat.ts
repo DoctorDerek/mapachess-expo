@@ -32,6 +32,16 @@ export type GifEncodingRequest = Readonly<{
   frames: readonly Uint8Array<ArrayBuffer>[]
 }>
 
+export function profileCardAbortReason(signal: AbortSignal): unknown {
+  return signal.reason === undefined
+    ? new DOMException("Profile card export cancelled.", "AbortError")
+    : signal.reason
+}
+
+export function assertProfileCardExportActive(signal?: AbortSignal) {
+  if (signal?.aborted) throw profileCardAbortReason(signal)
+}
+
 export function profileCardAnimationFrameCount(
   heroFrames: number,
   animalFrames: number,

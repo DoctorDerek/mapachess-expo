@@ -1,3 +1,4 @@
+import "./global.css"
 import { afterEach, expect, jest } from "@jest/globals"
 import { getCatalogHealth } from "@mapachess/localization/catalog"
 

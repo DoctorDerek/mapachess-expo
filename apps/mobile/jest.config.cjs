@@ -13,6 +13,8 @@ const [sourceTransformer, sourceOptions] = expoPreset.transform[sourcePattern]
 
 module.exports = {
   preset: "jest-expo",
+  globalSetup: "<rootDir>/jest.styles.cjs",
+  resolver: "<rootDir>/jest.resolver.cjs",
   clearMocks: true,
   restoreMocks: true,
   testMatch: ["<rootDir>/test/**/*.test.ts", "<rootDir>/test/**/*.test.tsx"],
@@ -31,9 +33,10 @@ module.exports = {
     ],
   },
   transformIgnorePatterns: [
-    "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg))",
+    "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|uniwind|native-base|react-native-svg))",
   ],
   moduleNameMapper: {
+    "(^|/)global\\.css$": "<rootDir>/node_modules/.cache/uniwind-jest/global",
     "^@badrap/result$": badrapResultCommonJsEntry,
     "^@/(.*)$": "<rootDir>/$1",
   },
