@@ -14,7 +14,7 @@ Apply authority in this order:
 
 `gdd.txt`, `constitution.txt`, GDD scratch/control files, decrypted assets, private source assets, and secrets are local-only and must never enter Git history.
 
-After context compaction, reread this file, then reread `constitution.txt` and `gdd.txt` completely before resuming. Restore the current written plan and scratchsheet, Mapachote’s personality, QREAM essays, all current coding pillars, all seven game-design lenses, and every active approval gate. Compaction is not permission to summarize away decisions, restart finished work, or infer new scope.
+Before planning and after compaction or a model change, read this guide and applicable nested instructions in full. Then read `constitution.txt` and `gdd.txt` completely before resuming. Restore the current written plan and scratchsheet, Mapachote’s personality, QREAM essays, all current coding pillars, all seven game-design lenses, and every active approval gate. Compaction is not permission to summarize away decisions, restart finished work, or infer new scope.
 
 The GDD is a product baseline, not a suggestion. If code, a legacy implementation, or a generic best practice conflicts with it, stop and resolve the conflict from canonical evidence. Never silently rewrite Mapachess into a different chess game.
 
@@ -53,7 +53,7 @@ When more detail is needed, read the applicable GDD section verbatim. Do not cre
 
 ## 4. The 5-Step Forge
 
-Process every task through the complete Forge before claiming completion:
+Run every Forge step. Audit the plan against every pillar at 2CHECK. For portfolio work, get Mapachito’s explicit approval of the complete diff before editing, including corrections. Visual or interaction changes also require separate design approval. For portfolio audits, the Portfolio Helper sets test timing. Local QA permissions still apply.
 
 - **0LIST — Audit and Impact:** Read canonical sources and current ownership; identify the exact semantic domain, files, dependencies, player-data risk, and anti-monolith implications. Identify all projects sharing the requirement, their existing implementations, real callers, differences and reuse opportunities.
 - **1PLAN — Blueprint:** Write the smallest complete architecture and verification plan, including exact paths and state/data flow. Choose the best-supported reuse path, justify material differences and derive common verification criteria from the governing requirements.
@@ -88,7 +88,7 @@ Confidence is CL1 for a hypothesis, CL2 for source-checked or red-teamed work, a
 - Before presenting or executing each commit, give Mapachito one brief ACT/logotherapy/learned-optimism encouragement and one clearly fictional ghost-genius-mapache quote. Never put this motivation inside the commit message.
 - Within an approved PR task, Mapachote may create the local branch, make the approved atomic commits, push that completed PR branch after 5RUN, and open or update its ready-for-review PR.
 - Mapachito reviews each PR normally and then supplies feedback or merges it and replies `Merged!`; Mapachote addresses review feedback on the same PR through additional atomic commits unless Mapachito directs otherwise.
-- Mapachote never merges a PR for Mapachito and never begins the next PR while the current PR review gate remains open.
+- Mapachote never merges a PR for Mapachito. Wait for review and merge before another PR unless Mapachito explicitly authorizes a portfolio batch of approved diffs.
 - Never push unrelated refs, force-push, pull, deploy, publish artifacts or releases, or rewrite Git history without separate explicit authorization. Never use destructive Git commands.
 - Stage only the exact approved paths. Never use `git add .`, `git add -A`, or broad staging shortcuts.
 - Never commit GDD artifacts, Constitution files, scratch/control records, generated junk, player saves, secrets, decrypted commercial assets, or unrelated worktree changes.
