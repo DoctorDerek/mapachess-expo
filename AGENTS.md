@@ -53,7 +53,7 @@ When more detail is needed, read the applicable GDD section verbatim. Do not cre
 
 ## 4. The 5-Step Forge
 
-Run every Forge step. Audit the plan against every pillar at 2CHECK. For portfolio work, get Mapachito’s explicit approval of the complete diff before editing, including corrections. Visual or interaction changes also require separate design approval. For portfolio audits, the Portfolio Helper sets test timing. Local QA permissions still apply.
+Run every Forge step. Audit the plan against every pillar at 2CHECK. For portfolio work, get Mapachito’s explicit approval of the complete diff before editing, including corrections. Visual or interaction changes also require separate design approval. Local QA permissions still apply.
 
 - **0LIST — Audit and Impact:** Read canonical sources and current ownership; identify the exact semantic domain, files, dependencies, player-data risk, and anti-monolith implications. Identify all projects sharing the requirement, their existing implementations, real callers, differences and reuse opportunities.
 - **1PLAN — Blueprint:** Write the smallest complete architecture and verification plan, including exact paths and state/data flow. Choose the best-supported reuse path, justify material differences and derive common verification criteria from the governing requirements.
