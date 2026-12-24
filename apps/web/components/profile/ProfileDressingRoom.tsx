@@ -73,6 +73,7 @@ export default function ProfileDressingRoom({
   const selectedCategory = useRef<HTMLButtonElement>(null)
   const categoryHeading = useRef<HTMLHeadingElement>(null)
   const choicePane = useRef<HTMLDivElement>(null)
+  const choiceScrollTop = useRef(0)
   const revealedCategory = useRef<DressingCategory | null>(null)
 
   useLayoutEffect(() => {
@@ -81,7 +82,11 @@ export default function ProfileDressingRoom({
     if (selectedCategory.current && isInputVisible(selectedCategory.current))
       return
     const pane = choicePane.current
-    if (!pane || revealedCategory.current === category) return
+    if (!pane) return
+    if (revealedCategory.current === category) {
+      if (pane.scrollTop === 0) pane.scrollTop = choiceScrollTop.current
+      return
+    }
     revealedCategory.current = category
     const equipped = pane.querySelector<HTMLElement>(
       'button[aria-pressed="true"], input[type="radio"]:checked',
@@ -91,6 +96,7 @@ export default function ProfileDressingRoom({
         block: "nearest",
         inline: "nearest",
       })
+    choiceScrollTop.current = pane.scrollTop
   }, [editingCategory, active, category])
 
   useLayoutEffect(() => {
@@ -238,6 +244,10 @@ export default function ProfileDressingRoom({
             </div>
             <div
               ref={choicePane}
+              onScroll={(event) => {
+                if (active && editingCategory)
+                  choiceScrollTop.current = event.currentTarget.scrollTop
+              }}
               className={cx(
                 "order-3 min-w-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain xl:min-h-0 xl:px-1 xl:py-2",
                 hasColors ? "min-h-24" : "min-h-32",
