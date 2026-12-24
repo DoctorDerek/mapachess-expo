@@ -63,6 +63,7 @@ export default function ProfileDressingRoom({
   const dressing = copy.profile.dressing
   const [category, setCategory] = useState<DressingCategory>("Clothes")
   const choices = dressingRoomChoices(category, draft, dressing)
+  const hasColors = choices.colors.length > 0
   const categoryName = dressing.categories[category]
   const selectedCategory = useRef<HTMLButtonElement>(null)
   const categoryHeading = useRef<HTMLHeadingElement>(null)
@@ -85,7 +86,9 @@ export default function ProfileDressingRoom({
       <div
         className={cx(
           "min-h-0 min-w-0 overscroll-contain px-1 pb-3 xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-8 xl:overflow-hidden",
-          editingCategory ? "overflow-hidden" : "overflow-y-auto",
+          editingCategory
+            ? "overflow-hidden max-xl:mx-auto max-xl:w-full max-xl:max-w-xl max-xl:pb-1"
+            : "overflow-y-auto",
         )}
       >
         <div
@@ -129,27 +132,47 @@ export default function ProfileDressingRoom({
           </div>
           <div
             className={cx(
-              "order-1 shrink-0 xl:block",
-              !editingCategory && "hidden",
+              "order-1 shrink-0 items-center justify-between gap-1 xl:block",
+              editingCategory ? "flex" : "hidden",
             )}
           >
             <h2
               ref={categoryHeading}
               tabIndex={-1}
-              className="mb-2 px-1 font-bold outline-none"
+              className="font-bold outline-none max-xl:pl-1 max-xl:text-base max-xl:leading-tight max-xl:font-black xl:mb-2 xl:px-1"
             >
               {categoryName}
             </h2>
+            {editingCategory ? (
+              <ProfileAction
+                size="compact"
+                disabled={busy}
+                onClick={onCloseCategories}
+                className="bg-mapachito-violet shadow-mapachess-raised shadow-mapachito-raspberry text-balance max-xl:min-h-11 max-xl:px-2 max-xl:py-1 max-xl:text-sm max-xl:leading-none xl:hidden"
+              >
+                {messages.backToCategories}
+              </ProfileAction>
+            ) : null}
           </div>
           <div
             key={category}
             className={cx(
-              "order-3 min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain xl:contents",
-              !editingCategory && "hidden",
+              "order-3 min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain xl:contents",
+              editingCategory ? "flex" : "hidden",
             )}
           >
-            <div className="order-3 min-h-0 min-w-0 px-1 py-2 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain">
-              <div className="bg-profile-card-cyan from-profile-card-mint relative mb-3 h-28 w-full rounded-lg bg-radial-[ellipse_at_50%_70%] from-66% to-transparent to-66% xl:hidden">
+            <div
+              className={cx(
+                "flex gap-2 xl:contents",
+                hasColors ? "min-h-32" : "h-32 min-h-24",
+              )}
+            >
+              <div
+                className={cx(
+                  "from-profile-card-cyan to-profile-card-mint relative rounded-lg bg-linear-to-b xl:hidden",
+                  hasColors ? "aspect-video max-h-52 min-w-0 flex-1" : "w-full",
+                )}
+              >
                 <ProfileArtwork
                   input={{
                     locale,
@@ -161,6 +184,36 @@ export default function ProfileDressingRoom({
                   fitStage
                 />
               </div>
+              {hasColors ? (
+                <div
+                  role="group"
+                  aria-label={dressing.choices(categoryName)}
+                  className="flex w-2/3 max-w-56 min-w-1/2 flex-col justify-center gap-1 xl:order-2 xl:w-auto xl:max-w-none xl:min-w-0 xl:shrink-0 xl:flex-row xl:items-center xl:gap-2 xl:px-1 xl:pb-1"
+                >
+                  <span className="text-sm leading-tight font-bold xl:text-base">
+                    {messages.color}
+                  </span>
+                  <div className="flex flex-wrap justify-center gap-1.5 xl:flex-1 xl:gap-2">
+                    {choices.colors.map((choice) => (
+                      <ProfileAppearanceChoice
+                        key={choice.label}
+                        choice={choice}
+                        data={data}
+                        disabled={busy}
+                        onChange={onChange}
+                        compact
+                      />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+            <div
+              className={cx(
+                "order-3 min-w-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain xl:min-h-0 xl:px-1 xl:py-2",
+                hasColors ? "min-h-24" : "min-h-32",
+              )}
+            >
               {category === "Animal" ? (
                 <PlayerAnimalChoices
                   presentation="dialog"
@@ -174,65 +227,47 @@ export default function ProfileDressingRoom({
                 <div
                   role="group"
                   aria-label={dressing.selection(categoryName)}
-                  className="grid grid-cols-[repeat(auto-fit,minmax(min(6rem,100%),1fr))] items-stretch gap-3 px-1 pt-1"
+                  className="flex grid-cols-[repeat(auto-fit,minmax(min(6rem,100%),1fr))] flex-wrap justify-center xl:grid xl:gap-3 xl:px-1 xl:pt-1"
                 >
                   {choices.styles.map((choice) => (
-                    <ProfileAppearanceChoice
+                    <div
                       key={choice.label}
-                      choice={choice}
-                      data={data}
-                      disabled={busy}
-                      onChange={onChange}
-                    />
+                      className="w-1/3 max-w-32 min-w-min p-1 xl:contents"
+                    >
+                      <ProfileAppearanceChoice
+                        choice={choice}
+                        data={data}
+                        disabled={busy}
+                        onChange={onChange}
+                      />
+                    </div>
                   ))}
                 </div>
               )}
             </div>
-            {choices.colors.length > 0 ? (
-              <div
-                role="group"
-                aria-label={dressing.choices(categoryName)}
-                className={cx(
-                  "order-4 shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 px-1 pb-1 xl:order-2 xl:grid",
-                  editingCategory ? "grid" : "hidden",
-                )}
-              >
-                <span className="text-base font-bold">{messages.color}</span>
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(44px,1fr))] gap-2">
-                  {choices.colors.map((choice) => (
-                    <ProfileAppearanceChoice
-                      key={choice.label}
-                      choice={choice}
-                      data={data}
-                      disabled={busy}
-                      onChange={onChange}
-                      compact
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : null}
           </div>
-          {editingCategory ? (
-            <ProfileAction
-              size="compact"
-              disabled={busy}
-              onClick={onCloseCategories}
-              className="bg-mapachito-violet shadow-mapachess-raised shadow-mapachito-raspberry order-5 shrink-0 xl:hidden"
-            >
-              {messages.backToCategories}
-            </ProfileAction>
-          ) : null}
         </div>
       </div>
-      <footer className="grid min-w-0 gap-3 px-1 pt-3 pb-2">
+      <footer
+        className={cx(
+          "grid min-w-0 gap-3 px-1 pt-3 pb-2",
+          editingCategory &&
+            "max-xl:mx-auto max-xl:w-full max-xl:max-w-xl max-xl:pt-2",
+        )}
+      >
         {failed ? (
           <p role="alert">{messages.appearanceCouldNotBeSavedLocallyYour}</p>
         ) : null}
         <p role="status" className="sr-only">
           {dirty ? dressing.unsaved : dressing.saved}
         </p>
-        <div className="flex flex-wrap items-stretch gap-1 xl:ml-auto xl:w-3/5 [&>button]:min-w-min [&>button]:flex-1">
+        <div
+          className={cx(
+            "flex flex-wrap items-stretch gap-1 *:min-w-min *:flex-1 xl:ml-auto xl:w-3/5",
+            editingCategory &&
+              "max-xl:gap-x-2 max-xl:gap-y-3 max-xl:*:min-h-11 max-xl:*:py-1 max-xl:*:leading-tight",
+          )}
+        >
           <ProfileAction
             size="compact"
             className="bg-mapachito-charcoal shadow-mapachess-raised shadow-mapachito-violet"

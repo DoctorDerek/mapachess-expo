@@ -51,12 +51,16 @@ export default function ProfileAppearanceChoice({
         if (input.onClick(event)) onChange(choice.appearance)
       }}
       className={cx(
-        "text-mapachito-white bg-mapachito-surface relative min-h-[44px] cursor-pointer rounded-lg text-base font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50",
-        compact ? "h-12 min-w-[44px]" : "min-w-min flex-1 basis-20 px-2 py-2",
+        "text-mapachito-white bg-mapachito-surface relative min-h-11 cursor-pointer rounded-lg font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50",
+        compact
+          ? "h-11 max-w-14 min-w-11 flex-1 basis-11 text-base xl:h-12 xl:max-w-none"
+          : "h-full w-full px-1 py-1 text-sm leading-tight xl:px-2 xl:py-2 xl:text-base",
         choice.selected && "ring-profile-card-cyan ring-2",
       )}
     >
-      <span className={cx("relative block", compact ? "h-full" : "h-20")}>
+      <span
+        className={cx("relative block", compact ? "h-full" : "h-14 xl:h-20")}
+      >
         <ProfileArtwork
           allowRetry={false}
           ownerRequest={request}
