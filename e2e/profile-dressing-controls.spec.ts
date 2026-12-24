@@ -1,4 +1,4 @@
-import { expect, type Locator } from "@playwright/test"
+import { devices, expect, type Locator } from "@playwright/test"
 import loadCatalog from "../packages/localization/src/catalog.js"
 import { STOCKFISH_OPPONENTS } from "../packages/match/src/stockfishOpponent.js"
 import createInitialMapachessPlayerData from "../packages/profile/src/playerData.js"
@@ -10,9 +10,13 @@ import chooseDressingCategory, {
 } from "./profileDressingRoom.js"
 import savedProfile from "./savedProfile.js"
 
+const iPhoneSE = devices["iPhone SE"].viewport
+const iPhone13Screen = { width: 390, height: 844 }
+const nexus10Landscape = devices["Nexus 10 landscape"].viewport
+
 for (const size of [
-  { width: 390, height: 844, text: "100%" },
-  { width: 320, height: 640, text: "200%" },
+  { ...iPhone13Screen, text: "100%" },
+  { ...iPhoneSE, text: "200%" },
 ])
   test(`fits every animal's painted category artwork at ${size.width}px / ${size.text}`, async ({
     page,
@@ -179,18 +183,24 @@ async function expectReachable(controls: Locator) {
 
 for (const locale of ["en", "es-419"] as const)
   for (const size of [
-    { width: 320, height: 640, text: "100%" },
-    { width: 390, height: 844, text: "100%" },
-    { width: 844, height: 390, text: "100%" },
-    { width: 1280, height: 800, text: "100%" },
-    { width: 1280, height: 800, text: "200%" },
-    { width: 320, height: 640, text: "200%" },
+    { ...iPhoneSE, text: "100%" },
+    { ...devices["iPhone 13"].viewport, text: "100%" },
+    { ...iPhone13Screen, text: "100%" },
+    {
+      width: iPhone13Screen.height,
+      height: iPhone13Screen.width,
+      text: "100%",
+    },
+    { ...nexus10Landscape, text: "100%" },
+    { ...nexus10Landscape, text: "200%" },
+    { ...iPhoneSE, text: "200%" },
   ]) {
     firstArrivalTest(
       `${locale} keeps studio controls reachable at ${size.width}x${size.height} / ${size.text}`,
       async ({ page }) => {
         const copy = loadCatalog(locale)
         const messages = copy.interface.profileDressingRoom
+        const compact = size.width < nexus10Landscape.width
         await page.setViewportSize(size)
         await page.emulateMedia({ reducedMotion: "reduce" })
         await page.goto("/")
@@ -264,6 +274,14 @@ for (const locale of ["en", "es-419"] as const)
               exact: true,
             })
             await expect(styles).toBeVisible()
+            if (compact && category === "Clothes") {
+              const equipped = styles.getByRole("button", { pressed: true })
+              await expect(equipped).toBeInViewport({ ratio: 1 })
+              const first = styles.getByRole("button").first()
+              await first.scrollIntoViewIfNeeded()
+              await colors.getByRole("button").last().click()
+              await expect(first).toBeInViewport({ ratio: 1 })
+            }
             expect(
               await styles
                 .getByRole("button")
@@ -289,7 +307,21 @@ for (const locale of ["en", "es-419"] as const)
           }
           await page.mouse.move(0, 0)
           await expectReachable(editor.locator("footer").getByRole("button"))
-          if (size.width < 1280) {
+          if (compact) {
+            if (category === "Animal")
+              await expect(
+                editor.getByRole("radio", { checked: true }).locator(".."),
+              ).toBeInViewport({ ratio: 1 })
+            const preview = editor.locator("span:has(> canvas)").filter({
+              has: page.getByRole("button", { name: "Heroes99", exact: true }),
+            })
+            await expect(preview.locator("canvas")).toBeInViewport({ ratio: 1 })
+            await expect(
+              preview.getByRole("button", {
+                name: copy.animals.opponent(before.appearance.animal),
+                exact: true,
+              }),
+            ).toBeInViewport()
             await expect(categories).not.toBeVisible()
             await expectReachable(
               editor.getByRole("button", {
@@ -326,7 +358,7 @@ for (const locale of ["en", "es-419"] as const)
 test("category Back, Escape, controller and browser navigation preserve the draft; Cancel discards it", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize(iPhoneSE)
   await injectControllerInput(page)
   await page.goto("/")
   await page
@@ -357,6 +389,7 @@ test("category Back, Escape, controller and browser navigation preserve the draf
       .getByRole("group", { name: "Appearance categories", exact: true })
       .getByRole("button", { name: "Clothes", exact: true })
     await expect(category).toBeFocused()
+    await expect(category).toBeInViewport({ ratio: 1 })
     await expect(
       editor.getByRole("combobox", { name: "Time category", exact: true }),
     ).toBeVisible()
@@ -366,6 +399,8 @@ test("category Back, Escape, controller and browser navigation preserve the draf
   await expect(
     editor.getByRole("button", { name: "Clothing color 8", exact: true }),
   ).toHaveAttribute("aria-pressed", "true")
+  const lastOutfit = editor.getByRole("button", { name: /^Outfit / }).last()
+  await lastOutfit.scrollIntoViewIfNeeded()
   await editor
     .getByRole("button", { name: "Share profile card", exact: true })
     .click()
@@ -374,6 +409,9 @@ test("category Back, Escape, controller and browser navigation preserve the draf
     page.getByRole("button", { name: "Save PNG", exact: true }),
   ).toBeEnabled()
   await page.getByRole("button", { name: "Back", exact: true }).click()
+  await expect(lastOutfit).toBeInViewport({ ratio: 1 })
+  await chooseDressingCategory(page, "Clothes")
+  await expect(lastOutfit).toBeInViewport({ ratio: 1 })
   await expect(
     editor.getByRole("button", { name: "Back to categories", exact: true }),
   ).toBeVisible()
@@ -391,7 +429,7 @@ test("category Back, Escape, controller and browser navigation preserve the draf
 test("saves a palette choice from the overview without saving or replaying anything else", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize(iPhone13Screen)
   await page.goto("/")
   await page
     .getByRole("button", { name: "Customize profile card", exact: true })
