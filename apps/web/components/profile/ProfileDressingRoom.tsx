@@ -1,10 +1,15 @@
 "use client"
 
 import cx from "classix"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import type { PlayerAppearance } from "@mapachess/profile/player-appearance"
 import type { MapachessPlayerData } from "@mapachess/profile/player-data"
 import type { CardRatingContext } from "@mapachess/profile/rating-context"
+import {
+  focusInput,
+  inputFocusTarget,
+  isInputVisible,
+} from "@/lib/input/webFocusNavigation"
 import dressingRoomChoices, {
   type DressingCategory,
 } from "../../lib/presentation/dressingRoomChoices"
@@ -67,13 +72,36 @@ export default function ProfileDressingRoom({
   const categoryName = dressing.categories[category]
   const selectedCategory = useRef<HTMLButtonElement>(null)
   const categoryHeading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
-    if (!active) return
-    const target = editingCategory
-      ? categoryHeading.current
-      : selectedCategory.current
-    target?.focus({ preventScroll: true })
+  const choicePane = useRef<HTMLDivElement>(null)
+  const revealedCategory = useRef<DressingCategory | null>(null)
+
+  useLayoutEffect(() => {
+    if (!active || !editingCategory) return
+    categoryHeading.current?.focus({ preventScroll: true })
+    if (selectedCategory.current && isInputVisible(selectedCategory.current))
+      return
+    const pane = choicePane.current
+    if (!pane || revealedCategory.current === category) return
+    revealedCategory.current = category
+    const equipped = pane.querySelector<HTMLElement>(
+      'button[aria-pressed="true"], input[type="radio"]:checked',
+    )
+    if (equipped)
+      inputFocusTarget(equipped).scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+      })
   }, [editingCategory, active, category])
+
+  useLayoutEffect(() => {
+    if (
+      !editingCategory &&
+      revealedCategory.current &&
+      selectedCategory.current
+    )
+      focusInput(selectedCategory.current)
+  }, [editingCategory])
+
   return (
     <div className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]">
       <div
@@ -209,6 +237,7 @@ export default function ProfileDressingRoom({
               ) : null}
             </div>
             <div
+              ref={choicePane}
               className={cx(
                 "order-3 min-w-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain xl:min-h-0 xl:px-1 xl:py-2",
                 hasColors ? "min-h-24" : "min-h-32",
