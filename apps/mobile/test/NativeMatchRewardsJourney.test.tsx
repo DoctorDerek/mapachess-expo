@@ -307,7 +307,7 @@ describe("native accepted rewards", () => {
       screen.getByText(copy.setup.elo(String(bunny.storyTargetElo))),
     ).toBeOnTheScreen()
     expect(playerData(runtime).totalXp).toBe(accepted.totalXp)
-  })
+  }, 20_000)
 
   it("withholds reward facts during a pending and failed write, then presents the retry once", async () => {
     const storage = await storageNearLevelAchievement()

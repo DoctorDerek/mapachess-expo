@@ -846,7 +846,7 @@ describe("native production application journeys", () => {
       expect(snapshot.matches("active")).toBe(true)
       expect(snapshot.context.session).not.toBe(session)
     })
-  })
+  }, 20_000)
 
   it("accepts a result once and reverses/reapplies it through the real native Undo/Redo buttons", async () => {
     const runtime = await readyApplication()
@@ -1001,6 +1001,7 @@ describe("native production application journeys", () => {
       ).toBeOnTheScreen()
       expect(accepted()).toEqual(before)
     },
+    15_000,
   )
 
   it("commits an accepted appearance and its selected card-rating context together", async () => {

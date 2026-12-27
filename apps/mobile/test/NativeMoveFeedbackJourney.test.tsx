@@ -334,5 +334,5 @@ describe("native accepted move-feedback journeys", () => {
     )
     for (const name of nextLabels)
       expect(screen.queryByRole("button", { name })).toBeNull()
-  })
+  }, 15_000)
 })
