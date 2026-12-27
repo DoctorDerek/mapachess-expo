@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
   type ComponentProps,
@@ -12,7 +13,7 @@ import {
 import { Modal, Pressable, TextInput, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import Svg, { Defs, Image, Mask, Rect } from "react-native-svg"
-import { withUniwind } from "uniwind"
+import { useCSSVariable, withUniwind } from "uniwind"
 import { Chess960BoardPreview } from "@mapachess/application-ui/board-grid"
 import type {
   SetupChoiceProps,
@@ -93,6 +94,10 @@ function Text({ children, className, kind, role, decorative }: SetupTextProps) {
     </NativeText>
   )
 }
+export const SelectedSetupChoice = createContext<RefObject<View | null> | null>(
+  null,
+)
+
 function Choice({
   children,
   className,
@@ -103,6 +108,12 @@ function Choice({
   concealed,
 }: SetupChoiceProps) {
   const ref = useRef<View>(null)
+  const equipped = useContext(SelectedSetupChoice)
+  useImperativeHandle<View | null, View | null>(
+    selected ? equipped : null,
+    () => ref.current,
+    [],
+  )
   const [attended, setAttended] = useState(false)
   const [request, setRequest] = useState(0)
   const activate = () => {
@@ -145,7 +156,10 @@ function Choice({
       onHoverOut={() => setAttended(false)}
       className={cx(
         className,
-        selected && "border-mapachito-violet bg-mapachito-violet/10",
+        equipped && "gap-1 py-1 xl:gap-2 xl:py-2",
+        selected &&
+          !equipped &&
+          "border-mapachito-violet bg-mapachito-violet/10",
         focused && "outline-mapachito-orange outline-3 outline-offset-2",
         disabled && "opacity-60",
       )}
@@ -175,6 +189,8 @@ function Animal({
 }: ComponentProps<SetupElements["Animal"]>) {
   const motion = useNativePresentationActivity()
   const [ownRequest, setOwnRequest] = useState(0)
+  const dressing = useContext(SelectedSetupChoice)
+  const white = useCSSVariable("--color-mapachito-white")
   const maskId = useId()
   const presentation = resolveOpponentPresentation(opponent.id)
   const animation =
@@ -205,7 +221,7 @@ function Animal({
           <Rect
             width="100%"
             height="100%"
-            fill="black"
+            fill={dressing && typeof white === "string" ? white : "black"}
             mask={`url(#${maskId})`}
           />
         </Svg>
