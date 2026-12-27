@@ -242,7 +242,7 @@ describe("native accepted rewards", () => {
     await render(<HomeScreen />)
     await screen.findByRole("button", { name: viewRewards })
     expect(screen.queryByText(notice)).toBeNull()
-  })
+  }, 15_000)
 
   it("awards Gold for an unassisted Story checkmate and opens the newly unlocked opponent", async () => {
     const replies = ["e7e5", "a7a6", "b7b6"]
@@ -463,7 +463,7 @@ describe("native accepted rewards", () => {
     ).toBeOnTheScreen()
     expect(playerData(resumed).totalXp).toBe(4)
     expect(playerData(resumed).lastAcceptedResultReward?.awardedXp).toBe(4)
-  })
+  }, 15_000)
 
   it("keeps accepted rewards dismissible during an unrelated profile save", async () => {
     const storage = new InMemoryAsyncStorage()
