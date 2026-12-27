@@ -130,7 +130,7 @@ const interfaceCopy = {
   playerAnimalChoices: {
     playAs: "Juega como",
     beatAnimalsInStoryToUnlockThem:
-      "Derrota animales en Historia para desbloquearlos. Mapache siempre es tuyo.",
+      "Derrota animales en Historia para desbloquearlos.",
     playerAnimals: "Animales del jugador",
     locked: "Sin desbloquear",
     selected: "Selección actual",

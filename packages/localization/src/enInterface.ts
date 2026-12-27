@@ -142,8 +142,7 @@ const interfaceCopy = {
   },
   playerAnimalChoices: {
     playAs: "Play as",
-    beatAnimalsInStoryToUnlockThem:
-      "Beat animals in Story to unlock them. Raccoon is always yours.",
+    beatAnimalsInStoryToUnlockThem: "Beat animals in Story to unlock them.",
     playerAnimals: "Player animals",
     locked: "Locked",
     selected: "Selected",
