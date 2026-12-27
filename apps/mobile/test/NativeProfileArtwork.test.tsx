@@ -13,6 +13,7 @@ import Home from "@mapachess/application-ui/home"
 import loadCatalog from "@mapachess/localization/catalog"
 import resolveOpponentPresentation from "@mapachess/match-presentation/opponent-presentation"
 import { MATCH_MODE_CHOICES } from "@mapachess/match/match-setup"
+import { PROFILE_CHARACTER_MIN_TARGET_SIZE } from "@mapachess/profile/character-expression"
 import {
   DEFAULT_PLAYER_APPEARANCE,
   heroLayerPaths,
@@ -303,6 +304,32 @@ it("preserves numeric source-frame selection within the native export SVG", asyn
   expect(image.props.x).toBe(-90)
   await fireEvent(image, "load")
   expect(loaded).toHaveBeenCalledWith(source)
+})
+
+it("keeps adjacent hero and animal controls separate at the minimum combined width", async () => {
+  const size = PROFILE_CHARACTER_MIN_TARGET_SIZE
+  const appearance = DEFAULT_PLAYER_APPEARANCE
+  await render(
+    <NativeLiveCharacterStage
+      input={{ appearance, content: INITIAL_CARD_CONTENT }}
+    >
+      {() => null}
+    </NativeLiveCharacterStage>,
+  )
+  const stage = screen.root
+  if (!stage) throw new Error("Expected the native character stage")
+  await fireEvent(stage, "layout", {
+    nativeEvent: { layout: { x: 0, y: 0, width: size * 2, height: size * 2 } },
+  })
+  expect(screen.getByRole("button", { name: "Heroes99" })).toHaveStyle({
+    left: 0,
+    width: size,
+  })
+  expect(
+    screen.getByRole("button", {
+      name: copy.animals.opponent(appearance.animal),
+    }),
+  ).toHaveStyle({ left: size, width: size })
 })
 
 it("maps both independent controls onto the native card, accepts a press and releases the pose under Reduced Motion", async () => {

@@ -57,18 +57,40 @@ type Props = {
   enabled?: boolean
   children: (poses: NativeCharacterPoses) => ReactNode
 }
-export default function NativeLiveCharacterStage(
-  props: Props & { activity?: Activity | undefined },
-) {
-  return props.activity ? (
-    <Stage {...props} activity={props.activity} />
+export default function NativeLiveCharacterStage({
+  input,
+  fullCard,
+  enabled,
+  children,
+  activity,
+}: Props & { activity?: Activity | undefined }) {
+  return activity ? (
+    <Stage
+      input={input}
+      fullCard={fullCard}
+      enabled={enabled}
+      activity={activity}
+    >
+      {children}
+    </Stage>
   ) : (
-    <Standalone {...props} />
+    <Standalone input={input} fullCard={fullCard} enabled={enabled}>
+      {children}
+    </Standalone>
   )
 }
-function Standalone(props: Props) {
+function Standalone({ input, fullCard, enabled, children }: Props) {
   const activity = useNativePresentationActivity()
-  return <Stage {...props} activity={activity} />
+  return (
+    <Stage
+      input={input}
+      fullCard={fullCard}
+      enabled={enabled}
+      activity={activity}
+    >
+      {children}
+    </Stage>
+  )
 }
 function Stage({
   input,
@@ -130,6 +152,26 @@ function Stage({
       height,
     }
   }
+  const heroTarget = position(layout.hero)
+  const animalTarget = layout.animal && position(layout.animal)
+  if (
+    !fullCard &&
+    animalTarget &&
+    size.width >= PROFILE_CHARACTER_MIN_TARGET_SIZE * 2 &&
+    heroTarget.x + heroTarget.width > animalTarget.x
+  ) {
+    const boundary = Math.max(
+      PROFILE_CHARACTER_MIN_TARGET_SIZE,
+      Math.min(
+        size.width - PROFILE_CHARACTER_MIN_TARGET_SIZE,
+        (heroTarget.x + heroTarget.width + animalTarget.x) / 2,
+      ),
+    )
+    heroTarget.width = Math.min(heroTarget.width, boundary)
+    heroTarget.x = boundary - heroTarget.width
+    animalTarget.width = Math.min(animalTarget.width, size.width - boundary)
+    animalTarget.x = boundary
+  }
   return (
     <View
       className="relative size-full"
@@ -162,14 +204,14 @@ function Stage({
         <>
           <Target
             label="Heroes99"
-            box={position(layout.hero)}
+            box={heroTarget}
             request={hero.request}
             reduced={reducedMotion}
           />
-          {layout.animal && (
+          {animalTarget && (
             <Target
               label={copy.animals.opponent(input.appearance.animal)}
-              box={position(layout.animal)}
+              box={animalTarget}
               request={animal.request}
               reduced={reducedMotion}
             />

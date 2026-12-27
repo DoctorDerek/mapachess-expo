@@ -115,6 +115,7 @@ export default function SetupAnimalChoices({
                     {copy.animals.names[opponent.id]}
                     {locked ? (
                       <Text className="text-mapachito-white text-base font-normal">
+                        {presentation === "dialog" ? "\n" : null}
                         {messages.locked}
                       </Text>
                     ) : null}

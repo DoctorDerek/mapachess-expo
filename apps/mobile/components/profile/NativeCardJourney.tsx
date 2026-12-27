@@ -1,23 +1,18 @@
 import cx from "classix"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { View } from "react-native"
 import { createActor, type ActorRefFrom } from "xstate"
 import type {
   MatchNavigationCommands,
   MatchNavigationOverlay,
 } from "@mapachess/match/match-navigation"
-import { STOCKFISH_OPPONENTS } from "@mapachess/match/stockfish-opponent"
 import { TIME_CATEGORIES } from "@mapachess/match/time-control"
-import dressingRoomChoices, {
+import {
   DRESSING_CATEGORIES,
   type DressingCategory,
-  type DressingChoice,
 } from "@mapachess/profile/dressing-room-choices"
 import { MATCH_MEDALS } from "@mapachess/profile/match-medal"
-import {
-  eligiblePlayerAnimals,
-  type PlayerAppearance,
-} from "@mapachess/profile/player-appearance"
+import type { PlayerAppearance } from "@mapachess/profile/player-appearance"
 import type { MapachessPlayerData } from "@mapachess/profile/player-data"
 import profileCardEditorMachine, {
   isProfileCardEditorDirty,
@@ -28,9 +23,13 @@ import useActorSnapshot from "@/lib/useActorSnapshot"
 import NativeAnimal from "../presentation/NativeAnimal"
 import NativeButton from "../presentation/NativeButton"
 import NativeMedal from "../presentation/NativeMedal"
-import NativePanel from "../presentation/NativePanel"
+import NativePanel, {
+  NativePanelSurface,
+  NativeScrollPane,
+} from "../presentation/NativePanel"
 import NativeText from "../presentation/NativeText"
 import NativeCardShare from "./NativeCardShare"
+import NativeDressingChoices from "./NativeDressingChoices"
 import { useNativeLocale } from "./NativeLocaleProvider"
 import NativePlayerArtwork from "./NativePlayerArtwork"
 import NativeProfileCard from "./NativeProfileCard"
@@ -51,13 +50,14 @@ function ReadyCardJourney({
   const { copy } = useNativeLocale()
   const snapshot = useActorSnapshot(editor)
   const profile = useActorSnapshot(actor)
-  const [category, setCategory] = useState<DressingCategory>("Clothes")
+  const [category, setCategory] = useState<DressingCategory | null>(null)
+  const position = useRef<number | null>(null)
   const dressing = overlays.includes("dressing-room")
   const choosing = overlays.includes("dressing-category")
   const { draft, draftRatingContext } = snapshot.context
   const busy = snapshot.matches("saving") || !profile.matches("ready")
   const dirty = isProfileCardEditorDirty(snapshot.context)
-  const choices = dressingRoomChoices(category, draft, copy.profile.dressing)
+  const failed = snapshot.matches("failed")
   const change = (appearance: PlayerAppearance): void =>
     editor.send({ type: "CARD.APPEARANCE_CHANGED", appearance })
   const cancel = (): void => {
@@ -117,235 +117,190 @@ function ReadyCardJourney({
       </NativePanel>
     )
   }
-  const choice = (entry: DressingChoice) => (
-    <NativeButton
-      key={entry.label}
-      characterInput
-      disabled={busy}
-      variant="secondary"
-      className="min-w-28 flex-1 basis-28"
-      accessibilityState={{ selected: entry.selected }}
-      onPress={() => change(entry.appearance)}
-    >
-      <View className="bg-profile-card-cyan h-28 w-full overflow-hidden rounded-lg">
-        <NativePlayerArtwork appearance={entry.appearance} animal={false} />
-      </View>
-      <NativeText className="text-center">{entry.label}</NativeText>
-    </NativeButton>
-  )
-  const allowed = eligiblePlayerAnimals(data.storyProgress)
+  const messages = copy.interface.profileDressingRoom
+  const activeCategory = category ?? "Clothes"
   return (
-    <NativePanel
-      title={copy.setup.customizeProfile}
-      onBack={choosing ? navigation.back : leave}
-      actions={
-        <>
-          {snapshot.matches("failed") ? (
-            <>
-              <NativeText accessibilityRole="alert">
-                {
-                  copy.interface.profileDressingRoom
-                    .appearanceCouldNotBeSavedLocallyYour
-                }
-              </NativeText>
-              <NativeButton
-                onPress={() => {
-                  editor.send({ type: "CARD.RETRY_REQUESTED" })
-                  actor.send({ type: "PROFILE.PERSISTENCE_RETRY_REQUESTED" })
-                }}
-              >
-                {copy.interface.webGame.retry}
-              </NativeButton>
-            </>
-          ) : null}
-          {choosing ? (
-            <NativeButton variant="secondary" onPress={navigation.back}>
-              {copy.interface.profileDressingRoom.backToCategories}
-            </NativeButton>
-          ) : null}
-          <View className="flex-row gap-2">
-            <NativeButton
-              className="flex-1"
-              variant="secondary"
-              disabled={busy}
-              onPress={cancel}
-            >
-              {copy.setup.cancel}
-            </NativeButton>
-            <NativeButton
-              className="flex-1"
-              disabled={busy || !dirty}
-              onPress={() => editor.send({ type: "CARD.SAVE_REQUESTED" })}
-            >
-              {copy.interface.profileCardJourney.saveAppearance}
-            </NativeButton>
-          </View>
-        </>
-      }
-    >
-      <View className="gap-4 xl:flex-row">
+    <NativePanelSurface onBack={choosing ? navigation.back : leave}>
+      <View className="min-h-0 flex-1 xl:flex-row xl:gap-4">
         <View
-          className={cx("min-w-0 flex-1 gap-3 xl:flex", choosing && "hidden")}
+          className={cx(
+            "min-h-0 min-w-0 flex-1 xl:flex xl:w-2/5 xl:flex-none",
+            choosing && "hidden",
+          )}
         >
-          <NativeProfileCard
-            data={data}
-            appearance={draft}
-            ratingContext={draftRatingContext}
-          />
-          <NativeText className="font-native">
-            {copy.profile.cardRatings}
-          </NativeText>
-          <NativeText>{copy.profile.cardTimeCategory}</NativeText>
-          <View className="flex-row flex-wrap gap-2">
-            {TIME_CATEGORIES.map((value) => (
-              <NativeButton
-                key={value}
-                variant="secondary"
-                className="min-w-28 flex-1"
-                disabled={busy}
-                accessibilityState={{
-                  selected: value === draftRatingContext.category,
-                }}
-                onPress={() =>
-                  editor.send({
-                    type: "CARD.RATING_CONTEXT_CHANGED",
-                    ratingContext: { ...draftRatingContext, category: value },
-                  })
-                }
-              >
-                {copy.gameplay.clock.category[value]}
-              </NativeButton>
-            ))}
-          </View>
-          <NativeText>{copy.profile.cardAssistance}</NativeText>
-          <View className="flex-row flex-wrap gap-2">
-            {MATCH_MEDALS.map((value) => (
-              <NativeButton
-                key={value}
-                variant="secondary"
-                className="min-w-24 flex-1"
-                disabled={busy}
-                accessibilityState={{
-                  selected: value === draftRatingContext.assistance,
-                }}
-                onPress={() =>
-                  editor.send({
-                    type: "CARD.RATING_CONTEXT_CHANGED",
-                    ratingContext: { ...draftRatingContext, assistance: value },
-                  })
-                }
-              >
-                <NativeMedal medal={value} />
-                <NativeText>{copy.shared.story.medals[value]}</NativeText>
-              </NativeButton>
-            ))}
-          </View>
-          <NativeButton
-            variant="secondary"
-            disabled={busy}
-            onPress={() => navigation.open("profile-card")}
-          >
-            {copy.setup.shareProfile}
-          </NativeButton>
-        </View>
-        <View className="min-w-0 flex-1 gap-3">
-          <View
-            className={cx(
-              "flex-row flex-wrap gap-2 xl:flex",
-              choosing && "hidden",
-            )}
-          >
-            {DRESSING_CATEGORIES.map((value) => {
-              const preview =
-                dressingRoomChoices(
-                  value,
-                  draft,
-                  copy.profile.dressing,
-                ).styles.find((entry) => entry.selected)?.appearance ?? draft
-              return (
+          <NativeScrollPane contentClassName="gap-3 p-4">
+            <NativeText
+              accessibilityRole="header"
+              className="font-native text-2xl"
+            >
+              {copy.setup.customizeProfile}
+            </NativeText>
+            <NativeProfileCard
+              data={data}
+              appearance={draft}
+              ratingContext={draftRatingContext}
+            />
+            <NativeText className="font-native">
+              {copy.profile.cardRatings}
+            </NativeText>
+            <NativeText>{copy.profile.cardTimeCategory}</NativeText>
+            <View className="flex-row flex-wrap gap-2">
+              {TIME_CATEGORIES.map((value) => (
+                <NativeButton
+                  key={value}
+                  variant="secondary"
+                  className="min-w-28 flex-1 px-1"
+                  disabled={busy}
+                  accessibilityState={{
+                    selected: value === draftRatingContext.category,
+                  }}
+                  onPress={() =>
+                    editor.send({
+                      type: "CARD.RATING_CONTEXT_CHANGED",
+                      ratingContext: { ...draftRatingContext, category: value },
+                    })
+                  }
+                >
+                  {copy.gameplay.clock.category[value]}
+                </NativeButton>
+              ))}
+            </View>
+            <NativeText>{copy.profile.cardAssistance}</NativeText>
+            <View className="flex-row flex-wrap gap-2">
+              {MATCH_MEDALS.map((value) => (
+                <NativeButton
+                  key={value}
+                  variant="secondary"
+                  className="min-w-24 flex-1"
+                  disabled={busy}
+                  accessibilityState={{
+                    selected: value === draftRatingContext.assistance,
+                  }}
+                  onPress={() =>
+                    editor.send({
+                      type: "CARD.RATING_CONTEXT_CHANGED",
+                      ratingContext: {
+                        ...draftRatingContext,
+                        assistance: value,
+                      },
+                    })
+                  }
+                >
+                  <NativeMedal medal={value} />
+                  <NativeText>{copy.shared.story.medals[value]}</NativeText>
+                </NativeButton>
+              ))}
+            </View>
+            <View className="flex-row flex-wrap gap-2">
+              {DRESSING_CATEGORIES.map((value) => (
                 <NativeButton
                   key={value}
                   characterInput
-                  className="min-w-28 flex-1 basis-28"
+                  className={cx(
+                    "grow basis-32 flex-row flex-wrap gap-1 px-1 py-1 xl:basis-36",
+                    value === activeCategory && "bg-mapachito-blue-ink",
+                  )}
                   variant="secondary"
                   disabled={busy}
+                  focusRequested={!choosing && category === value}
+                  accessibilityState={{ selected: value === activeCategory }}
                   onPress={() => {
+                    if (value !== category) position.current = null
                     setCategory(value)
                     if (!choosing) navigation.open("dressing-category")
                   }}
                 >
-                  <View className="bg-profile-card-cyan h-28 w-full overflow-hidden rounded-lg">
+                  <View className="size-12 xl:hidden">
                     {value === "Animal" ? (
                       <NativeAnimal animal={draft.animal} />
                     ) : (
-                      <NativePlayerArtwork
-                        appearance={preview}
-                        animal={false}
-                      />
+                      <NativePlayerArtwork appearance={draft} animal={false} />
                     )}
                   </View>
-                  <NativeText>
+                  <NativeText className="font-native text-center">
                     {copy.profile.dressing.categories[value]}
                   </NativeText>
                 </NativeButton>
-              )
-            })}
-          </View>
-          <View className={cx("gap-3 xl:flex", !choosing && "hidden")}>
-            <NativeText
-              accessibilityRole="header"
-              className="font-native text-xl"
-            >
-              {copy.profile.dressing.categories[category]}
-            </NativeText>
-            <View className="bg-profile-card-cyan h-36 w-full">
-              <NativePlayerArtwork appearance={draft} />
+              ))}
             </View>
-            {choices.colors.length > 0 ? (
-              <>
-                <NativeText>
-                  {copy.interface.profileDressingRoom.color}
-                </NativeText>
-                <View className="flex-row flex-wrap gap-2">
-                  {choices.colors.map(choice)}
-                </View>
-              </>
-            ) : null}
-            {category === "Animal" ? (
-              <View className="flex-row flex-wrap gap-2">
-                {STOCKFISH_OPPONENTS.map(({ id }) => (
-                  <NativeButton
-                    key={id}
-                    characterInput
-                    className="min-w-28 flex-1 basis-28"
-                    variant="secondary"
-                    disabled={busy || !allowed.includes(id)}
-                    accessibilityState={{ selected: id === draft.animal }}
-                    onPress={() => change({ ...draft, animal: id })}
-                  >
-                    <View className="h-24 w-full">
-                      <NativeAnimal animal={id} />
-                    </View>
-                    <NativeText className="text-center">
-                      {copy.animals.names[id]}
-                    </NativeText>
-                    {allowed.includes(id) ? null : (
-                      <NativeText className="text-center text-sm">
-                        {copy.interface.playerAnimalChoices.locked}
-                      </NativeText>
-                    )}
-                  </NativeButton>
-                ))}
-              </View>
-            ) : (
-              <View className="flex-row flex-wrap gap-2">
-                {choices.styles.map(choice)}
-              </View>
-            )}
-          </View>
+          </NativeScrollPane>
+        </View>
+        <View
+          className={cx(
+            "min-h-0 w-full max-w-xl min-w-0 flex-1 gap-1 self-center px-2 pt-2 xl:flex xl:max-w-full xl:gap-3 xl:self-stretch xl:pt-4",
+            !choosing && "hidden",
+          )}
+        >
+          <NativeDressingChoices
+            key={choosing ? activeCategory : "overview"}
+            category={activeCategory}
+            draft={draft}
+            disabled={busy}
+            storyProgress={data.storyProgress}
+            position={position}
+            onChange={change}
+          />
         </View>
       </View>
-    </NativePanel>
+      <View className="w-full max-w-xl shrink-0 gap-2 self-center px-3 pt-1 pb-2 xl:w-3/5 xl:max-w-full xl:self-end">
+        {choosing ? (
+          <NativeButton
+            variant="secondary"
+            className="px-2 py-1 xl:hidden"
+            textClassName="text-sm leading-tight"
+            disabled={busy}
+            onPress={navigation.back}
+          >
+            {messages.backToCategories}
+          </NativeButton>
+        ) : null}
+        {failed ? (
+          <NativeText accessibilityRole="alert">
+            {messages.appearanceCouldNotBeSavedLocallyYour}
+          </NativeText>
+        ) : null}
+        <View className="flex-row gap-2">
+          <NativeButton
+            className="bg-mapachito-charcoal shadow-mapachito-violet flex-1 px-1 py-1"
+            textClassName="text-base leading-tight"
+            disabled={busy}
+            onPress={cancel}
+          >
+            {messages.cancel}
+          </NativeButton>
+          <NativeButton
+            className="bg-mapachito-blue-ink shadow-mapachito-deep-cyan flex-1 px-1 py-1"
+            textClassName="text-base leading-tight"
+            accessibilityLabel={messages.shareProfileCard}
+            disabled={busy}
+            onPress={() => navigation.open("profile-card")}
+          >
+            {messages.share}
+          </NativeButton>
+          <NativeButton
+            variant="secondary"
+            className="shadow-mapachito-raspberry flex-1 px-1 py-1"
+            textClassName="text-base leading-tight"
+            disabled={!failed && (busy || !dirty)}
+            accessibilityLabel={
+              failed ? copy.interface.webGame.retry : messages.saveAppearance
+            }
+            onPress={() => {
+              if (failed) {
+                editor.send({ type: "CARD.RETRY_REQUESTED" })
+                actor.send({ type: "PROFILE.PERSISTENCE_RETRY_REQUESTED" })
+              } else editor.send({ type: "CARD.SAVE_REQUESTED" })
+            }}
+          >
+            {failed
+              ? messages.retrySave
+              : busy
+                ? copy.profile.dressing.saving
+                : messages.save}
+          </NativeButton>
+        </View>
+      </View>
+    </NativePanelSurface>
   )
 }
 
