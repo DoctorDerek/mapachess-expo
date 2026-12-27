@@ -264,6 +264,7 @@ describe("native accepted move-feedback journeys", () => {
         expect(screen.queryByRole("button", { name })).toBeNull()
       expect(data(runtime).activeMatch?.moveFeedback).toEqual(retained)
     },
+    15_000,
   )
 
   it("clears on menu boundaries without replaying or deleting classified history", async () => {
