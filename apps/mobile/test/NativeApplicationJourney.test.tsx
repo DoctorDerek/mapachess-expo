@@ -99,10 +99,12 @@ afterEach(async () => {
 })
 
 async function readyApplication({
+  locale = "en",
   introductionCompleted = true,
   storage = new InMemoryAsyncStorage(),
   bridge = new NativeEngineFixture(),
 }: Readonly<{
+  locale?: "en" | "es-419"
   introductionCompleted?: boolean
   storage?: InMemoryAsyncStorage
   bridge?: NativeEngineFixture
@@ -132,7 +134,7 @@ async function readyApplication({
   ) {
     application.profile.actor.send({
       type: "PROFILE.INTRODUCTION_COMPLETED",
-      locale: "en",
+      locale,
     })
     await waitFor(() =>
       expect(
@@ -936,6 +938,70 @@ describe("native production application journeys", () => {
         .weapon,
     ).toBe("weapon1")
   })
+
+  it.each(["en", "es-419"] as const)(
+    "keeps the %s dressing draft through Share and category Back",
+    async (locale) => {
+      const runtime = await readyApplication({ locale })
+      const accepted = () =>
+        selectCurrentPlayerData(runtime.profile.actor.getSnapshot())
+      const before = accepted()
+      const language = loadCatalog(locale)
+      const dressing = language.profile.dressing
+      const messages = language.interface.profileDressingRoom
+      const press = async (name: string) =>
+        fireEvent.press(
+          await screen.findByRole("button", { name, disabled: false }),
+        )
+      await render(<HomeScreen />)
+      await press(language.setup.customizeProfile)
+      await press(dressing.categories.Clothes)
+      expect(
+        screen.getByRole("button", {
+          name: dressing.outfit("13"),
+          selected: true,
+        }),
+      ).toBeOnTheScreen()
+      await press(dressing.clothingColor(8))
+      await press(messages.shareProfileCard)
+      await press(language.interface.profileCardJourney.back)
+      expect(
+        await screen.findByRole("button", {
+          name: dressing.clothingColor(8),
+          selected: true,
+        }),
+      ).toBeOnTheScreen()
+      await press(messages.backToCategories)
+      await press(dressing.categories.Animal)
+      expect(
+        screen.getByRole("radio", {
+          name: language.animals.names["raccoon-stockfish"],
+          checked: true,
+        }),
+      ).toBeEnabled()
+      expect(
+        screen.getByRole("radio", {
+          name: language.animals.names["chicken-stockfish"],
+        }),
+      ).toBeDisabled()
+      await press(messages.backToCategories)
+      await press(dressing.categories.Clothes)
+      expect(
+        screen.getByRole("button", {
+          name: dressing.clothingColor(8),
+          selected: true,
+        }),
+      ).toBeOnTheScreen()
+      expect(accepted()).toEqual(before)
+      await press(messages.cancel)
+      expect(
+        await screen.findByRole("button", {
+          name: language.setup.customizeProfile,
+        }),
+      ).toBeOnTheScreen()
+      expect(accepted()).toEqual(before)
+    },
+  )
 
   it("commits an accepted appearance and its selected card-rating context together", async () => {
     const storage = new InMemoryAsyncStorage()
