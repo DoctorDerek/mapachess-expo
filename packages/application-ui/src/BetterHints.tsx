@@ -40,16 +40,30 @@ export default function BetterHints({
       viewBox={BETTER_HINT_VIEW_BOX}
     >
       {owned.map(({ owner, hint, geometry }) => {
-        const frame = {
-          fill: "none",
-          height: BETTER_HINT_FRAME.size,
-          rx: BETTER_HINT_FRAME.radius,
-          strokeDasharray:
-            owner === "opponent" ? BETTER_HINT_FRAME.opponentDash : undefined,
-          width: BETTER_HINT_FRAME.size,
-          x: Math.floor(geometry.piece.x) + BETTER_HINT_FRAME.inset,
-          y: Math.floor(geometry.piece.y) + BETTER_HINT_FRAME.inset,
-        } as const
+        const renderFrame = (strokePart: "outline" | "owner") => (
+          <Rect
+            fill="none"
+            height={BETTER_HINT_FRAME.size}
+            rx={BETTER_HINT_FRAME.radius}
+            strokeDasharray={
+              owner === "opponent" ? BETTER_HINT_FRAME.opponentDash : undefined
+            }
+            width={BETTER_HINT_FRAME.size}
+            x={Math.floor(geometry.piece.x) + BETTER_HINT_FRAME.inset}
+            y={Math.floor(geometry.piece.y) + BETTER_HINT_FRAME.inset}
+            strokePart={strokePart}
+            stroke={
+              strokePart === "outline"
+                ? "--color-board-hint-edge"
+                : paint(owner)
+            }
+            strokeWidth={
+              strokePart === "outline"
+                ? BETTER_HINT_FRAME.outlineWidth
+                : BETTER_HINT_FRAME.width
+            }
+          />
+        )
         return (
           <VectorGroup
             hintKind="source"
@@ -59,18 +73,8 @@ export default function BetterHints({
             sourceY={geometry.piece.y}
             key={`source-${owner}-${hint.uci}`}
           >
-            <Rect
-              {...frame}
-              strokePart="outline"
-              stroke="--color-board-hint-edge"
-              strokeWidth={BETTER_HINT_FRAME.outlineWidth}
-            />
-            <Rect
-              {...frame}
-              strokePart="owner"
-              stroke={paint(owner)}
-              strokeWidth={BETTER_HINT_FRAME.width}
-            />
+            {renderFrame("outline")}
+            {renderFrame("owner")}
           </VectorGroup>
         )
       })}
