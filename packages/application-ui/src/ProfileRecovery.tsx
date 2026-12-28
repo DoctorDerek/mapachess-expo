@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import type { MapachessCatalog } from "@mapachess/localization/catalog"
 import {
   importIssueMessage,
@@ -28,7 +28,7 @@ function RecoveryFileNotice({
   delivery,
   copy,
   elements: { Text },
-}: ProfileRecoveryProps) {
+}: Omit<ProfileRecoveryProps, "commands">) {
   if (files.status !== "failed" && files.status !== "too-large") return null
   const downloadMessage =
     state.kind === "recovery"
@@ -51,19 +51,18 @@ function RecoveryFileNotice({
   )
 }
 
-function InvalidSaveRecovery(
-  props: ProfileRecoveryProps &
-    Readonly<{
-      state: Extract<ProfileRecoveryState, { kind: "recovery" }>
-    }>,
-) {
-  const {
-    state,
-    commands,
-    files,
-    copy,
-    elements: { Surface, Group, Text, Action, Import },
-  } = props
+function InvalidSaveRecovery({
+  state,
+  commands,
+  files,
+  copy,
+  elements: { Surface, Group, Text, Action, Import },
+  children,
+}: Omit<ProfileRecoveryProps, "delivery" | "state"> &
+  Readonly<{
+    state: Extract<ProfileRecoveryState, { kind: "recovery" }>
+    children: ReactNode
+  }>) {
   const messages = copy.interface.profileRecoveryPanel
   const [confirmingReset, setConfirmingReset] = useState(false)
   const busy = files.status === "busy"
@@ -84,7 +83,7 @@ function InvalidSaveRecovery(
         </Action>
       }
     >
-      <RecoveryFileNotice {...props} />
+      {children}
       {state.importIssue === null ? null : (
         <Text kind="notice" className="text-mapachito-charcoal mt-6 text-sm">
           {importIssueMessage(state.importIssue, copy.profile)}
@@ -117,7 +116,7 @@ function InvalidSaveRecovery(
             </Group>
           }
         >
-          <RecoveryFileNotice {...props} />
+          {children}
           <Group className="mt-5 flex flex-row flex-wrap gap-3">
             <Action
               variant="secondary"
@@ -169,21 +168,40 @@ function InvalidSaveRecovery(
   )
 }
 
-export default function ProfileRecovery(props: ProfileRecoveryProps) {
-  const {
-    state,
-    commands,
-    files,
-    copy,
-    delivery,
-    elements: { Surface, Group, Text, Action },
-  } = props
+export default function ProfileRecovery({
+  state,
+  commands,
+  files,
+  copy,
+  delivery,
+  elements,
+}: ProfileRecoveryProps) {
+  const { Surface, Group, Text, Action } = elements
+  const fileNotice = (
+    <RecoveryFileNotice
+      state={state}
+      files={files}
+      delivery={delivery}
+      copy={copy}
+      elements={elements}
+    />
+  )
   const application = copy.interface.webMapachessApplication
   switch (state.kind) {
     case "none":
       return null
     case "recovery":
-      return <InvalidSaveRecovery {...props} state={state} />
+      return (
+        <InvalidSaveRecovery
+          state={state}
+          commands={commands}
+          files={files}
+          copy={copy}
+          elements={elements}
+        >
+          {fileNotice}
+        </InvalidSaveRecovery>
+      )
     case "load-failure":
       return (
         <Surface
@@ -365,7 +383,7 @@ export default function ProfileRecovery(props: ProfileRecoveryProps) {
             {persistenceFailureMessage(state.failure, copy.profile)}{" "}
             {messages.itIsNotYetSavedLaterState}
           </Text>
-          <RecoveryFileNotice {...props} />
+          {fileNotice}
         </Surface>
       )
     }
