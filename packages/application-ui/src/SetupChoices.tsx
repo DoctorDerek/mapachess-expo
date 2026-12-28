@@ -24,7 +24,10 @@ export function SetupPositionChoice({
   copy,
   elements,
   onRandomize,
-  ...input
+  disabled,
+  value,
+  orientation,
+  onChanged,
 }: Common & SetupPositionProps & Readonly<{ onRandomize: () => void }>) {
   const { Group, Text, Action, PositionInput, PositionPreview } = elements
   return (
@@ -33,10 +36,15 @@ export function SetupPositionChoice({
         {copy.setup.position}
       </Text>
       <Group className="mt-2 flex flex-row flex-wrap items-end gap-2">
-        <PositionInput {...input} />
+        <PositionInput
+          disabled={disabled}
+          value={value}
+          orientation={orientation}
+          onChanged={onChanged}
+        />
         <Action
           label={copy.setup.randomize}
-          disabled={input.disabled}
+          disabled={disabled}
           secondary
           className="max-w-full min-w-0 px-2! wrap-break-word"
           onActivate={onRandomize}
@@ -44,7 +52,7 @@ export function SetupPositionChoice({
           ⤨ {copy.setup.randomize}
         </Action>
       </Group>
-      <PositionPreview value={input.value} orientation={input.orientation} />
+      <PositionPreview value={value} orientation={orientation} />
     </Group>
   )
 }
