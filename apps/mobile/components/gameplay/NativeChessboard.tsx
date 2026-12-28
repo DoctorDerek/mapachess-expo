@@ -9,7 +9,15 @@ import { useNativeLocale } from "@/components/profile/NativeLocaleProvider"
 
 export default function NativeChessboard({
   appearance,
-  ...props
+  position,
+  orientation,
+  legalMoves,
+  disabled,
+  hints,
+  showMoveHints,
+  lastMove,
+  onMove,
+  renderBoardHost,
 }: Omit<ChessboardProps, "copy" | "elements" | "palette"> &
   Readonly<{ appearance: ChessAppearanceSettings }>) {
   const { copy } = useNativeLocale()
@@ -17,7 +25,15 @@ export default function NativeChessboard({
     <NativeBoardAppearance appearance={appearance}>
       {(palette) => (
         <Chessboard
-          {...props}
+          position={position}
+          orientation={orientation}
+          legalMoves={legalMoves}
+          disabled={disabled}
+          hints={hints}
+          showMoveHints={showMoveHints}
+          lastMove={lastMove}
+          onMove={onMove}
+          renderBoardHost={renderBoardHost}
           palette={palette}
           copy={copy.board}
           elements={nativeBoardElements}
