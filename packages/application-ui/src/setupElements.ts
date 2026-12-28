@@ -19,10 +19,10 @@ export type SetupGroupProps = Readonly<{
 }>
 export type SetupTextProps = Readonly<{
   children: ReactNode
-  className?: string
+  className?: string | undefined
   kind?: "heading" | "legend" | "text"
   id?: string
-  role?: "alert" | "status"
+  role?: "alert" | "status" | undefined
   decorative?: boolean
 }>
 export type SetupActionProps = Readonly<{

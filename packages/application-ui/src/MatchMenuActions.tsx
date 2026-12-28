@@ -57,19 +57,15 @@ export default function MatchMenuActions({
   const messages = copy.interface.matchCommands
   const persisting = selectIsPersistingMutation(snapshot)
   const usesPairedRows = closeAction !== undefined
-  const sessionActionSizing = usesPairedRows
-    ? { density: "compact" as const, className: "text-base" }
-    : {}
-  const outcomeActionSizing = usesPairedRows
-    ? {
-        density: "compact" as const,
-        className:
-          "flex min-w-min flex-1 flex-row items-center justify-center gap-1 text-base",
-      }
-    : {}
+  const density = usesPairedRows ? "compact" : undefined
+  const sessionClassName = usesPairedRows ? "text-base" : undefined
+  const outcomeClassName = usesPairedRows
+    ? "flex min-w-min flex-1 flex-row items-center justify-center gap-1 text-base"
+    : undefined
   const restart = sessionActions && (
     <Action
-      {...sessionActionSizing}
+      density={density}
+      className={sessionClassName}
       variant="secondary"
       busy={sessionActions.restarting}
       busyLabel={copy.setup.restartingMatch}
@@ -84,7 +80,8 @@ export default function MatchMenuActions({
   )
   const returnToMenu = sessionActions && (
     <Action
-      {...sessionActionSizing}
+      density={density}
+      className={sessionClassName}
       variant="secondary"
       busy={sessionActions.returning}
       busyLabel={copy.setup.returningToMenu}
@@ -97,7 +94,8 @@ export default function MatchMenuActions({
   )
   const offerDraw = (
     <Action
-      {...outcomeActionSizing}
+      density={density}
+      className={outcomeClassName}
       busy={persisting && drawAvailable}
       disabled={!selectCanOfferDraw(snapshot) || !drawAvailable}
       onActivate={
@@ -116,16 +114,16 @@ export default function MatchMenuActions({
   const drawResponse = selectDrawOfferResponse(snapshot) === "rejected" && (
     <Text
       kind="text"
-      {...(usesPairedRows
-        ? { role: "status", className: "text-mapachito-charcoal" }
-        : {})}
+      role={usesPairedRows ? "status" : undefined}
+      className={usesPairedRows ? "text-mapachito-charcoal" : undefined}
     >
       {copy.gameplay.drawDeclined(opponentName)}
     </Text>
   )
   const resign = (
     <Action
-      {...outcomeActionSizing}
+      density={density}
+      className={outcomeClassName}
       busy={
         persisting &&
         selectMatchConclusion(snapshot) === null &&
