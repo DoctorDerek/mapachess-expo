@@ -22,8 +22,9 @@ function Recovery({
   description,
   actions,
   onRetry,
-  fillHeight = false,
-}: RecoveryProps & Readonly<{ onRetry: () => void }>) {
+  fillHeight,
+}: Pick<RecoveryProps, "title" | "description" | "actions"> &
+  Readonly<{ fillHeight: boolean; onRetry: () => void }>) {
   const messages = useMapachessCopy().interface.recoverableView
 
   const heading = useRef<HTMLHeadingElement>(null)
@@ -80,7 +81,10 @@ export default class RecoverableView extends Component<
   override render() {
     return this.state.failure !== null ? (
       <Recovery
-        {...this.props}
+        title={this.props.title}
+        description={this.props.description}
+        actions={this.props.actions}
+        fillHeight={this.props.fillHeight ?? false}
         onRetry={() => this.setState({ failure: null })}
       />
     ) : (
