@@ -26,10 +26,10 @@ export type MatchSetupProps = SetupSource &
     initial: MatchSetupRequest
     generatePosition: () => Chess960PositionId
     disabled: boolean
-    opening?: boolean
+    opening?: boolean | undefined
     visible: boolean
     editing: SetupEditor | null
-    editorVisible?: boolean
+    editorVisible?: boolean | undefined
     onEditorOpened: (editor: SetupEditor) => void
     onEditorClosed: () => void
     onStart: (setup: MatchSetupRequest) => void
