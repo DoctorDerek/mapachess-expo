@@ -68,8 +68,8 @@ export default function NativeButton({
       }}
       accessibilityRole={props.accessibilityRole ?? "button"}
       accessibilityState={{
-        disabled: Boolean(props.disabled),
         ...props.accessibilityState,
+        disabled: Boolean(props.disabled),
       }}
       className={cx(
         "border-mapachito-charcoal shadow-mapachess-button shadow-mapachito-charcoal active:shadow-mapachess-pressed min-h-12 min-w-12 items-center justify-center rounded-tl-xl rounded-tr-sm rounded-br-xl rounded-bl-sm border-3 px-3 py-3 active:opacity-75 disabled:opacity-45",
