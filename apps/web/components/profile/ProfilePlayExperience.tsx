@@ -1,7 +1,7 @@
 "use client"
 
 import { useSelector } from "@xstate/react"
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import type { ActorRefFrom } from "xstate"
 import matchMachine, {
   selectAutoHintMode,
@@ -35,36 +35,28 @@ import ProfileSettingsPanel, {
 export type ProfilePlayExperienceProps = Readonly<{
   profileActor: ActorRefFrom<typeof profileMachine>
   blocked: boolean
-  settings: Omit<
-    ProfileSettingsPanelProps,
-    | "autoHintMode"
-    | "chessAppearance"
-    | "presentationPreferencesDisabled"
-    | "coachCollection"
-    | "moveReactionPlacement"
-    | "onMoveReactionPlacementChanged"
-    | "onCoachCollectionChanged"
-    | "onChessAppearanceChanged"
-    | "ratings"
-    | "ratedMatchCounts"
-    | "onAutoHintModeChanged"
-    | "onClose"
-    | "overlays"
-    | "navigation"
-    | "inputBindings"
-    | "onInputBindingsSaved"
-    | "locale"
-    | "onLocaleChanged"
+  settings: Required<
+    Pick<
+      ProfileSettingsPanelProps,
+      | "activityMessage"
+      | "exporting"
+      | "importIssue"
+      | "onBackupRead"
+      | "onExportPlayerData"
+      | "onEloResetConfirmed"
+    >
   >
 }>
 
 function MatchSettings({
   actor,
-  ...props
-}: ProfileSettingsPanelProps &
-  Readonly<{ actor: ActorRefFrom<typeof matchMachine> }>) {
+  children,
+}: Readonly<{
+  actor: ActorRefFrom<typeof matchMachine>
+  children: (mode: ProfileSettingsPanelProps["autoHintMode"]) => ReactNode
+}>) {
   const autoHintMode = useSelector(actor, selectAutoHintMode)
-  return <ProfileSettingsPanel {...props} autoHintMode={autoHintMode} />
+  return children(autoHintMode)
 }
 
 function ReadyPlayExperience({
@@ -100,63 +92,79 @@ function ReadyPlayExperience({
   const playerData = selectCurrentPlayerData(profile)
   if (playerData === null)
     throw new Error("Play requires accepted player data.")
-  const settingsProps: ProfileSettingsPanelProps = {
-    ...settings,
-    locale,
-    onLocaleChanged: (locale) =>
-      profileActor.send({ type: "PROFILE.LOCALE_CHANGED", locale }),
-    inputBindings: playerData.settings.inputBindings,
-    onInputBindingsSaved: (bindings) =>
-      profileActor.send({
-        type: "PROFILE.INPUT_BINDINGS_SAVE_REQUESTED",
-        bindings,
-      }),
-    chessAppearance: (selectPendingPlayerData(profile) ?? playerData).settings
-      .chessAppearance,
-    presentationPreferencesDisabled:
-      !selectCanChangePresentationPreferences(profile),
-    coachCollection: (selectPendingPlayerData(profile) ?? playerData).settings
-      .coachCollection,
-    moveReactionPlacement: (selectPendingPlayerData(profile) ?? playerData)
-      .settings.moveReactionPlacement,
-    onMoveReactionPlacementChanged: (placement) =>
-      profileActor.send({
-        type: "PROFILE.MOVE_REACTION_PLACEMENT_CHANGED",
-        placement,
-      }),
-    onCoachCollectionChanged: (coachCollection) =>
-      profileActor.send({
-        type: "PROFILE.COACH_COLLECTION_CHANGED",
-        coachCollection,
-      }),
-    onChessAppearanceChanged: (change) =>
-      profileActor.send({ type: "PROFILE.CHESS_APPEARANCE_CHANGED", change }),
-    autoHintMode: (selectPendingPlayerData(profile) ?? playerData).settings
-      .autoHintMode,
-    ratings: playerData.ratings,
-    ratedMatchCounts: playerData.ratedMatchCounts,
-    hintChangesDisabled:
-      matchActor === null && !selectCanChangeAutoHintMode(profile),
-    onClose: navigation.back,
-    overlays: snapshot.context.overlays,
-    navigation,
-    onAutoHintModeChanged: (autoHintMode) => {
-      if (matchActor !== null)
-        matchActor.send({ type: "MATCH.AUTO_HINT_MODE_CHANGED", autoHintMode })
-      else
+  const preferences = (selectPendingPlayerData(profile) ?? playerData).settings
+  const renderSettings = (
+    autoHintMode: ProfileSettingsPanelProps["autoHintMode"],
+  ) => (
+    <ProfileSettingsPanel
+      activityMessage={settings.activityMessage}
+      exporting={settings.exporting}
+      importIssue={settings.importIssue}
+      onBackupRead={settings.onBackupRead}
+      onExportPlayerData={settings.onExportPlayerData}
+      onEloResetConfirmed={settings.onEloResetConfirmed}
+      locale={locale}
+      onLocaleChanged={(locale) =>
+        profileActor.send({ type: "PROFILE.LOCALE_CHANGED", locale })
+      }
+      inputBindings={playerData.settings.inputBindings}
+      onInputBindingsSaved={(bindings) =>
         profileActor.send({
-          type: "PROFILE.AUTO_HINT_MODE_CHANGED",
-          autoHintMode,
+          type: "PROFILE.INPUT_BINDINGS_SAVE_REQUESTED",
+          bindings,
         })
-    },
-  }
+      }
+      chessAppearance={preferences.chessAppearance}
+      presentationPreferencesDisabled={
+        !selectCanChangePresentationPreferences(profile)
+      }
+      coachCollection={preferences.coachCollection}
+      moveReactionPlacement={preferences.moveReactionPlacement}
+      onMoveReactionPlacementChanged={(placement) =>
+        profileActor.send({
+          type: "PROFILE.MOVE_REACTION_PLACEMENT_CHANGED",
+          placement,
+        })
+      }
+      onCoachCollectionChanged={(coachCollection) =>
+        profileActor.send({
+          type: "PROFILE.COACH_COLLECTION_CHANGED",
+          coachCollection,
+        })
+      }
+      onChessAppearanceChanged={(change) =>
+        profileActor.send({ type: "PROFILE.CHESS_APPEARANCE_CHANGED", change })
+      }
+      autoHintMode={autoHintMode}
+      ratings={playerData.ratings}
+      ratedMatchCounts={playerData.ratedMatchCounts}
+      hintChangesDisabled={
+        matchActor === null && !selectCanChangeAutoHintMode(profile)
+      }
+      onClose={navigation.back}
+      overlays={snapshot.context.overlays}
+      navigation={navigation}
+      onAutoHintModeChanged={(mode) => {
+        if (matchActor !== null)
+          matchActor.send({
+            type: "MATCH.AUTO_HINT_MODE_CHANGED",
+            autoHintMode: mode,
+          })
+        else
+          profileActor.send({
+            type: "PROFILE.AUTO_HINT_MODE_CHANGED",
+            autoHintMode: mode,
+          })
+      }}
+    />
+  )
   return (
     <PortraitViewport>
       <ChessAppearanceProvider
-        appearance={settingsProps.chessAppearance}
+        appearance={preferences.chessAppearance}
         settingsOpen={settingsOpen}
       >
-        <CoachCollectionContext value={settingsProps.coachCollection}>
+        <CoachCollectionContext value={preferences.coachCollection}>
           <ProfileCardJourney
             blocked={blocked}
             profileActor={profileActor}
@@ -186,9 +194,11 @@ function ReadyPlayExperience({
                 }
               >
                 {matchActor === null ? (
-                  <ProfileSettingsPanel {...settingsProps} />
+                  renderSettings(preferences.autoHintMode)
                 ) : (
-                  <MatchSettings {...settingsProps} actor={matchActor} />
+                  <MatchSettings actor={matchActor}>
+                    {renderSettings}
+                  </MatchSettings>
                 )}
               </RecoverableView>
             </MapachessDialog>
@@ -232,13 +242,20 @@ function ReadyPlayExperience({
   )
 }
 
-export default function ProfilePlayExperience(
-  props: ProfilePlayExperienceProps,
-) {
-  const actor = useWebMatchSession(props.profileActor)
+export default function ProfilePlayExperience({
+  profileActor,
+  blocked,
+  settings,
+}: ProfilePlayExperienceProps) {
+  const actor = useWebMatchSession(profileActor)
   return actor === null ? (
     <ProfileFrame />
   ) : (
-    <ReadyPlayExperience {...props} actor={actor} />
+    <ReadyPlayExperience
+      profileActor={profileActor}
+      blocked={blocked}
+      settings={settings}
+      actor={actor}
+    />
   )
 }
