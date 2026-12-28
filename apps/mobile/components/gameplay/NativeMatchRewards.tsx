@@ -162,7 +162,9 @@ function rewardContents(
     storyProgress,
     showSaveConfirmation,
     onDismiss,
-    ...actions
+    disabled,
+    onSetup,
+    onReplay,
   }: Celebration,
   copy: MapachessCatalog,
 ) {
@@ -252,7 +254,9 @@ function rewardContents(
             {copy.interface.matchCelebration.reviewBoard}
           </NativeButton>
           <NativeResultAction
-            {...actions}
+            disabled={disabled}
+            onSetup={onSetup}
+            onReplay={onReplay}
             action={action}
             timeControl={match.timeControl}
             copy={copy}
@@ -274,7 +278,9 @@ export function NativeCompletedMatchResult({
   hidden,
   replaySequence,
   onViewRewards,
-  ...actions
+  disabled,
+  onSetup,
+  onReplay,
 }: ResultActions &
   Readonly<{
     match: DurableMatchRecord
@@ -288,7 +294,6 @@ export function NativeCompletedMatchResult({
   const openReplay = useRef(0)
   const [restoreFocus, setRestoreFocus] = useState(false)
   const hasReceipt = reward !== null
-  const { disabled } = actions
   useEffect(() => {
     const dismissedReplay =
       replaySequence > 0 && openReplay.current === replaySequence && !hidden
@@ -360,7 +365,9 @@ export function NativeCompletedMatchResult({
           </NativeButton>
         ) : null}
         <NativeResultAction
-          {...actions}
+          disabled={disabled}
+          onSetup={onSetup}
+          onReplay={onReplay}
           action={result.action}
           timeControl={match.timeControl}
           copy={copy}
