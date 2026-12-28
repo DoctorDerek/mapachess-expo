@@ -176,7 +176,13 @@ export default function NativeBattleStage({
           {fighterProps === null ? null : (
             <View className="absolute inset-x-0 top-0 bottom-2">
               <NativeBattleFighter
-                {...fighterProps}
+                beat={fighterProps.beat}
+                phaseIndex={fighterProps.phaseIndex}
+                sequence={fighterProps.sequence}
+                active={fighterProps.active}
+                reducedMotion={fighterProps.reducedMotion}
+                recoilLimit={fighterProps.recoilLimit}
+                onComplete={fighterProps.onComplete}
                 participant="player"
                 animalId={playerAnimal}
                 allowAttention={
@@ -190,7 +196,13 @@ export default function NativeBattleStage({
                 report={pending.includes("player")}
               />
               <NativeBattleFighter
-                {...fighterProps}
+                beat={fighterProps.beat}
+                phaseIndex={fighterProps.phaseIndex}
+                sequence={fighterProps.sequence}
+                active={fighterProps.active}
+                reducedMotion={fighterProps.reducedMotion}
+                recoilLimit={fighterProps.recoilLimit}
+                onComplete={fighterProps.onComplete}
                 participant="opponent"
                 animalId={opponentAnimal}
                 allowAttention={

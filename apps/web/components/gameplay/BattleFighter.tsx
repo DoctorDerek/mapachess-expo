@@ -46,7 +46,7 @@ export type BattleFighterProps = Readonly<{
   presentation: ResolvedSpritePresentation<string, string>
   reactionSequence: number
   shouldReportCompletion: boolean
-  animalId?: AnimalPresentationId
+  animalId?: AnimalPresentationId | undefined
   allowAttention?: boolean
 }>
 
