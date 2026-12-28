@@ -14,9 +14,10 @@ export default function NativeCharacterFrame({
   const source = step.source
   return (
     <Svg
-      width="100%"
-      height="100%"
-      {...placement}
+      x={placement?.x}
+      y={placement?.y}
+      width={placement?.width ?? "100%"}
+      height={placement?.height ?? "100%"}
       viewBox={`${source.x} ${source.y} ${source.width} ${source.height}`}
     >
       {assets.map((sourceId) => (

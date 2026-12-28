@@ -37,18 +37,30 @@ export default function NativeSpriteImage({
       ) * frameWidth,
   }))
   if (source === undefined) return null
-  const props = {
-    href: source,
-    testID: sourceId,
-    y: 0,
-    width: frameWidth * frameCount,
-    height: frameHeight,
+  const sheetWidth = frameWidth * frameCount
+  const loadHandlers = {
     onLoad: () => onAssetLoaded?.(sourceId),
     onError: () => onAssetFailed?.(sourceId),
   }
   return typeof frame === "number" ? (
-    <Image {...props} x={-(frame % frameCount) * frameWidth} />
+    <Image
+      href={source}
+      testID={sourceId}
+      y={0}
+      width={sheetWidth}
+      height={frameHeight}
+      {...loadHandlers}
+      x={-(frame % frameCount) * frameWidth}
+    />
   ) : (
-    <AnimatedImage {...props} animatedProps={animatedProps} />
+    <AnimatedImage
+      href={source}
+      testID={sourceId}
+      y={0}
+      width={sheetWidth}
+      height={frameHeight}
+      {...loadHandlers}
+      animatedProps={animatedProps}
+    />
   )
 }

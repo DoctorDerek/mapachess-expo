@@ -43,7 +43,10 @@ export default function ProfileHeroSwing({
         className="block size-full overflow-visible [image-rendering:pixelated]"
       >
         <svg
-          {...placement}
+          x={placement.x}
+          y={placement.y}
+          width={placement.width}
+          height={placement.height}
           viewBox={`${frame * step.frameWidth} 0 ${step.frameWidth} ${step.frameHeight}`}
           className="overflow-hidden"
         >

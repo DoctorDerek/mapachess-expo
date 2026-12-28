@@ -5,22 +5,31 @@ import assets from "@/lib/presentation/nativeAssetManifest"
 export default function NativeImage({
   sourceId,
   onError,
-  ...props
-}: Omit<ImageProps, "source" | "onError"> &
+  className,
+  accessible,
+  accessibilityLabel,
+}: Pick<ImageProps, "className" | "accessible" | "accessibilityLabel"> &
   Readonly<{ sourceId: string; onError?: () => void }>) {
   const vector = assets.svg[sourceId]
   if (vector !== undefined)
     return (
       <View
-        className={props.className}
-        accessible={props.accessible}
-        accessibilityLabel={props.accessibilityLabel}
+        className={className}
+        accessible={accessible}
+        accessibilityLabel={accessibilityLabel}
       >
         <SvgXml xml={vector} width="100%" height="100%" onError={onError} />
       </View>
     )
   const source = assets.images[sourceId]
   return source === undefined ? null : (
-    <Image {...props} source={source} resizeMode="contain" onError={onError} />
+    <Image
+      className={className}
+      accessible={accessible}
+      accessibilityLabel={accessibilityLabel}
+      source={source}
+      resizeMode="contain"
+      onError={onError}
+    />
   )
 }
