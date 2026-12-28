@@ -16,7 +16,14 @@ type Props = Omit<
   match: DurableMatchRecord | null
 }
 
-export default function WebHome({ match, ...props }: Props) {
+export default function WebHome({
+  match,
+  state,
+  commands,
+  copy,
+  locale,
+  settingsFocusTarget,
+}: Props) {
   const surface = useRef<HTMLDivElement>(null)
   const [first, setFirst] = useState(false)
   const matchId = match?.matchId
@@ -57,11 +64,15 @@ export default function WebHome({ match, ...props }: Props) {
       observer.disconnect()
       window.removeEventListener("resize", measure)
     }
-  }, [first, matchId, props.locale])
+  }, [first, matchId, locale])
   return (
     <div ref={surface}>
       <Home
-        {...props}
+        state={state}
+        commands={commands}
+        copy={copy}
+        locale={locale}
+        settingsFocusTarget={settingsFocusTarget}
         elements={webHomeElements}
         resumePresentation={
           match
@@ -69,9 +80,9 @@ export default function WebHome({ match, ...props }: Props) {
                 first,
                 label:
                   match.conclusion === null
-                    ? props.copy.interface.webGame.resumeMatch
-                    : props.copy.interface.matchCelebration.reviewBoard,
-                opponent: props.copy.animals.names[match.opponentId],
+                    ? copy.interface.webGame.resumeMatch
+                    : copy.interface.matchCelebration.reviewBoard,
+                opponent: copy.animals.names[match.opponentId],
               }
             : undefined
         }
