@@ -7,10 +7,18 @@ export type StoryLadderProgressProps = Omit<
   ComponentProps<typeof SetupStoryChoices>,
   "copy" | "elements"
 >
-export default function StoryLadderProgress(props: StoryLadderProgressProps) {
+export default function StoryLadderProgress({
+  active,
+  progress,
+  variant,
+  selection,
+}: StoryLadderProgressProps) {
   return (
     <SetupStoryChoices
-      {...props}
+      active={active}
+      progress={progress}
+      variant={variant}
+      selection={selection}
       copy={useMapachessCopy()}
       elements={webSetupElements}
     />

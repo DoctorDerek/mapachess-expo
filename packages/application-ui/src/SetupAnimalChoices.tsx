@@ -23,7 +23,7 @@ import type { SetupElements } from "./setupElements.js"
 type Common = Readonly<{
   copy: MapachessCatalog
   elements: SetupElements
-  active?: boolean
+  active?: boolean | undefined
 }>
 const PLAYER_ANIMALS = Object.freeze([
   stockfishOpponent(DEFAULT_PLAYER_APPEARANCE.animal),
@@ -43,7 +43,7 @@ export default function SetupAnimalChoices({
   storyProgress,
 }: Common &
   Readonly<{
-    presentation?: "embedded" | "dialog"
+    presentation?: "embedded" | "dialog" | undefined
     disabled: boolean
     onSelected: (id: StockfishOpponentId) => void
     selectedId: StockfishOpponentId
