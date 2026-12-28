@@ -243,10 +243,44 @@ describe("local application boot and player journeys", () => {
       }),
     ).toHaveProperty("checked", true)
   })
-  it.each(["coach", "pieces", "board"] as const)(
-    "opens the %s picker and returns without leaving Settings",
-    async (kind) => {
-      await boot()
+  it("saves move feedback placement from Settings", async () => {
+    const { indexedDb } = await boot()
+    const panel = await settings()
+    const bottom = panel.getByRole("radio", {
+      name: copy.profile.moveReactionPlacement.options.bottom,
+    })
+    fireEvent.click(bottom)
+    await waitFor(async () =>
+      expect(
+        (await savedProfile(indexedDb)).settings.moveReactionPlacement,
+      ).toBe("bottom"),
+    )
+    expect(bottom).toHaveProperty("checked", true)
+  })
+  it.each([
+    {
+      kind: "coach",
+      name: copy.profile.coachCollections.greyfox,
+      expected: { coachCollection: "greyfox" },
+    },
+    {
+      kind: "pieces",
+      name: copy.artwork.pieces["toffee-wood"],
+      expected: {
+        chessAppearance: { pieceSetId: "toffee-wood", boardId: "current" },
+      },
+    },
+    {
+      kind: "board",
+      name: copy.artwork.boards["toffee-ice"],
+      expected: {
+        chessAppearance: { pieceSetId: "current", boardId: "toffee-ice" },
+      },
+    },
+  ] as const)(
+    "saves a $kind choice and returns without leaving Settings",
+    async ({ kind, name, expected }) => {
+      const { indexedDb } = await boot()
       const panel = await settings()
       fireEvent.click(
         panel.getByRole("button", {
@@ -259,6 +293,14 @@ describe("local application boot and player journeys", () => {
         }),
       )
       expect(picker.getAllByRole("radio").length).toBeGreaterThan(1)
+      const choice = picker.getByRole("radio", { name })
+      fireEvent.click(choice)
+      await waitFor(async () =>
+        expect((await savedProfile(indexedDb)).settings).toMatchObject(
+          expected,
+        ),
+      )
+      expect(choice).toHaveProperty("checked", true)
       fireEvent.click(
         picker.getByRole("button", {
           name: copy.profile.customization[kind].done,
