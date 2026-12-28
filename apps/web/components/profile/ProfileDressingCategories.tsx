@@ -130,17 +130,27 @@ function CategoryArtwork({
 function CategoryAction({
   children,
   onClick,
-  ...props
-}: Omit<ComponentProps<typeof ProfileAction>, "children"> & {
+  disabled,
+  ref,
+  "aria-pressed": pressed,
+  className,
+}: Pick<
+  ComponentProps<typeof ProfileAction>,
+  "onClick" | "disabled" | "ref" | "aria-pressed" | "className"
+> & {
   children: (request: number) => ReactNode
 }) {
   const [request, setRequest] = useState(0)
   const input = useCharacterInput(() => {
-    if (!props.disabled) setRequest((n) => n + 1)
+    if (!disabled) setRequest((n) => n + 1)
   })
   return (
     <ProfileAction
-      {...props}
+      size="compact"
+      disabled={disabled}
+      ref={ref}
+      aria-pressed={pressed}
+      className={className}
       {...input}
       onClick={(event) => {
         if (input.onClick(event)) onClick?.(event)
@@ -176,7 +186,6 @@ export default function ProfileDressingCategories({
       {DRESSING_CATEGORIES.map((name) => (
         <CategoryAction
           key={name}
-          size="compact"
           disabled={busy}
           ref={category === name ? selectedRef : undefined}
           aria-pressed={category === name}
