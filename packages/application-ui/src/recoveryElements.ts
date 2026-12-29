@@ -18,11 +18,11 @@ export type RecoverySurfaceProps = Readonly<{
 
 export type RecoveryActionProps = Readonly<{
   children: ReactNode
-  className?: string
+  className?: string | undefined
   variant?: "primary" | "secondary" | "destructive"
   disabled?: boolean
   busy?: boolean
-  density?: "compact"
+  density?: "compact" | undefined
   busyLabel?: string
   focusRequested?: boolean
   onActivate: () => void

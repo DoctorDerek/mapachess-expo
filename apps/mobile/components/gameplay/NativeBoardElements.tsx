@@ -140,18 +140,20 @@ function NativeLine(props: BoardShapeProps) {
 
 const nativeBoardElements: BoardElements = {
   Group,
-  Surface: (props) =>
-    props.input === null ? (
+  Surface: ({ children, className, label, input }) =>
+    input === null ? (
       <View
         accessible
         accessibilityRole="image"
-        accessibilityLabel={props.label}
-        className={props.className}
+        accessibilityLabel={label}
+        className={className}
       >
-        {props.children(false)}
+        {children(false)}
       </View>
     ) : (
-      <ActiveSurface {...props} />
+      <ActiveSurface className={className} label={label} input={input}>
+        {children}
+      </ActiveSurface>
     ),
   Square: ({
     children,

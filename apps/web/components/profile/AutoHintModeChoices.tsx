@@ -12,11 +12,15 @@ export type AutoHintModeChoicesProps = Omit<
   }>
 export default function AutoHintModeChoices({
   onAutoHintModeChanged,
-  ...props
+  disabled,
+  autoHintMode,
+  onExplain,
 }: AutoHintModeChoicesProps) {
   return (
     <SetupChoices
-      {...props}
+      disabled={disabled}
+      autoHintMode={autoHintMode}
+      onExplain={onExplain}
       onChange={onAutoHintModeChanged}
       copy={useMapachessCopy()}
       elements={webSetupElements}

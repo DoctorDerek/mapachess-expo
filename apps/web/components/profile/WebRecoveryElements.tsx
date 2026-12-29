@@ -101,9 +101,23 @@ const webRecoveryElements = {
       <dd className={className}>{children}</dd>
     )
   },
-  Action: ({ children, onActivate, busy, focusRequested, ...props }) => (
+  Action: ({
+    children,
+    onActivate,
+    busy,
+    focusRequested,
+    variant,
+    density,
+    busyLabel,
+    className,
+    disabled,
+  }) => (
     <MapachessButton
-      {...props}
+      variant={variant}
+      density={density}
+      busyLabel={busyLabel}
+      className={className}
+      disabled={disabled}
       aria-busy={busy}
       autoFocus={focusRequested}
       onClick={onActivate}

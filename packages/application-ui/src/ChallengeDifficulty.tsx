@@ -22,7 +22,6 @@ export default function ChallengeDifficulty({
   const { Group, Text, ExactElo, Slider, Medal } = elements
   const inputId = useId()
   const errorId = useId()
-  const input = { control, disabled, onEdit, inputId, errorId }
   const { minimum, maximum, step } = control.grid
   const record =
     control.history.type === "played" ? control.history.record : null
@@ -36,9 +35,21 @@ export default function ChallengeDifficulty({
         <Text className="text-mapachito-charcoal font-bold">
           {copy.setup.opponentElo}
         </Text>
-        <ExactElo {...input} />
+        <ExactElo
+          control={control}
+          disabled={disabled}
+          onEdit={onEdit}
+          inputId={inputId}
+          errorId={errorId}
+        />
       </Group>
-      <Slider {...input} />
+      <Slider
+        control={control}
+        disabled={disabled}
+        onEdit={onEdit}
+        inputId={inputId}
+        errorId={errorId}
+      />
       <Group className="flex flex-row justify-between gap-2">
         <Text
           decorative

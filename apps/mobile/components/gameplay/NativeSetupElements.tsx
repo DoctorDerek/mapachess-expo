@@ -348,8 +348,15 @@ const nativeSetupElements: SetupElements = {
       {children}
     </NativeButton>
   ),
-  ExactElo: (props) => (
-    <NativeEloInput {...props} exactInput={useContext(ExactInput)} />
+  ExactElo: ({ control, disabled, onEdit, inputId, errorId }) => (
+    <NativeEloInput
+      control={control}
+      disabled={disabled}
+      onEdit={onEdit}
+      inputId={inputId}
+      errorId={errorId}
+      exactInput={useContext(ExactInput)}
+    />
   ),
   Slider: NativeEloSlider,
   PositionInput: ({ disabled, value, onChanged }) => (

@@ -2,9 +2,9 @@ import cx from "classix"
 import type { ComponentProps } from "react"
 
 type MapachessButtonProps = ComponentProps<"button"> & {
-  density?: "compact" | "match"
-  busyLabel?: string
-  variant?: "primary" | "secondary" | "destructive" | "hint"
+  density?: "compact" | "match" | undefined
+  busyLabel?: string | undefined
+  variant?: "primary" | "secondary" | "destructive" | "hint" | undefined
 }
 
 const variantClasses = {

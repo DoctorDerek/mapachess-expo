@@ -26,29 +26,61 @@ export type WebMatchSetupProps = SetupSource &
     onEditorOpened: (editor: SetupEditor) => void
     onEditorClosed: () => void
   }>
-export default function WebMatchSetup({ setup, ...props }: WebMatchSetupProps) {
+export default function WebMatchSetup({
+  setup,
+  storyProgress,
+  challengeHistory,
+  autoHintMode,
+  playerAppearance,
+  ratings,
+  header,
+  disabled,
+  opening,
+  onPlayerAnimalChanged,
+  onAutoHintModeChanged,
+  onBack,
+  onStart,
+  visible,
+  editing,
+  editorVisible,
+  onEditorClosed,
+  onEditorOpened,
+}: WebMatchSetupProps) {
   const difficultyInput = useRef<HTMLInputElement>(null)
   const editorTrigger = useRef<HTMLElement | null>(null)
   useEffect(() => {
-    if (!props.visible) {
+    if (!visible) {
       editorTrigger.current = null
       return
     }
-    if (props.editing !== null || props.disabled || props.opening) return
+    if (editing !== null || disabled || opening) return
     editorTrigger.current?.focus({ preventScroll: true })
     editorTrigger.current = null
-  }, [props.disabled, props.editing, props.opening, props.visible])
+  }, [disabled, editing, opening, visible])
   return (
     <WebSetupInput
       exactInput={difficultyInput}
       playerAnimal={
-        setup.mode === "story"
-          ? props.playerAppearance?.animal
-          : "raccoon-stockfish"
+        setup.mode === "story" ? playerAppearance?.animal : "raccoon-stockfish"
       }
     >
       <MatchSetup
-        {...props}
+        storyProgress={storyProgress}
+        challengeHistory={challengeHistory}
+        autoHintMode={autoHintMode}
+        playerAppearance={playerAppearance}
+        ratings={ratings}
+        header={header}
+        disabled={disabled}
+        opening={opening}
+        onPlayerAnimalChanged={onPlayerAnimalChanged}
+        onAutoHintModeChanged={onAutoHintModeChanged}
+        onBack={onBack}
+        onStart={onStart}
+        visible={visible}
+        editing={editing}
+        editorVisible={editorVisible}
+        onEditorClosed={onEditorClosed}
         initial={setup}
         copy={useMapachessCopy()}
         elements={webSetupElements}
@@ -59,7 +91,7 @@ export default function WebMatchSetup({ setup, ...props }: WebMatchSetupProps) {
             document.activeElement instanceof HTMLElement
               ? document.activeElement
               : null
-          props.onEditorOpened(editor)
+          onEditorOpened(editor)
         }}
       />
     </WebSetupInput>

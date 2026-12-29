@@ -13,11 +13,27 @@ export type CanonicalChessboardProps = Omit<
   "copy" | "elements" | "palette" | "renderBoardHost"
 >
 
-export default function CanonicalChessboard(props: CanonicalChessboardProps) {
+export default function CanonicalChessboard({
+  position,
+  orientation,
+  legalMoves,
+  disabled,
+  hints,
+  showMoveHints,
+  lastMove,
+  onMove,
+}: CanonicalChessboardProps) {
   const appearance = useDisplayedChessAppearance()
   return (
     <Chessboard
-      {...props}
+      position={position}
+      orientation={orientation}
+      legalMoves={legalMoves}
+      disabled={disabled}
+      hints={hints}
+      showMoveHints={showMoveHints}
+      lastMove={lastMove}
+      onMove={onMove}
       palette={CHESS_BOARD_PALETTES[appearance.boardId]}
       copy={useMapachessCopy().board}
       elements={webBoardElements}

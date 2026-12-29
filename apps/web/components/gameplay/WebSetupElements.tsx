@@ -421,7 +421,7 @@ const webSetupElements: SetupElements = {
       aria-label={label}
       aria-haspopup={opensEditor ? "dialog" : undefined}
       aria-busy={busy}
-      {...(busyLabel === undefined ? {} : { busyLabel })}
+      busyLabel={busyLabel}
       type={submit ? "submit" : "button"}
       variant={secondary ? "secondary" : "primary"}
       onClick={

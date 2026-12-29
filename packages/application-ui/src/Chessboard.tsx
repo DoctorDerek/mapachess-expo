@@ -21,24 +21,24 @@ export type ChessboardProps = BoardObservation &
     copy: MapachessCatalog["board"]
     elements: BoardElements
     onMove: (moveId: MatchMoveId) => void
-    renderBoardHost?: (board: ReactNode, promotion: ReactNode) => ReactNode
+    renderBoardHost?:
+      ((board: ReactNode, promotion: ReactNode) => ReactNode) | undefined
   }>
 
-export default function Chessboard(props: ChessboardProps) {
-  const {
-    position,
-    orientation,
-    legalMoves,
-    disabled,
-    hints,
-    showMoveHints,
-    lastMove,
-    palette,
-    copy,
-    elements,
-    onMove,
-    renderBoardHost,
-  } = props
+export default function Chessboard({
+  position,
+  orientation,
+  legalMoves,
+  disabled,
+  hints,
+  showMoveHints,
+  lastMove,
+  palette,
+  copy,
+  elements,
+  onMove,
+  renderBoardHost,
+}: ChessboardProps) {
   const actor = useActorRef(boardInteractionMachine, {
     input: { positionFen: position.fen, orientation },
   })

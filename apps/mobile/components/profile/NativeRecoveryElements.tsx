@@ -121,11 +121,14 @@ const nativeRecoveryElements = {
     busy,
     busyLabel,
     focusRequested,
-    ...props
+    variant,
+    className,
+    disabled,
   }) => (
     <NativeButton
-      {...props}
-      disabled={props.disabled || busy}
+      variant={variant}
+      className={className}
+      disabled={disabled || busy}
       accessibilityState={{ busy: Boolean(busy) }}
       focusRequested={focusRequested}
       onPress={onActivate}
